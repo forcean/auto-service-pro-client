@@ -7,9 +7,8 @@ import { HeaderComponent } from './template/header/header.component';
 import { FooterComponent } from './template/footer/footer.component';
 import { SidebarComponent } from './template/sidebar/sidebar.component';
 import { SharedModule } from '../shared/shared.module';
-import { LucideAngularModule, Menu } from 'lucide-angular';
-
-
+import { FormsModule } from '@angular/forms';
+import { FullCalendarModule } from '@fullcalendar/angular';
 
 @NgModule({
   declarations: [
@@ -23,8 +22,8 @@ import { LucideAngularModule, Menu } from 'lucide-angular';
     CommonModule,
     CommonLayoutPagesRoutingModule,
     SharedModule,
-    LucideAngularModule.pick({ Menu }),
-
+    FormsModule,
+    FullCalendarModule,
   ]
 })
 export class CommonLayoutPagesModule { }

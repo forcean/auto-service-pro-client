@@ -1,6 +1,9 @@
 @import "./assets/styles/fonts";
 @import "./assets/styles/color";
 @import "./assets/styles/variables";
+@import "@fullcalendar/angular/skeleton.css";
+@import "@fullcalendar/angular/themes/breezy/theme.css";
+@import "@fullcalendar/angular/themes/breezy/palettes/emerald.css";
 
 @tailwind base;
 @tailwind components;
