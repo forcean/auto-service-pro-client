@@ -46,18 +46,14 @@
 
           <td>{{ row.firstname }}  {{row.lastname}}</td>
 
-          <td>{{ row.vehicle.brand }}</td>
+          <td>{{ row.vehicle?.brand || '-' }}</td>
 
-          <td>{{ row.vehicle.model }}</td>
+          <td>{{ row.vehicle?.model || '-' }}</td>
 
-          <td>{{ 23342 }} km</td>
-
-          <!-- <td>
-            {{ row.lastServiceDate ? formatDate(row.lastServiceDate) : "-" }}
-          </td> -->
+          <td>{{ formatMileage(row.mileage) }}<ng-container *ngIf="hasMileage(row.mileage)"> กม.</ng-container></td>
 
           <td>
-            {{ row.registrationDt | timeAgo}}
+            {{ formatDate(row.registrationDt) }}
           </td>
 
           <td>

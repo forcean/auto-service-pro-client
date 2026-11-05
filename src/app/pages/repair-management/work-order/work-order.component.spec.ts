@@ -1,23 +1,72 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { WorkOrderComponent } from './work-order.component';
+import { RESPONSE } from '../../../shared/enum/response.enum';
+import { ICreateWorkOrderRequest } from '../../../shared/interface/work-order.interface';
+import { ICustomerVehicle } from '../../../shared/interface/table-vehicle.interface';
 
 describe('WorkOrderComponent', () => {
-  let component: WorkOrderComponent;
-  let fixture: ComponentFixture<WorkOrderComponent>;
+  const createComponent = (overrides: {
+    createWorkOrder?: jasmine.Spy;
+    updateCustomerVehicleDetail?: jasmine.Spy;
+  } = {}) => {
+    const workOrderService = {
+      createWorkOrder:
+        overrides.createWorkOrder ??
+        jasmine.createSpy().and.resolveTo({ resultCode: RESPONSE.CREATED }),
+    };
+    const vehicleManagementService = {
+      updateCustomerVehicleDetail:
+        overrides.updateCustomerVehicleDetail ??
+        jasmine.createSpy().and.resolveTo({ resultCode: RESPONSE.SUCCESS }),
+    };
+    const modalCommonService = { open: jasmine.createSpy() };
+    const component = new WorkOrderComponent(
+      workOrderService as any,
+      { detectChanges: jasmine.createSpy() } as any,
+      {} as any,
+      {} as any,
+      {} as any,
+      modalCommonService as any,
+      vehicleManagementService as any,
+      {} as any,
+    );
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [WorkOrderComponent]
-    })
-    .compileComponents();
+    return { component, workOrderService, vehicleManagementService, modalCommonService };
+  };
 
-    fixture = TestBed.createComponent(WorkOrderComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  const formData: ICreateWorkOrderRequest = {
+    vehicleId: 'vehicle-1',
+    mileage: 45678,
+    complaints: [{ title: 'เสียงดัง' }],
+  };
+
+  const vehicle = {
+    _id: 'vehicle-1',
+    licensePlate: '1กข1234',
+    province: 'BKK',
+  } as ICustomerVehicle;
+
+  it('updates the selected vehicle mileage after the work order is created', async () => {
+    const { component, vehicleManagementService } = createComponent();
+    component.customerVehicles = [vehicle];
+    spyOn(component, 'fetchWorkOrders').and.resolveTo();
+
+    await component.handleCreateWorkOrder(formData);
+
+    expect(vehicleManagementService.updateCustomerVehicleDetail).toHaveBeenCalledWith(
+      { mileage: '45678' },
+      '1กข1234',
+      'BKK',
+    );
+    expect(component.fetchWorkOrders).toHaveBeenCalled();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('does not update the vehicle when no mileage was supplied', async () => {
+    const { component, vehicleManagementService } = createComponent();
+    component.customerVehicles = [vehicle];
+    spyOn(component, 'fetchWorkOrders').and.resolveTo();
+
+    await component.handleCreateWorkOrder({ ...formData, mileage: null as any });
+
+    expect(vehicleManagementService.updateCustomerVehicleDetail).not.toHaveBeenCalled();
   });
 });

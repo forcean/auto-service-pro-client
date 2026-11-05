@@ -1,17 +1,14 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
-import { PermissionService } from '../../../shared/services/permission.service';
-import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModalConditionService } from '../../../shared/components/modal-condition/modal-condition.service';
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
-import { HandleTokenService } from '../../../core/services/handle-token-service/handle-token.service';
 import { LoadingBarService } from '@ngx-loading-bar/core';
-import { ROLE } from '../../../shared/enum/role.enum';
 import {
   IQueryVehicle,
   ISearchVehicle,
   ITableHeaderVehicle,
+  IVehicleDashboard,
   IVehicleKey,
   IVehicleResultData,
 } from '../../../shared/interface/table-vehicle.interface';
@@ -19,13 +16,6 @@ import { EVehicleStatus } from '../../../shared/enum/vehicle.enum';
 import { ModalConditionComponent } from '../../../shared/components/modal-condition/modal-condition.component';
 import { VehicleManagementService } from '../../../shared/services/vehicle-management.service';
 import { RESPONSE } from '../../../shared/enum/response.enum';
-
-interface IVehicleDashboard {
-  totalVehicles: number;
-  totalCustomers: number;
-  totalBrands: number;
-  newVehicles: number;
-}
 
 @Component({
   selector: 'app-vehicle-list',
@@ -40,6 +30,7 @@ export class VehicleListComponent implements OnInit {
   // @ViewChild(ResetPasswordModuleComponent) resetPasswordModuleComponent!: ResetPasswordModuleComponent;
 
   licensePlate: string = '';
+  keyword: string = '';
   province: string = '';
   page: number = 1;
   limit: number = 10;
@@ -49,8 +40,13 @@ export class VehicleListComponent implements OnInit {
   selectedVehicle!: IVehicleKey;
   model: string = '';
   status: EVehicleStatus | '' = '';
-  vehicleList!: IVehicleResultData;
-  permissions!: PermissionService;
+  vehicleList: IVehicleResultData = {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+    data: [],
+  };
 
   isLoadingReset: boolean = false;
   isLoading: boolean = false;
@@ -60,8 +56,6 @@ export class VehicleListComponent implements OnInit {
   isUpdateVehicle: boolean = false;
   isDeleteVehicle: boolean = false;
   isViewVehicleDetail: boolean = false;
-
-  private modalSubscription: Subscription | null = null;
 
   headers: ITableHeaderVehicle[] = [
     {
@@ -95,10 +89,10 @@ export class VehicleListComponent implements OnInit {
       i18nKey: 'เลขไมล์',
     },
     {
-      headerName: 'lastServiceDate',
+      headerName: 'registrationDt',
       valueType: 'date',
       isSort: true,
-      i18nKey: 'เข้ารับบริการล่าสุด',
+      i18nKey: 'วันที่ลงทะเบียน',
     },
     {
       headerName: 'status',
@@ -114,12 +108,8 @@ export class VehicleListComponent implements OnInit {
     },
   ];
 
-  dashboard: IVehicleDashboard = {
-    totalVehicles: 1284,
-    totalCustomers: 986,
-    totalBrands: 37,
-    newVehicles: 42,
-  };
+  dashboard?: IVehicleDashboard;
+  isDashboardLoading = false;
 
   constructor(
     private router: Router,
@@ -127,38 +117,21 @@ export class VehicleListComponent implements OnInit {
     private modalConditionService: ModalConditionService,
     private modalCommonService: ModalCommonService,
     private vehicleManagementService: VehicleManagementService,
-    private handleTokenService: HandleTokenService,
-    // private resetFormService: ResetPasswordModuleService,
     private loadingBarService: LoadingBarService,
-    private permissionService: PermissionService,
   ) {}
 
   ngOnInit(): void {
     this.initializePermissions();
   }
 
-  private async initializePermissions() {
-    try {
-      // this.permissions = await this.permissionService.permissions();
-      // this.isViewUserList = this.permissionService.isViewUserList;
-      // this.isResetPassword = this.permissionService.isResetPassword;
-      // if (!this.isViewUserList) {
-      //   this.router.navigate(['/not-found']);
-      // } else {
-      this.route.queryParams.subscribe((params) =>
-        this.updateQueryParams(params),
-      );
-      // }
-    } catch (error) {
-      const errorObject = error as { message: string };
-      if (errorObject.message !== '504') {
-        this.handleCommonError();
-      }
-    }
+  private initializePermissions(): void {
+    void this.getDashboard();
+    this.route.queryParams.subscribe((params) => this.updateQueryParams(params));
   }
 
   onResetCriteria() {
     this.licensePlate = '';
+    this.keyword = '';
     this.province = '';
     this.model = '';
     this.brand = '';
@@ -168,6 +141,7 @@ export class VehicleListComponent implements OnInit {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
+        keyword: null,
         licensePlate: null,
         province: null,
         brand: null,
@@ -207,10 +181,11 @@ export class VehicleListComponent implements OnInit {
   }
 
   private updateQueryParams(params: any) {
-    this.page = Number(params['page'] || this.page);
-    this.limit = Number(params['limit'] || this.limit);
+    this.page = this.readPositiveNumber(params['page'], 1);
+    this.limit = this.readPositiveNumber(params['limit'], 10);
     this.sortList = params['sort'] || '';
     this.licensePlate = params['licensePlate'] || '';
+    this.keyword = params['keyword'] || '';
     this.province = params['province'] || '';
     this.brand = params['brand'] || '';
     this.model = params['model'] || '';
@@ -224,6 +199,7 @@ export class VehicleListComponent implements OnInit {
       limit: this.limit.toString(),
       sort: this.sortList || undefined,
       vehicle: this.vehicle || undefined,
+      keyword: this.keyword || undefined,
       licensePlate: this.licensePlate || undefined,
       province: this.province || undefined,
       brand: this.brand || undefined,
@@ -239,6 +215,7 @@ export class VehicleListComponent implements OnInit {
   }
 
   onSearch(search: ISearchVehicle) {
+    this.keyword = search.keyword || '';
     this.licensePlate = search.licensePlate || '';
     this.province = search.province || '';
     this.brand = search.brand || '';
@@ -265,6 +242,7 @@ export class VehicleListComponent implements OnInit {
     loader.start();
     try {
       const params: IQueryVehicle = {
+        keyword: this.keyword || undefined,
         licensePlate: this.licensePlate || undefined,
         province: this.province || undefined,
         brand: this.brand || undefined,
@@ -272,26 +250,22 @@ export class VehicleListComponent implements OnInit {
         status: this.status || undefined,
         page: this.page,
         limit: this.limit,
-        sort: this.sortList ? this.sortList : 'createDt.desc',
+        sort: this.sortList || 'registrationDt.desc',
       };
-      console.log('Api', params);
-      // this.vehicleList = MOCK_VEHICLE_LIST;
 
       const res = await this.vehicleManagementService.getListVehicle(params);
       if (res.resultCode === RESPONSE.SUCCESS) {
-        this.vehicleList = res.resultData;
-        // this.isDisableSearch = (!this.keyword && this.userList?.users.length === 0 && !this.reportStatus)
-        //   || !this.reportStatusList.length;
+        this.vehicleList = {
+          ...res.resultData,
+          data: res.resultData?.data ?? res.resultData?.vehicles ?? [],
+        };
       } else if (res.resultCode === RESPONSE.INVALID_PERMISSION) {
         this.router.navigate(['/not-found']);
       } else {
         this.handleFailResponse();
       }
-    } catch (error) {
-      // const errorObject = error as { message: string };
-      // if (errorObject.message !== '504') {
-      //   this.handleCommonError();
-      // }
+    } catch {
+      this.handleFailResponse();
     } finally {
       this.isLoading = false;
       loader.complete();
@@ -310,13 +284,13 @@ export class VehicleListComponent implements OnInit {
       );
       if (res.resultCode === RESPONSE.SUCCESS) {
         this.handleSuccessDelete();
-        this.updateUrlParams();
+        await Promise.all([this.getListVehicle(), this.getDashboard()]);
       } else {
         this.handleFailDelete();
       }
     } catch (error) {
       console.error('Response error', error);
-      this.handleCommonError();
+      this.handleFailDelete();
     } finally {
       this.isLoadingReset = false;
       loader.complete();
@@ -338,13 +312,30 @@ export class VehicleListComponent implements OnInit {
     });
   }
 
-  private handleCommonError() {
-    // this.modalSubscription = this.modalCommonService.isOpen.subscribe((obj) => {
-    //   if (!obj?.isOpen) {
-    //     this.router.navigate(['/portal/landing']);
-    //     this.unsubscribeModal();
-    //   }
-    // });
+  private async getDashboard(): Promise<void> {
+    this.isDashboardLoading = true;
+    try {
+      const response = await this.vehicleManagementService.getVehicleDashboard();
+      if (response.resultCode === RESPONSE.SUCCESS) {
+        this.dashboard = response.resultData;
+      } else if (response.resultCode === RESPONSE.INVALID_PERMISSION) {
+        await this.router.navigate(['/not-found']);
+      }
+    } catch {
+      this.dashboard = undefined;
+    } finally {
+      this.isDashboardLoading = false;
+    }
+  }
+
+  dashboardValue(key: keyof IVehicleDashboard): number | string {
+    if (this.isDashboardLoading || !this.dashboard) return '—';
+    return this.dashboard[key];
+  }
+
+  private readPositiveNumber(value: unknown, fallback: number): number {
+    const parsed = Number(value);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
   }
 
   private handleFailResponse() {
@@ -376,10 +367,4 @@ export class VehicleListComponent implements OnInit {
     });
   }
 
-  private unsubscribeModal() {
-    if (this.modalSubscription) {
-      this.modalSubscription.unsubscribe();
-      this.modalSubscription = null;
-    }
-  }
 }

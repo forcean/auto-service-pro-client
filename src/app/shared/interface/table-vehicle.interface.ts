@@ -12,6 +12,13 @@ export interface IVehicleResultData {
   vehicles?: ICustomerVehicle[];
 }
 
+export interface IVehicleDashboard {
+  totalVehicles: number;
+  totalCustomers: number;
+  totalBrands: number;
+  newVehicles: number;
+}
+
 export interface ICustomerVehicle {
   _id: string;
   firstname: string;
@@ -46,6 +53,7 @@ export interface IQueryVehicle extends ISearchVehicle {
 }
 
 export interface ISearchVehicle {
+  keyword?: string;
   licensePlate?: string;
   province?: string;
   plateNumber?: string;

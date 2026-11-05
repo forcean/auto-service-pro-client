@@ -109,7 +109,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
   initForm(): void {
     this.createForm = this.fb.group({
       vehicleId: ['', Validators.required],
-      mileage: [0, [Validators.required, Validators.min(0)]],
+      mileage: [null, [Validators.required, Validators.min(0)]],
       fuelLevel: [EFuelLevel.HALF],
       complaints: this.fb.array([]),
       inspectionRequired: [true],
@@ -191,7 +191,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
 
     this.createForm.patchValue({
       vehicleId: data.vehicleId || '',
-      mileage: data.mileage || 0,
+      mileage: data.mileage ?? null,
       fuelLevel: data.fuelLevel || EFuelLevel.HALF,
       inspectionRequired: data.inspectionRequired ?? true,
       diagnosis: data.diagnosis || '',
@@ -230,7 +230,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
   // รีเซ็ตกลับไปเป็นค่า Default สำหรับการสร้างใหม่ (Create Mode)
   private resetToDefaultForm(): void {
     this.createForm.reset({
-      mileage: 0,
+      mileage: null,
       fuelLevel: EFuelLevel.HALF,
       inspectionRequired: true,
     });

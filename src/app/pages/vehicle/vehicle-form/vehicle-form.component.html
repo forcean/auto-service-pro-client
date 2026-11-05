@@ -30,7 +30,37 @@
 
           <div>
             <h2>ข้อมูลลูกค้า</h2>
-            <p>ข้อมูลเจ้าของรถ</p>
+            <p>ค้นหาชื่อลูกค้าและเลือกโปรไฟล์ก่อนเพิ่มรถ</p>
+          </div>
+        </div>
+
+        <div *ngIf="selectedCustomer" class="mb-5 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-xs font-bold text-emerald-700">เลือกโปรไฟล์ลูกค้าแล้ว</p>
+            <p class="mt-1 text-sm font-semibold text-emerald-950">{{ selectedCustomer.customerName }} · {{ selectedCustomer.phoneNumber }}</p>
+            <p class="mt-0.5 text-xs text-emerald-800">รถในระบบ {{ selectedCustomer.vehicleCount }} คัน — ชื่อจะจัดการจาก CRM กลาง</p>
+          </div>
+          <button type="button" (click)="clearSelectedCustomer()" class="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100">เปลี่ยนลูกค้า</button>
+        </div>
+
+        <div *ngIf="!selectedCustomer" class="mb-5">
+          <label>ค้นหาลูกค้าเดิม</label>
+          <input
+            class="form-control"
+            formControlName="customerSearch"
+            placeholder="พิมพ์ชื่อ นามสกุล หรือเบอร์โทร"
+            autocomplete="off"
+            (input)="onCustomerSearchChanged()"
+            (blur)="lookupCustomer()"
+          />
+          <p class="mt-1.5 text-xs text-slate-500">พิมพ์อย่างน้อย 2 ตัวอักษร แล้วเลือกโปรไฟล์ที่ถูกต้อง ระบบจะดึงชื่อและเบอร์โทรกลางมาให้</p>
+          <p *ngIf="isSearchingCustomer" class="mt-2 text-xs text-slate-400">กำลังค้นหาลูกค้า...</p>
+          <div *ngIf="customerCandidates.length" class="mt-2 overflow-hidden rounded-xl border border-amber-200 bg-amber-50">
+            <p class="border-b border-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">พบข้อมูลลูกค้าที่อาจตรงกัน — เลือกโปรไฟล์เพื่อป้องกันข้อมูลซ้ำ</p>
+            <button *ngFor="let customer of customerCandidates" type="button" (mousedown)="$event.preventDefault()" (click)="selectCustomer(customer)" class="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition hover:bg-amber-100">
+              <span><strong class="block text-sm text-slate-800">{{ customer.customerName }}</strong><small class="text-xs text-slate-500">{{ customer.phoneNumber }} · {{ customer.vehicleCount }} คัน</small></span>
+              <span class="rounded-md bg-white px-2 py-1 text-xs font-bold text-amber-800">เลือก</span>
+            </button>
           </div>
         </div>
 

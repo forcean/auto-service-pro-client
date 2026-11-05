@@ -12,9 +12,8 @@ export interface IVehicleDocument {
   name: string;
   category: DocumentCategory;
   type: string; // pdf, jpg, png, docx, xlsx, zip
-  size: string;
+  size: number;
   uploadedAt: string;
-  url: string;
   description?: string; // Optional: รายละเอียดเพิ่มเติม
   uploadedBy?: string; // Optional: ผู้ที่อัปโหลด
 }
@@ -31,14 +30,17 @@ export interface IDocumentFilter {
 })
 export class VehicleDocumentsComponent {
   @Input() documents: IVehicleDocument[] = [];
+  @Input() isLoading = false;
+  @Input() isUploading = false;
 
-  @Output() upload = new EventEmitter<void>();
+  @Output() upload = new EventEmitter<DocumentCategory>();
   @Output() preview = new EventEmitter<IVehicleDocument>();
   @Output() download = new EventEmitter<IVehicleDocument>();
   @Output() delete = new EventEmitter<IVehicleDocument>();
 
   search = '';
   selectedCategory: 'All' | DocumentCategory = 'All';
+  uploadCategory: DocumentCategory = 'Other';
 
   // หมวดหมู่สำหรับการวน Loop ปุ่ม Filter
   readonly categories: Array<'All' | DocumentCategory> = [
@@ -72,7 +74,7 @@ export class VehicleDocumentsComponent {
   }
 
   onUpload(): void {
-    this.upload.emit();
+    this.upload.emit(this.uploadCategory);
   }
 
   onPreview(document: IVehicleDocument): void {
@@ -92,12 +94,6 @@ export class VehicleDocumentsComponent {
     switch (type?.toLowerCase()) {
       case 'pdf':
         return 'file-text';
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'gif':
-      case 'webp':
-        return 'image';
       case 'doc':
       case 'docx':
         return 'file-type-2';
@@ -117,11 +113,6 @@ export class VehicleDocumentsComponent {
     switch (type?.toLowerCase()) {
       case 'pdf':
         return 'bg-rose-50 text-rose-600 border-rose-100';
-      case 'jpg':
-      case 'jpeg':
-      case 'png':
-      case 'webp':
-        return 'bg-blue-50 text-blue-600 border-blue-100';
       case 'xls':
       case 'xlsx':
         return 'bg-emerald-50 text-emerald-600 border-emerald-100';
@@ -153,5 +144,33 @@ export class VehicleDocumentsComponent {
 
   trackById(_: number, item: IVehicleDocument): string | number {
     return item.id;
+  }
+
+  formatFileSize(size: number | undefined): string {
+    if (!size) return '0 B';
+    if (size < 1024) return `${size} B`;
+    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  formatUploadedAt(value: string): string {
+    if (!value) return '-';
+    return new Intl.DateTimeFormat('th-TH', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(value));
+  }
+
+  categoryLabel(category: 'All' | DocumentCategory): string {
+    const labels: Record<'All' | DocumentCategory, string> = {
+      All: 'ทั้งหมด',
+      Invoice: 'ใบแจ้งหนี้',
+      Receipt: 'ใบเสร็จ',
+      Warranty: 'รับประกัน',
+      Insurance: 'ประกันภัย',
+      Quotation: 'ใบเสนอราคา',
+      Other: 'อื่น ๆ',
+    };
+    return labels[category];
   }
 }

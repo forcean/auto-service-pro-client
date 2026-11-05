@@ -17,6 +17,9 @@ import {
   IProvince,
   PROVINCES,
 } from '../../../shared/constant/province.constant';
+import { CustomerCrmService } from '../../../shared/services/customer-crm.service';
+import { ICustomerCrmItem } from '../../../shared/interface/customer-crm.interface';
+import { ToastService } from '../../../shared/services/toast.service';
 
 export type VehicleFormMode = 'create' | 'update';
 
@@ -37,12 +40,19 @@ export class VehicleFormComponent implements OnInit {
   isLoading = false;
   private vehicleKey!: IVehicleKey;
   provinces: IProvince[] = PROVINCES;
+  customerCandidates: ICustomerCrmItem[] = [];
+  selectedCustomer: ICustomerCrmItem | null = null;
+  isSearchingCustomer = false;
+  private customerLookupTimer?: ReturnType<typeof setTimeout>;
+  private customerLookupRequest = 0;
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private vehicleManagementService: VehicleManagementService,
+    private customerCrmService: CustomerCrmService,
+    private toastService: ToastService,
   ) {}
 
   ngOnInit(): void {
@@ -59,6 +69,8 @@ export class VehicleFormComponent implements OnInit {
 
   buildForm(): void {
     this.form = this.fb.group({
+      customerId: [''],
+      customerSearch: [''],
       firstname: ['', Validators.required],
       lastname: ['', Validators.required],
       phoneNumber: ['', [Validators.required, Validators.pattern(/^0\d{9}$/)]],
@@ -103,6 +115,17 @@ export class VehicleFormComponent implements OnInit {
         },
       ],
     });
+    if (data.customerId) {
+      this.selectCustomer({
+        id: String(data.customerId),
+        firstname: data.firstname ?? '',
+        lastname: data.lastname ?? '',
+        customerName: `${data.firstname ?? ''} ${data.lastname ?? ''}`.trim(),
+        phoneNumber: data.phoneNumber ?? '',
+        vehicleCount: 0,
+        vehicles: [],
+      });
+    }
   }
 
   private async loadVehicle(
@@ -132,6 +155,10 @@ export class VehicleFormComponent implements OnInit {
     this.form.markAllAsTouched();
 
     if (this.form.invalid) {
+      return;
+    }
+    if (!this.selectedCustomer && this.hasMatchingPhoneCandidate()) {
+      this.toastService.warning('พบลูกค้าจากเบอร์โทรนี้แล้ว กรุณาเลือกโปรไฟล์เดิมก่อนเพิ่มรถ');
       return;
     }
     if (this.mode === 'create') {
@@ -170,8 +197,12 @@ export class VehicleFormComponent implements OnInit {
         // Direct navigation cannot be closed safely by the browser.
         this.router.navigate(['/portal/vehicle']);
       } else {
+        this.toastService.error(res.developerMessage || 'เพิ่มรถไม่สำเร็จ');
       }
-    } catch (error) {}
+    } catch (error) {
+      console.error(error);
+      this.toastService.error('เพิ่มรถไม่สำเร็จ กรุณาลองใหม่');
+    }
 
     // this.router.navigate(['/portal/vehicle']);
   }
@@ -200,6 +231,8 @@ export class VehicleFormComponent implements OnInit {
           payload.licensePlate,
           payload.province,
         ]);
+      } else {
+        this.toastService.error(res.developerMessage || 'บันทึกข้อมูลรถไม่สำเร็จ');
       }
     } catch (error) {
       console.error('Update vehicle error', error);
@@ -232,6 +265,73 @@ export class VehicleFormComponent implements OnInit {
     return this.provinces.find((p) => p.code === code)?.nameTH ?? code;
   }
 
+  async lookupCustomer(): Promise<void> {
+    if (this.selectedCustomer) return;
+    const search = String(this.form.get('customerSearch')?.value ?? '').trim();
+    const request = ++this.customerLookupRequest;
+    if (search.length < 2) {
+      this.customerCandidates = [];
+      this.isSearchingCustomer = false;
+      return;
+    }
+    this.isSearchingCustomer = true;
+    try {
+      const response = await this.customerCrmService.findCustomerCandidates({ page: 1, limit: 5, search });
+      if (request === this.customerLookupRequest && response.resultCode === RESPONSE.SUCCESS) {
+        this.customerCandidates = response.resultData.data ?? [];
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      if (request === this.customerLookupRequest) {
+        this.isSearchingCustomer = false;
+      }
+    }
+  }
+
+  onCustomerSearchChanged(): void {
+    if (this.customerLookupTimer) clearTimeout(this.customerLookupTimer);
+    this.customerLookupRequest++;
+    this.customerCandidates = [];
+    this.isSearchingCustomer = false;
+    this.customerLookupTimer = setTimeout(() => void this.lookupCustomer(), 300);
+  }
+
+  selectCustomer(customer: ICustomerCrmItem): void {
+    this.customerLookupRequest++;
+    this.selectedCustomer = customer;
+    this.customerCandidates = [];
+    this.form.patchValue({
+      customerId: customer.id,
+      customerSearch: customer.customerName,
+      firstname: customer.firstname,
+      lastname: customer.lastname,
+      phoneNumber: customer.phoneNumber,
+    });
+    this.lockCustomerFields();
+  }
+
+  clearSelectedCustomer(): void {
+    this.customerLookupRequest++;
+    this.selectedCustomer = null;
+    this.form.patchValue({ customerId: '', customerSearch: '' });
+    this.unlockCustomerFields();
+    this.customerCandidates = [];
+  }
+
+  private hasMatchingPhoneCandidate(): boolean {
+    const phone = String(this.form.get('phoneNumber')?.value ?? '').replace(/\D/g, '');
+    return this.customerCandidates.some((customer) => customer.phoneNumber.replace(/\D/g, '') === phone);
+  }
+
+  private lockCustomerFields(): void {
+    ['firstname', 'lastname', 'phoneNumber'].forEach((name) => this.form.get(name)?.disable({ emitEvent: false }));
+  }
+
+  private unlockCustomerFields(): void {
+    ['firstname', 'lastname', 'phoneNumber'].forEach((name) => this.form.get(name)?.enable({ emitEvent: false }));
+  }
+
   private buildPayload() {
     const form = this.form.getRawValue();
     const selectedVehicle = form.catalogVehicle?.[0];
@@ -239,6 +339,7 @@ export class VehicleFormComponent implements OnInit {
     console.log('selectedEngines', selectedVehicle.selectedEngines);
 
     return {
+      customerId: form.customerId || undefined,
       firstname: form.firstname,
       lastname: form.lastname,
       phoneNumber: form.phoneNumber,

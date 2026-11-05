@@ -10,15 +10,16 @@ import { ROLE } from '../../enum/role.enum';
 })
 export class VehicleOverviewComponent {
   @Input() overviewData!: IVehicleOverviewState;
+  @Input() mileage: number | string | undefined;
   currentRole: string = '';
 
   constructor(private handleTokenService: HandleTokenService) {
     this.currentRole = this.handleTokenService.getRole();
   }
 
-  formatNumber(value?: number | null): string {
+  formatNumber(value?: number | string | null): string {
     if (value === null || value === undefined) return '0';
-    return new Intl.NumberFormat('th-TH').format(value);
+    return new Intl.NumberFormat('th-TH').format(Number(value) || 0);
   }
 
   hasRole(allowedRoles: string[]): boolean {

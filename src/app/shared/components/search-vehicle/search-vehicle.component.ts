@@ -96,13 +96,15 @@ export class SearchVehicleComponent implements OnInit {
 
   onSubmit(): void {
     const formValue = this.searchForm.getRawValue();
-    const result = this.parseLicensePlate(formValue.licensePlate);
-    // console.log(this.searchForm.getRawValue());
+    const rawSearch = formValue.licensePlate.trim();
+    const result = this.parseLicensePlate(rawSearch);
+    const includesProvince = Boolean(result.province);
 
     this.search.emit({
       ...formValue,
-      licensePlate: result.licensePlate,
-      province: result.province,
+      keyword: includesProvince ? '' : rawSearch,
+      licensePlate: includesProvince ? result.licensePlate : '',
+      province: includesProvince ? result.province : '',
     });
   }
 

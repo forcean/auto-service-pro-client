@@ -22,7 +22,7 @@
     <div class="summary-content">
       <span class="summary-title">รถทั้งหมด</span>
 
-      <h2>{{ dashboard.totalVehicles }}</h2>
+      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('totalVehicles') }}</h2>
 
       <small>Vehicles in system</small>
     </div>
@@ -36,7 +36,7 @@
     <div class="summary-content">
       <span class="summary-title">ลูกค้าทั้งหมด</span>
 
-      <h2>{{ dashboard.totalCustomers }}</h2>
+      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('totalCustomers') }}</h2>
 
       <small>Customers</small>
     </div>
@@ -50,7 +50,7 @@
     <div class="summary-content">
       <span class="summary-title">ยี่ห้อรถในระบบ</span>
 
-      <h2>{{ dashboard.totalBrands }}</h2>
+      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('totalBrands') }}</h2>
 
       <small>Vehicle brands</small>
     </div>
@@ -64,7 +64,7 @@
     <div class="summary-content">
       <span class="summary-title">เพิ่มใหม่เดือนนี้</span>
 
-      <h2>{{ dashboard.newVehicles }}</h2>
+      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('newVehicles') }}</h2>
 
       <small>New vehicles this month</small>
     </div>
@@ -80,7 +80,7 @@
       <div>
         <h3>รายการรถทั้งหมด</h3>
 
-        <p>แสดงข้อมูลรถทั้งหมดภายในระบบ</p>
+        <p>แสดงข้อมูลจริงจากระบบและอัปเดตตามการค้นหา</p>
       </div>
 
       <div class="vehicle-count">

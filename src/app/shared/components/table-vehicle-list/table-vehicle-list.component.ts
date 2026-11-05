@@ -90,10 +90,21 @@ export class TableVehicleListComponent implements OnChanges {
     return date ? moment(date).format('DD/MM/YYYY HH:mm') : '-';
   }
 
+  formatMileage(value: number | string | null | undefined): string {
+    const mileage = Number(value);
+    return Number.isFinite(mileage)
+      ? new Intl.NumberFormat('th-TH').format(mileage)
+      : '-';
+  }
+
+  hasMileage(value: number | string | null | undefined): boolean {
+    return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+  }
+
   createVehicleKey(row: ICustomerVehicle): IVehicleKey {
-  return {
-    licensePlate: row.licensePlate,
-    province: row.province,
-  };
-}
+    return {
+      licensePlate: row.licensePlate,
+      province: row.province,
+    };
+  }
 }

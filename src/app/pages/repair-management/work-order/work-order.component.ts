@@ -31,6 +31,7 @@ import {
 } from 'lucide-angular';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  ICreateWorkOrderRequest,
   IWorkOrder,
   IWorkOrderQuery,
   IWorkOrderResult,
@@ -157,7 +158,9 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
       //   this.router.navigate(['/not-found']);
       // } else {
       this.route.queryParams.subscribe((params) => {
-        (this.updateStateFromQueryParams(params), this.fetchWorkOrders());
+        this.updateStateFromQueryParams(params);
+        void this.fetchWorkOrders();
+        this.consumeVehicleCreateRequest(params);
       });
       // }
     } catch (error) {
@@ -311,8 +314,8 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     };
   }
 
-  openCreateModal(): void {
-    this.vehicleIdToSelect = null;
+  openCreateModal(vehicleId: string | null = null): void {
+    this.vehicleIdToSelect = vehicleId;
     this.isCreateModalOpen = true;
   }
 
@@ -403,18 +406,80 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  async handleCreateWorkOrder(formData: any): Promise<void> {
+  async handleCreateWorkOrder(
+    formData: ICreateWorkOrderRequest,
+  ): Promise<void> {
     try {
       const response = await this.workOrderService.createWorkOrder(formData);
 
-      if (response.resultCode === RESPONSE.SUCCESS) {
+      if (
+        response.resultCode === RESPONSE.SUCCESS ||
+        response.resultCode === RESPONSE.CREATED
+      ) {
+        const isMileageSynced = await this.syncVehicleMileage(formData);
         this.closeCreateModal();
-        this.handleCommonSuccess();
+        if (isMileageSynced) {
+          this.handleCommonSuccess();
+        } else {
+          this.handleMileageSyncWarning();
+        }
         await this.fetchWorkOrders();
       }
     } catch (error) {
       console.error('Error creating work order:', error);
     }
+  }
+
+  /**
+   * A work order stores the mileage at check-in, while the customer-vehicle
+   * record is the source for the vehicle's current odometer display. Keep the
+   * latter in sync only when the form supplied a valid mileage value.
+   */
+  private async syncVehicleMileage(
+    formData: ICreateWorkOrderRequest,
+  ): Promise<boolean> {
+    const mileage = this.toMileageString(formData.mileage);
+    if (mileage === undefined) return true;
+
+    const vehicle = this.customerVehicles.find(
+      (item) => item._id === formData.vehicleId,
+    );
+    if (!vehicle) {
+      console.error('Unable to find the selected vehicle to update its mileage');
+      return false;
+    }
+
+    try {
+      const response =
+        await this.vehicleManagementService.updateCustomerVehicleDetail(
+          { mileage },
+          vehicle.licensePlate,
+          vehicle.province,
+        );
+
+      return (
+        response.resultCode === RESPONSE.SUCCESS ||
+        response.resultCode === RESPONSE.CREATED
+      );
+    } catch (error) {
+      console.error('Error updating vehicle mileage:', error);
+      return false;
+    }
+  }
+
+  private toMileageString(value: unknown): string | undefined {
+    if (
+      value === null ||
+      value === undefined ||
+      (typeof value === 'string' && value.trim() === '')
+    ) {
+      return undefined;
+    }
+
+    const mileage = Number(value);
+    return Number.isFinite(mileage) && mileage >= 0
+      ? String(mileage)
+      : undefined;
   }
 
   handleViewDetail(order: IWorkOrder): void {
@@ -448,6 +513,16 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     });
   }
 
+  private handleMileageSyncWarning() {
+    this.modalCommonService.open({
+      type: 'alert',
+      title: 'สร้างใบแจ้งซ่อมสำเร็จ',
+      subtitle:
+        'แต่ยังอัปเดตเลขไมล์ของรถไม่สำเร็จ กรุณาแก้ไขเลขไมล์ในข้อมูลรถอีกครั้ง',
+      buttonText: 'เข้าใจแล้ว',
+    });
+  }
+
   private handleFailResponse() {
     this.modalCommonService.open({
       type: 'alert',
@@ -455,6 +530,23 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
       subtitle:
         'กรุณาทำรายการใหม่อีกครั้ง หรือ ติดต่อผู้ดูแลระบบในองค์กรของคุณ',
       buttonText: 'เข้าใจแล้ว',
+    });
+  }
+
+  private consumeVehicleCreateRequest(params: {
+    [key: string]: string | null;
+  }): void {
+    if (params['openCreate'] !== 'true') return;
+
+    this.openCreateModal(params['vehicleId'] || null);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      replaceUrl: true,
+      queryParams: {
+        openCreate: null,
+        vehicleId: null,
+      },
+      queryParamsHandling: 'merge',
     });
   }
 

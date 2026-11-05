@@ -40,7 +40,6 @@ export class VehicleWorkOrdersComponent {
 
   @Output() createWorkOrder = new EventEmitter<void>();
   @Output() viewDetail = new EventEmitter<string | number>();
-  @Output() printWorkOrder = new EventEmitter<string | number>();
 
   // Helper สำหรับจัดรูปแบบตัวเลข ป้องกัน Null Pointer
   formatNumber(value?: number | null): string {
@@ -83,7 +82,4 @@ export class VehicleWorkOrdersComponent {
     this.viewDetail.emit(id);
   }
 
-  onPrint(id: string | number): void {
-    this.printWorkOrder.emit(id);
-  }
 }

@@ -19,15 +19,30 @@
       </p>
     </div>
 
-    <!-- PRIMARY ACTION -->
-    <button
-      (click)="onUpload()"
-      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold rounded-xl transition-all shadow-xs active:scale-95 flex-shrink-0 cursor-pointer"
-    >
-      <!-- Icon 18x18 -->
-      <i-lucide name="upload" class="h-[18px] w-[18px]"></i-lucide>
-      <span>อัปโหลดเอกสาร</span>
-    </button>
+    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end">
+      <label class="flex min-w-40 flex-col gap-1 text-xs font-bold text-slate-600">
+        <span>หมวดหมู่เอกสาร</span>
+        <select
+          [(ngModel)]="uploadCategory"
+          [disabled]="isUploading"
+          class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+        >
+          <option *ngFor="let category of categories.slice(1)" [value]="category">
+            {{ categoryLabel(category) }}
+          </option>
+        </select>
+      </label>
+
+      <button
+        (click)="onUpload()"
+        [disabled]="isUploading"
+        [attr.aria-busy]="isUploading"
+        class="inline-flex h-10 items-center justify-center gap-2 px-4 sm:px-5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold rounded-xl transition-all shadow-xs active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <i-lucide name="upload" class="h-[18px] w-[18px]"></i-lucide>
+        <span>{{ isUploading ? "กำลังอัปโหลด..." : "อัปโหลดเอกสาร" }}</span>
+      </button>
+    </div>
   </div>
 
   <!-- ================= Search & Filter Bar (Option 2 - Soft Tone) ================= -->
@@ -62,7 +77,7 @@
             : 'bg-transparent border-transparent text-slate-400 hover:text-slate-700 hover:bg-slate-50'
         "
       >
-        {{ cat === "All" ? "ทั้งหมด" : cat }}
+        {{ categoryLabel(cat) }}
       </button>
     </div>
   </div>
@@ -92,7 +107,7 @@
               class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-extrabold uppercase tracking-wider border"
               [ngClass]="getCategoryBadgeClass(item.category)"
             >
-              {{ item.category }}
+              {{ categoryLabel(item.category) }}
             </span>
           </div>
 
@@ -118,12 +133,12 @@
         >
           <div class="flex justify-between items-center">
             <span class="text-slate-400">ขนาดไฟล์:</span>
-            <span class="font-bold text-slate-700">{{ item.size || "-" }}</span>
+            <span class="font-bold text-slate-700">{{ formatFileSize(item.size) }}</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-slate-400">วันที่อัปโหลด:</span>
             <span class="font-bold text-slate-700">{{
-              item.uploadedAt || "-"
+              formatUploadedAt(item.uploadedAt)
             }}</span>
           </div>
         </div>
@@ -177,11 +192,20 @@
       </div>
       <div>
         <h4 class="text-base sm:text-lg font-bold text-slate-800">
-          ไม่พบเอกสารในระบบ
+          {{ documents.length ? "ไม่พบเอกสารที่ตรงกับตัวกรอง" : "ไม่พบเอกสารในระบบ" }}
         </h4>
         <p class="text-xs sm:text-sm text-slate-400 mt-1">
-          ลองเปลี่ยนคำค้นหา หรืออัปโหลดเอกสารใหม่เข้าสู่ระบบ
+          {{ documents.length ? "ลองเลือก 'ทั้งหมด' หรือล้างคำค้นหาเพื่อดูเอกสารที่มีอยู่" : "ลองอัปโหลดเอกสารใหม่เข้าสู่ระบบ" }}
         </p>
+        <button
+          *ngIf="documents.length && (search || selectedCategory !== 'All')"
+          type="button"
+          (click)="search = ''; setCategory('All')"
+          class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+        >
+          <i-lucide name="rotate-ccw" class="h-3.5 w-3.5"></i-lucide>
+          ล้างตัวกรอง
+        </button>
       </div>
     </div>
   </ng-template>

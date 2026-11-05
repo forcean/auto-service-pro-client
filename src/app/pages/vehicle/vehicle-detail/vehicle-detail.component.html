@@ -41,10 +41,11 @@
       <!-- Operational Action Buttons -->
       <div class="flex flex-wrap items-center gap-2">
         <button
+          (click)="createWorkOrder()"
           class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-all hover:bg-emerald-700 active:scale-95"
         >
           <i-lucide name="plus" class="h-4 w-4"></i-lucide>
-          <span>Create Work Order</span>
+          <span>สร้างใบสั่งซ่อม</span>
         </button>
 
         <div class="h-6 w-[1px] bg-slate-200 mx-1 hidden sm:block"></div>
@@ -133,7 +134,7 @@
               <span
                 class="text-[15px] font-bold uppercase text-slate-500 tracking-wider"
               >
-                {{ vehicleData.province | province}}
+                {{ (vehicleData?.province ?? "") | province}}
               </span>
             </div>
 
@@ -229,12 +230,12 @@
               <span
                 class="text-xs sm:text-sm font-bold tracking-wider text-emerald-400 select-all truncate block"
               >
-                {{ vehicleData?.vin || "— WAITING FOR DATA —" }}
+                {{ vehicleData?.vin || "-" }}
               </span>
             </div>
             <button
               *ngIf="vehicleData?.vin"
-              (click)="copyVin(vehicleData.vin)"
+              (click)="copyVin(vehicleData?.vin ?? '')"
               class="ml-2 flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-slate-400 hover:text-white transition-colors active:scale-90"
               title="Copy VIN"
             >
@@ -280,7 +281,7 @@
                 class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100/60 mt-0.5"
               >
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                Verified Customer
+                ข้อมูลลูกค้า
               </span>
             </div>
           </div>
@@ -314,6 +315,7 @@
 
             <!-- Email Block -->
             <div
+              *ngIf="vehicleData?.email"
               class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5 transition-all hover:border-blue-200 hover:bg-blue-50/20"
             >
               <div class="min-w-0 flex-1 pr-2">
@@ -325,7 +327,7 @@
                   class="text-xs font-bold text-slate-800 select-all block truncate"
                   title="{{ vehicleData?.email }}"
                 >
-                  {{ vehicleData?.email || "N/A" }}
+                  {{ vehicleData?.email }}
                 </span>
               </div>
               <a
@@ -406,18 +408,6 @@
               <span>Documents</span>
             </button>
 
-            <button
-              (click)="changeTab('photos')"
-              [class]="
-                activeTab === 'photos'
-                  ? 'bg-slate-900 text-white shadow-sm font-bold ring-1 ring-emerald-500/30'
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 font-semibold'
-              "
-              class="flex-1 whitespace-nowrap rounded-xl py-2.5 px-4 text-xs sm:text-sm transition-all focus:outline-none flex items-center justify-center gap-2"
-            >
-              <i-lucide name="image" class="h-4 w-4"></i-lucide>
-              <span>Photos</span>
-            </button>
           </nav>
         </div>
 
@@ -426,8 +416,9 @@
           class="min-h-[580px] rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 shadow-sm"
         >
           <app-vehicle-overview
-            *ngIf="activeTab === 'overview'"
-            [overviewData]="overviewState"
+            *ngIf="activeTab === 'overview' && overviewState as overview"
+            [overviewData]="overview"
+            [mileage]="vehicleData?.mileage"
           >
           </app-vehicle-overview>
 
@@ -447,26 +438,32 @@
           <app-vehicle-work-orders
             *ngIf="activeTab === 'work-orders'"
             [workOrders]="workOrders"
+            [summary]="workOrderSummary"
+            [canViewFinancials]="false"
+            (createWorkOrder)="createWorkOrder()"
+            (viewDetail)="openWorkOrder($event)"
           >
           </app-vehicle-work-orders>
 
           <app-vehicle-documents
             *ngIf="activeTab === 'documents'"
             [documents]="documents"
+            [isLoading]="isLoadingDocument"
+            [isUploading]="isUploadingDocument"
+            (upload)="triggerDocumentUpload($event)"
+            (preview)="previewDocument($event)"
+            (download)="downloadDocument($event)"
+            (delete)="confirmDeleteDocument($event)"
           >
           </app-vehicle-documents>
-
-          <app-image-gallery
-            *ngIf="activeTab === 'photos'"
-            title="Vehicle Photos"
-            description="Vehicle images and inspection photos"
-            emptyTitle="No Photos"
-            emptyDescription="Upload vehicle photos."
-            [showUpload]="true"
-            [showDelete]="true"
-            [images]="photos"
-          >
-          </app-image-gallery>
+          <input
+            *ngIf="activeTab === 'documents'"
+            #documentUploadInput
+            type="file"
+            class="hidden"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip"
+            (change)="onDocumentFileSelected($event)"
+          />
         </div>
       </article>
     </main>
@@ -479,8 +476,109 @@
 >
 </app-modal-condition>
 
-<app-service-history-panel
-    *ngIf="selectedHistory"
-    [data]="selectedHistory"
-    (closePanel)="onClosePanel()">
-  </app-service-history-panel>
+<div
+  *ngIf="previewedDocument as previewDocument"
+  class="fixed inset-0 z-[80] flex items-end bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-6"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'ตัวอย่างเอกสาร ' + previewDocument.name"
+  (click)="closeDocumentPreview()"
+>
+  <section
+    class="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-3xl"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="flex items-start gap-3 border-b border-slate-200 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 px-4 py-4 text-white sm:items-center sm:px-6">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-300 ring-1 ring-white/15">
+        <i-lucide name="file-search" class="h-5 w-5"></i-lucide>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="mb-1 flex flex-wrap items-center gap-2">
+          <span class="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-300">Document preview</span>
+          <span class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200">{{ getDocumentCategoryLabel(previewDocument.category) }}</span>
+        </div>
+        <h2 class="break-words text-sm font-extrabold leading-snug sm:text-base">{{ previewDocument.name }}</h2>
+      </div>
+      <button
+        type="button"
+        (click)="closeDocumentPreview()"
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/15 hover:text-white"
+        aria-label="ปิดหน้าตัวอย่างเอกสาร"
+      >
+        <i-lucide name="x" class="h-5 w-5"></i-lucide>
+      </button>
+    </header>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-500 sm:px-6">
+      <span class="inline-flex items-center gap-1.5"><i-lucide name="file" class="h-3.5 w-3.5"></i-lucide>{{ previewDocument.type.toUpperCase() }}</span>
+      <span class="inline-flex items-center gap-1.5"><i-lucide name="hard-drive" class="h-3.5 w-3.5"></i-lucide>{{ formatDocumentSize(previewDocument.size) }}</span>
+      <span class="inline-flex items-center gap-1.5"><i-lucide name="calendar-days" class="h-3.5 w-3.5"></i-lucide>{{ formatDocumentDate(previewDocument.uploadedAt) }}</span>
+    </div>
+
+    <div class="min-h-[340px] flex-1 overflow-hidden bg-slate-100 p-3 sm:min-h-[480px] sm:p-5">
+      <div *ngIf="isDocumentPreviewLoading" class="flex h-full min-h-[310px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white text-slate-500">
+        <i-lucide name="loader-circle" class="h-7 w-7 animate-spin text-emerald-600"></i-lucide>
+        <span class="text-sm font-bold">กำลังเตรียมตัวอย่างเอกสาร...</span>
+      </div>
+
+      <ng-container *ngIf="!isDocumentPreviewLoading">
+        <ng-container *ngIf="getDocumentPreviewKind(previewDocument) === 'pdf'">
+          <iframe
+            *ngIf="documentPreviewUrl as previewUrl"
+            [src]="previewUrl"
+            [title]="'ตัวอย่าง ' + previewDocument.name"
+            class="h-full min-h-[310px] w-full rounded-xl border border-slate-200 bg-white shadow-sm sm:min-h-[440px]"
+          ></iframe>
+        </ng-container>
+
+        <pre
+          *ngIf="getDocumentPreviewKind(previewDocument) === 'text'"
+          class="h-full min-h-[310px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-white p-4 font-mono text-xs leading-6 text-slate-700 shadow-sm sm:min-h-[440px] sm:p-6"
+        >{{ documentPreviewText }}</pre>
+
+        <div
+          *ngIf="getDocumentPreviewKind(previewDocument) === 'file'"
+          class="flex h-full min-h-[310px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 text-center shadow-sm sm:min-h-[440px]"
+        >
+          <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-8 ring-indigo-50/50">
+            <i-lucide name="file-type-2" class="h-8 w-8"></i-lucide>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-800">ไฟล์ {{ previewDocument.type.toUpperCase() }} พร้อมเปิดดู</h3>
+          <p class="mt-2 max-w-md text-sm leading-6 text-slate-500">ไฟล์ประเภท Word, Excel และ ZIP ต้องใช้โปรแกรมที่รองรับ จึงไม่แสดงเนื้อหาในเบราว์เซอร์โดยตรง</p>
+          <button
+            type="button"
+            (click)="downloadPreviewedDocument()"
+            class="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white shadow-md transition hover:bg-slate-800"
+          >
+            <i-lucide name="download" class="h-4 w-4"></i-lucide>
+            ดาวน์โหลดเพื่อเปิดไฟล์
+          </button>
+        </div>
+      </ng-container>
+    </div>
+
+    <footer class="flex flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p class="text-xs text-slate-400">การดูตัวอย่างจะไม่แก้ไขหรือดาวน์โหลดเอกสาร</p>
+      <div class="flex w-full gap-2 sm:w-auto">
+        <button
+          type="button"
+          (click)="openDocumentPreviewInNewTab()"
+          [disabled]="isDocumentPreviewLoading"
+          class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+        >
+          <i-lucide name="external-link" class="h-4 w-4"></i-lucide>
+          เปิดแท็บใหม่
+        </button>
+        <button
+          type="button"
+          (click)="downloadPreviewedDocument()"
+          [disabled]="isDocumentPreviewLoading"
+          class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+        >
+          <i-lucide name="download" class="h-4 w-4"></i-lucide>
+          ดาวน์โหลด
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
