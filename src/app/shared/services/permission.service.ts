@@ -11,7 +11,7 @@ import { ROLE } from '../enum/role.enum';
   providedIn: 'root',
 })
 export class PermissionService {
-  permissionsList!: string[];
+  permissionsList: string[] = [];
 
   isViewUserList: boolean = false;
   isResetPassword: boolean = false;
@@ -39,21 +39,24 @@ export class PermissionService {
         console.log('error');
         return this;
       }
-      const permissions = respPermission.resultData.permissions;
-      this.permissionsList = respPermission.resultData.permissions;
-
-      this.isViewUserList = permissions.includes('view:list-users');
-      this.isResetPassword = permissions.includes('reset:user-password');
-      this.isDeleteUser = permissions.includes('delete:user-account');
-      this.isCreateUser = permissions.includes('create:user');
-      this.isUpdateUser = permissions.includes('update:user');
-      this.isViewUserDetail = permissions.includes('view:user');
+      this.setPermissions(respPermission.resultData.permissions);
 
     } catch (error) {
       throw error;
       // return this
     }
     return this;
+  }
+
+  /** Keeps the cached permission flags in sync after a permission update. */
+  setPermissions(permissions: string[]): void {
+    this.permissionsList = permissions;
+    this.isViewUserList = permissions.includes('view:list-users');
+    this.isResetPassword = permissions.includes('reset:user-password');
+    this.isDeleteUser = permissions.includes('delete:user-account');
+    this.isCreateUser = permissions.includes('create:user');
+    this.isUpdateUser = permissions.includes('update:user');
+    this.isViewUserDetail = permissions.includes('view:user');
   }
 
   getMatchingPermission(propertyName: string): string | null { // map property name to permission key setBodyMaskLog

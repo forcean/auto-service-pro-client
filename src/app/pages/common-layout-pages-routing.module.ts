@@ -27,6 +27,18 @@ const routes: Routes = [
         },
       },
       {
+        path: 'user',
+        loadChildren: async () => {
+          try {
+            return await import('./user-profile/user-profile.module').then(
+              (m) => m.UserProfileModule,
+            );
+          } catch (error) {
+            throw new Error('Failed to load UserProfileModule');
+          }
+        },
+      },
+      {
         path: 'product',
         // canActivate: [AuthGuard],
         loadChildren: async () => {
@@ -87,6 +99,18 @@ const routes: Routes = [
             throw new Error('Failed to load BillingModule');
           }
         },
+      },
+      {
+        path: 'customers',
+        loadChildren: () => import('./customer-crm/customer-crm.module').then((m) => m.CustomerCrmModule),
+      },
+      {
+        path: 'operations',
+        loadChildren: () => import('./operations/operations.module').then((m) => m.OperationsModule),
+      },
+      {
+        path: 'warranty',
+        loadChildren: () => import('./warranty-claim/warranty-claim.module').then((m) => m.WarrantyClaimModule),
       },
     ],
   },

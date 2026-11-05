@@ -8,6 +8,7 @@ import { UserService } from '../../../shared/services/user.service';
 import { MaskValueService } from '../../../shared/components/mask-value/mask-value.service';
 import { filter, Subscription } from 'rxjs';
 import { NavigationEnd } from '@angular/router';
+import { MenuRefreshService } from '../../../shared/services/menu-refresh.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -36,6 +37,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     private loadingBarService: LoadingBarService,
     private modalCommonService: ModalCommonService,
     private maskValueService: MaskValueService,
+    private menuRefreshService: MenuRefreshService,
 
   ) { }
 
@@ -45,6 +47,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }));
     this.subscriptions.add(this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe(() => {
       this.handleDefaultExpand();
+    }));
+    this.subscriptions.add(this.menuRefreshService.refresh$.subscribe(() => {
+      void this.getMenus();
     }));
 
     await this.getMenus();

@@ -1,0 +1,104 @@
+<section class="profile-page">
+  <div class="profile-page__header">
+    <div>
+      <p class="profile-page__eyebrow">MY ACCOUNT</p>
+      <h1>โปรไฟล์ของฉัน</h1>
+      <p class="profile-page__description">ข้อมูลบัญชีผู้ใช้งานของคุณ</p>
+    </div>
+  </div>
+
+  <div class="profile-card" [class.is-loading]="isLoadingProfile">
+    <article class="account-card">
+      <div class="avatar" aria-hidden="true">{{ avatarText }}</div>
+      <div class="account-card__identity">
+        <p class="account-card__name">{{ fullName }}</p>
+        <p class="account-card__username">&#64;{{ username }}</p>
+        <span class="role-badge">{{ roleLabel(activeRole) }}</span>
+      </div>
+    </article>
+
+    <article class="profile-details">
+      <h2>ข้อมูลผู้ใช้งาน</h2>
+      <dl class="detail-list">
+        <div>
+          <dt>ชื่อ - นามสกุล</dt>
+          <dd>{{ fullName }}</dd>
+        </div>
+        <div>
+          <dt>อีเมล</dt>
+          <dd>{{ profile?.email || "-" }}</dd>
+        </div>
+        <div>
+          <dt>หมายเลขโทรศัพท์</dt>
+          <dd>{{ profile?.phoneNumber || "-" }}</dd>
+        </div>
+        <div>
+          <dt>บทบาทในระบบ</dt>
+          <dd>
+            {{ roleLabel(activeRole) }}
+            <span class="role-code">{{ activeRole }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>เข้าใช้งานล่าสุด</dt>
+          <dd>
+            {{
+            profile?.lastLogin
+            ? (profile?.lastLogin | date: "dd/MM/yyyy HH:mm")
+            : "-"
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>สถานะบัญชี</dt>
+          <dd>
+            <span class="status-badge" [class.is-inactive]="profile?.activeFlag === false">
+              {{
+              profile?.activeFlag === false ? "ปิดการใช้งาน" : "ใช้งานอยู่"
+              }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </article>
+  </div>
+
+  <article class="permission-sync">
+    <div class="permission-sync__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" stroke="currentColor" stroke-width="1.8"
+          stroke-linejoin="round" />
+        <path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="permission-sync__content">
+      <div>
+        <div>
+          <h3>อัปเดตสิทธิ์ของฉัน</h3>
+          <p>
+            ซิงก์สิทธิ์ล่าสุดตามบทบาทของคุณ
+            เมื่อผู้ดูแลระบบมีการปรับนโยบายสิทธิ์
+          </p>
+        </div>
+        <button type="button" class="sync-button" [disabled]="
+            !canUpdatePermissions ||
+            isLoadingPermissions ||
+            isUpdatingPermissions
+          " [attr.title]="
+            canUpdatePermissions
+              ? null
+              : 'บัญชีนี้ไม่มีสิทธิ์อัปเดตสิทธิ์ของตนเอง'
+          " (click)="updateMyPermissions()">
+          <span *ngIf="isUpdatingPermissions" class="button-spinner" aria-hidden="true"></span>
+          <span>{{
+            isUpdatingPermissions ? "กำลังอัปเดต..." : "อัปเดตสิทธิ์"
+            }}</span>
+        </button>
+      </div>
+      <p *ngIf="!isLoadingPermissions && !canUpdatePermissions" class="permission-note">
+        บัญชีนี้ไม่มีสิทธิ์สำหรับการอัปเดตสิทธิ์ด้วยตนเอง
+      </p>
+    </div>
+  </article>
+</section>
