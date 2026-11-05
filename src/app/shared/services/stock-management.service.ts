@@ -9,8 +9,10 @@ import { IBaseResponse } from '../interface/base-http.interface';
 
 import {
   ICreateStockReceiveRequest,
+  IQueryStock,
   IQueryStockMovement,
   IStock,
+  IStockList,
   IStockMovementList,
   IStockMovementSummary,
 } from '../interface/stock-management.interface';
@@ -35,9 +37,19 @@ export class StockManagementService {
     }
   }
 
-  async getStockDetail(productId: string): Promise<IBaseResponse<IStock>> {
+  async getStocks(params: IQueryStock): Promise<IBaseResponse<IStockList>> {
     try {
-      const uri = `${this.PREFIX}/stocks/${productId}`;
+      const uri = `${this.PREFIX}/stock-management/stocks`;
+
+      return await this.httpService.get<IStockList>(uri, params);
+    } catch (error) {
+      return this.handleError<IStockList>(error);
+    }
+  }
+
+  async getStockDetail(sku: string): Promise<IBaseResponse<IStock>> {
+    try {
+      const uri = `${this.PREFIX}/stock-management/stocks/${sku}`;
 
       return await this.httpService.get<IStock>(uri);
     } catch (error) {
@@ -49,7 +61,7 @@ export class StockManagementService {
     productId: string,
   ): Promise<IBaseResponse<IStockMovementList>> {
     try {
-      const uri = `${this.PREFIX}/stocks/${productId}/movements`;
+      const uri = `${this.PREFIX}/stock-management/stocks/${productId}/movements`;
 
       return await this.httpService.get<IStockMovementList>(uri);
     } catch (error) {

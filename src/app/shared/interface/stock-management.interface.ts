@@ -1,5 +1,4 @@
 import {
-  EProductStatus,
   EReferenceType,
   EStockMovementDirection,
   EStockMovementType,
@@ -17,22 +16,29 @@ export interface IStock {
   available: number;
   minStock: number;
   status: EStockStatus;
-  createdDt: string;
-  updatedDt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface IStockProduct {
-  id: string;
-  sku: string;
-  name: string;
-  code: string;
-  description?: string;
-  categoryId: string;
-  categoryName: string;
-  brandId: string;
-  brandName: string;
-  status: EProductStatus;
-  stock: IStock;
+export interface IStockListItem extends IStock {
+  productName?: string;
+}
+
+export interface IStockList {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  data: IStockListItem[];
+}
+
+export interface IQueryStock {
+  page: number;
+  limit: number;
+  keyword?: string;
+  warehouseId?: string;
+  alertOnly?: boolean;
+  status?: EStockStatus;
 }
 
 export interface IStockMovement {

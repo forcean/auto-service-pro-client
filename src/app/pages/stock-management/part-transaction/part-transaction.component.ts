@@ -211,6 +211,14 @@ export class PartTransactionComponent implements OnInit {
     void this.router.navigate(['/portal/stock/part-issues']);
   }
 
+  navigateToNotifications(): void {
+    void this.router.navigate(['/portal/stock/notifications']);
+  }
+
+  navigateToTypeBrand(): void {
+    void this.router.navigate(['/portal/stock/type-brand']);
+  }
+
   private updateQueryParams(params: any): void {
     this.keyword = params['keyword'] ?? '';
     this.page = this.readPositiveNumber(params['page'], 1);

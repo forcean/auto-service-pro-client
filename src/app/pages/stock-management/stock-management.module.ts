@@ -5,19 +5,17 @@ import { FormsModule } from '@angular/forms';
 import { StockManagementRoutingModule } from './stock-management-routing.module';
 import { PartTransactionComponent } from './part-transaction/part-transaction.component';
 import { PartIssueQueueComponent } from './part-issue-queue/part-issue-queue.component';
+import { StockNotificationsComponent } from './stock-notifications/stock-notifications.component';
+import { TypeBrandComponent } from './type-brand/type-brand.component';
 import { SharedModule } from '../../shared/shared.module';
-import { LucideAngularModule, PackagePlus } from 'lucide-angular';
 
 @NgModule({
-  declarations: [PartTransactionComponent, PartIssueQueueComponent],
+  declarations: [PartTransactionComponent, PartIssueQueueComponent, StockNotificationsComponent, TypeBrandComponent],
   imports: [
     CommonModule,
     FormsModule,
     StockManagementRoutingModule,
     SharedModule,
-    LucideAngularModule.pick({
-      PackagePlus,
-    }),
   ],
 })
 export class StockManagementModule {}

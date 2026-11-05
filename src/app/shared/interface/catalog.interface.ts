@@ -61,12 +61,14 @@ export interface ICategory {
   slug: string;
   code: string;
   level: number;
-  parentId: string;
+  parentId: string | null;
   path: string[];
+  sortOrder: number;
   expanded?: boolean;
   isSelectable: boolean;
   allowVehicleBinding: boolean;
   allowStock: boolean;
+  isActive: boolean;
   isSelected?: boolean;
   children: ICategory[];
 }
@@ -75,11 +77,32 @@ export interface IProductBrand {
   id: string;
   name: string;
   code: string;
+  slug?: string;
   country?: string;
+  description?: string;
   logoUrl?: string;
+  isActive?: boolean;
 }
 export interface IResBrands {
   brands: IProductBrand[]
+}
+
+export interface IProductCategoryPayload {
+  name: string;
+  code: string;
+  parentId?: string | null;
+  isSelectable: boolean;
+  allowVehicleBinding: boolean;
+  allowStock: boolean;
+  isActive: boolean;
+}
+
+export interface IProductBrandPayload {
+  name: string;
+  code: string;
+  country?: string;
+  description?: string;
+  isActive: boolean;
 }
 
 

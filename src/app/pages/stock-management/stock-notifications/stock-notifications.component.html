@@ -1,0 +1,131 @@
+<section class="stock-notifications-page">
+  <div class="page-shell">
+    <header class="hero-card">
+      <div class="hero-content">
+        <div class="hero-heading">
+          <span class="hero-icon" aria-hidden="true">
+            <lucide-angular [img]="IconBell" [size]="26"></lucide-angular>
+          </span>
+          <div>
+            <p class="eyebrow">Stock management</p>
+            <h1>รายการที่ต้องเติมสต็อก</h1>
+            <p class="hero-description">รวมเฉพาะสินค้าที่หมดหรือเหลือต่ำกว่าระดับขั้นต่ำ เพื่อให้ทีมสต็อกสั่งซื้อและเติมสินค้าได้ทันเวลา</p>
+          </div>
+        </div>
+
+        <button type="button" class="refresh-button" (click)="loadNotifications()" [disabled]="isLoading">
+          <lucide-angular [img]="IconRefresh" [size]="16" [class.spin]="isLoading"></lucide-angular>
+          <span>{{ isLoading ? 'กำลังตรวจสอบ…' : 'รีเฟรชข้อมูล' }}</span>
+        </button>
+      </div>
+
+      <div class="summary-grid">
+        <button type="button" class="summary-card total" (click)="selectFilter('ALL')">
+          <span>ต้องดำเนินการ</span>
+          <strong>{{ notifications.length | number }}</strong>
+          <small>รายการที่ต้องเติมสต็อก</small>
+        </button>
+        <button type="button" class="summary-card out" (click)="selectFilter('OUT_OF_STOCK')">
+          <span>หมดสต็อก</span>
+          <strong>{{ outOfStockCount | number }}</strong>
+          <small>ต้องสั่งซื้อหรือเติมเข้าคลังทันที</small>
+        </button>
+        <button type="button" class="summary-card low" (click)="selectFilter('LOW_STOCK')">
+          <span>ใกล้หมด</span>
+          <strong>{{ lowStockCount | number }}</strong>
+          <small>ต่ำกว่าระดับขั้นต่ำที่กำหนด</small>
+        </button>
+      </div>
+    </header>
+
+    <section class="filter-card" aria-label="ตัวกรองการแจ้งเตือน">
+      <div class="filter-tabs" role="tablist" aria-label="ประเภทการแจ้งเตือน">
+        <button
+          *ngFor="let filter of filters"
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter === filter.value"
+          [class.active]="activeFilter === filter.value"
+          (click)="selectFilter(filter.value)"
+        >
+          {{ filter.label }}
+          <span *ngIf="filter.value === 'OUT_OF_STOCK'">{{ outOfStockCount }}</span>
+          <span *ngIf="filter.value === 'LOW_STOCK'">{{ lowStockCount }}</span>
+        </button>
+      </div>
+
+      <div class="filter-actions">
+        <label class="search-field">
+          <lucide-angular [img]="IconSearch" [size]="16"></lucide-angular>
+          <input [(ngModel)]="keyword" type="search" placeholder="ค้นหาชื่อสินค้า หรือ SKU" aria-label="ค้นหาการแจ้งเตือน" />
+        </label>
+
+      </div>
+    </section>
+
+    <div *ngIf="errorMessage" class="feedback error" role="alert">
+      <lucide-angular [img]="IconAlert" [size]="18"></lucide-angular>
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadNotifications()">ลองใหม่</button>
+    </div>
+
+    <section *ngIf="isLoading" class="notification-list loading-list" aria-label="กำลังโหลดการแจ้งเตือน">
+      <article *ngFor="let placeholder of [1, 2, 3, 4]" class="notification-skeleton"></article>
+    </section>
+
+    <section *ngIf="!isLoading && !errorMessage && filteredNotifications.length" class="notification-list" aria-live="polite">
+      <article
+        *ngFor="let notification of filteredNotifications; trackBy: trackByNotification"
+        class="notification-card"
+        [class.critical]="notification.level === 'critical'"
+        [class.warning]="notification.level === 'warning'"
+      >
+        <div class="notification-icon" [ngClass]="typeClass(notification.type)" aria-hidden="true">
+          {{ notificationIcon(notification) }}
+        </div>
+
+        <div class="notification-body">
+          <div class="notification-heading">
+            <div>
+              <div class="notification-meta">
+                <span class="type-badge" [ngClass]="typeClass(notification.type)">{{ typeLabel(notification.type) }}</span>
+                <time>{{ notification.occurredAt | date:'dd MMM yyyy, HH:mm' }}</time>
+              </div>
+              <h2>{{ notification.productName }}</h2>
+              <p class="sku">SKU: {{ notification.sku || '—' }}</p>
+            </div>
+            <span class="stock-level">
+              <small>คงเหลือ</small>
+              <strong>{{ notification.available | number }}</strong>
+              <span>/ ขั้นต่ำ {{ notification.minStock | number }}</span>
+            </span>
+          </div>
+
+          <p class="notification-message">{{ notification.title }} · {{ notification.message }}</p>
+
+          <div class="notification-actions">
+            <button type="button" class="secondary-action" (click)="openProduct(notification)">
+              ดูสินค้า
+              <lucide-angular [img]="IconChevron" [size]="14"></lucide-angular>
+            </button>
+            <button type="button" class="primary-action" (click)="reorder(notification)">
+              <lucide-angular [img]="IconCart" [size]="15"></lucide-angular>
+              สั่งซื้อเพิ่ม
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section *ngIf="!isLoading && !errorMessage && !filteredNotifications.length" class="empty-state">
+      <span class="empty-icon"><lucide-angular [img]="IconBell" [size]="24"></lucide-angular></span>
+      <h2>ยังไม่มีการแจ้งเตือนที่ตรงกับเงื่อนไข</h2>
+      <p>ยังไม่มีสินค้าที่ต้องเติม หรือ ลองปรับตัวกรองและคำค้นหาอีกครั้ง</p>
+      <button type="button" (click)="selectFilter('ALL')">แสดงรายการทั้งหมด</button>
+    </section>
+
+    <p class="data-note" *ngIf="!isLoading">
+      ระบบตรวจสอบยอดคงเหลือจริงจากคลังสินค้า และแสดงเฉพาะรายการที่ยอดคงเหลือต่ำกว่าหรือเท่ากับระดับขั้นต่ำ
+    </p>
+  </div>
+</section>

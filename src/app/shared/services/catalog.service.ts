@@ -6,6 +6,8 @@ import { IBaseResponse } from '../interface/base-http.interface';
 import {
   IQueryCatalogProducts,
   IQueryCatalogVehicles,
+  IProductBrandPayload,
+  IProductCategoryPayload,
   IResBrands,
   IResCategories,
   IResVehicles,
@@ -50,6 +52,36 @@ export class CatalogService {
         throw error;
       }
     }
+  }
+
+  async createCategory(
+    body: IProductCategoryPayload,
+  ): Promise<IBaseResponse<{ id: string }>> {
+    return this.postCatalog<{ id: string }>('/products/categories', body);
+  }
+
+  async updateCategory(
+    categoryId: string,
+    body: Omit<IProductCategoryPayload, 'parentId'>,
+  ): Promise<IBaseResponse<unknown>> {
+    return this.patchCatalog<unknown>(`/products/categories/${categoryId}`, body);
+  }
+
+  async reorderCategories(categoryIds: string[]): Promise<IBaseResponse<unknown>> {
+    return this.patchCatalog<unknown>('/products/categories/reorder', { categoryIds });
+  }
+
+  async createBrand(
+    body: IProductBrandPayload,
+  ): Promise<IBaseResponse<{ id: string }>> {
+    return this.postCatalog<{ id: string }>('/products/brands', body);
+  }
+
+  async updateBrand(
+    brandId: string,
+    body: IProductBrandPayload,
+  ): Promise<IBaseResponse<unknown>> {
+    return this.patchCatalog<unknown>(`/products/brands/${brandId}`, body);
   }
 
   async getBrandsVehicles(
@@ -118,5 +150,29 @@ export class CatalogService {
 
       throw error;
     }
+  }
+
+  private async postCatalog<T>(path: string, body: unknown): Promise<IBaseResponse<T>> {
+    try {
+      return await this.httpService.post<T>(`${this.PREFIX_USER}${path}`, body);
+    } catch (error) {
+      return this.handleError<T>(error);
+    }
+  }
+
+  private async patchCatalog<T>(path: string, body: unknown): Promise<IBaseResponse<T>> {
+    try {
+      return await this.httpService.patch<T>(`${this.PREFIX_USER}${path}`, body);
+    } catch (error) {
+      return this.handleError<T>(error);
+    }
+  }
+
+  private handleError<T>(error: unknown): IBaseResponse<T> {
+    if (error instanceof HttpErrorResponse && error.error) {
+      return error.error as IBaseResponse<T>;
+    }
+
+    throw error;
   }
 }

@@ -3,6 +3,14 @@
     <app-content-title title="จัดการสต๊อก"> </app-content-title>
 
     <div class="header-actions">
+      <button class="type-brand-btn" type="button" (click)="navigateToTypeBrand()">
+        <lucide-icon name="tags" size="18"> </lucide-icon>
+        <span>ประเภทและแบรนด์</span>
+      </button>
+      <button class="notification-btn" type="button" (click)="navigateToNotifications()">
+        <lucide-icon name="bell-ring" size="18"> </lucide-icon>
+        <span>แจ้งเตือนสต็อก</span>
+      </button>
       <button class="create-stock-btn" type="button" (click)="openReceiveStockModal()">
         <lucide-icon name="package-plus" size="18"> </lucide-icon>
         <span>รับสินค้าเข้าคลัง</span>
