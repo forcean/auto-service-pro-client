@@ -133,6 +133,10 @@ export class QuotationComponent implements OnInit {
     this.initializePermissions();
   }
 
+  goToPresetManagement(): void {
+    void this.router.navigate(['/portal/repair/presets']);
+  }
+
   private async initializePermissions() {
     try {
       // this.permissions = await this.permissionService.permissions();

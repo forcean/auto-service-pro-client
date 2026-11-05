@@ -7,6 +7,7 @@ import { QuotationComponent } from './quotation/quotation.component';
 import { QuotationApprovalComponent } from './quotation-approval/quotation-approval.component';
 import { TeamAssignmentComponent } from './team-assignment/team-assignment.component';
 import { MyAssignmentComponent } from './my-assignment/my-assignment.component';
+import { QuotationPresetComponent } from './quotation-preset/quotation-preset.component';
 
 const routes: Routes = [
   { 
@@ -36,6 +37,10 @@ const routes: Routes = [
   {
     path: 'quotation/:quotationNo/approval',
     component: QuotationApprovalComponent,
+  },
+  {
+    path: 'presets',
+    component: QuotationPresetComponent,
   },
   { 
     path: 'quotation', 

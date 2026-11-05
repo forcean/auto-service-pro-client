@@ -1,5 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   debounceTime,
@@ -18,12 +24,14 @@ import {
   IQuotationListItem,
   IUpdateQuotationRequest,
 } from '../../../shared/interface/quotation.interface';
+import { IQuotationPreset } from '../../../shared/interface/quotation-preset.interface';
 import {
   IProducts,
   IQueryListProduct,
 } from '../../../shared/interface/product-list.interface';
 import { ProductService } from '../../../shared/services/product.service';
 import { QuotationService } from '../../../shared/services/quotation.service';
+import { QuotationPresetService } from '../../../shared/services/quotation-preset.service';
 import { WorkOrderService } from '../../../shared/services/work-order.service';
 
 @Component({
@@ -50,6 +58,10 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
 
   productSearchResults: Record<number, IProducts[]> = {};
   activeSearchIndex: number | null = null;
+  quotationPresets: IQuotationPreset[] = [];
+  isPresetPanelOpen = false;
+  isLoadingPresets = false;
+  presetKeyword = '';
 
   private searchSubject = new Subject<{
     keyword: string;
@@ -64,12 +76,14 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     private router: Router,
     private productService: ProductService,
     private quotationService: QuotationService,
+    private quotationPresetService: QuotationPresetService,
     private workOrderService: WorkOrderService,
   ) {}
 
   async ngOnInit(): Promise<void> {
     this.initForm();
     this.setupProductSearch();
+    void this.loadQuotationPresets();
 
     try {
       this.quotationNo =
@@ -175,6 +189,64 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       this.activeSearchIndex = null;
     } catch (error) {
       console.error('Failed to remove quotation item:', error);
+    }
+  }
+
+  get filteredQuotationPresets(): IQuotationPreset[] {
+    const keyword = this.presetKeyword.trim().toLowerCase();
+    if (!keyword) {
+      return this.quotationPresets;
+    }
+
+    return this.quotationPresets.filter((preset) =>
+      [preset.name, preset.description, ...preset.items.map((item) => item.description)]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(keyword)),
+    );
+  }
+
+  togglePresetPanel(): void {
+    this.isPresetPanelOpen = !this.isPresetPanelOpen;
+  }
+
+  applyPreset(preset: IQuotationPreset): void {
+    try {
+      if (this.items.length === 1 && this.isBlankPartItem(this.items.at(0))) {
+        this.items.removeAt(0);
+      }
+
+      preset.items.forEach((presetItem) => {
+        const existingItem = this.items.controls.find(
+          (item) =>
+            item.get('itemType')?.value === EQuotationItemType.PART &&
+            item.get('sku')?.value === presetItem.sku,
+        );
+
+        if (existingItem) {
+          const quantity = Number(existingItem.get('quantity')?.value) || 0;
+          existingItem.get('quantity')?.setValue(
+            quantity + Number(presetItem.quantity),
+          );
+          return;
+        }
+
+        this.items.push(
+          this.createItemGroup({
+            itemType: EQuotationItemType.PART,
+            productId: presetItem.productId,
+            sku: presetItem.sku,
+            description: presetItem.description,
+            quantity: presetItem.quantity,
+            unitPrice: presetItem.unitPrice,
+            discountAmount: 0,
+          }),
+        );
+      });
+
+      this.isPresetPanelOpen = false;
+      this.presetKeyword = '';
+    } catch (error) {
+      console.error('Failed to apply quotation preset:', error);
     }
   }
 
@@ -358,6 +430,43 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     } finally {
       this.isSearching = false;
     }
+  }
+
+  private async loadQuotationPresets(): Promise<void> {
+    this.isLoadingPresets = true;
+    try {
+      const response = await this.quotationPresetService.getPresets(true);
+      if (response.resultCode !== RESPONSE.SUCCESS) {
+        this.quotationPresets = [];
+        return;
+      }
+
+      this.quotationPresets = (response.resultData ?? []).map((preset) => ({
+        ...preset,
+        id: String(preset.id ?? preset._id ?? ''),
+        _id: String(preset._id ?? preset.id ?? ''),
+        items: (preset.items ?? []).map((item) => ({
+          ...item,
+          productId: String(item.productId),
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice) || 0,
+        })),
+      }));
+    } catch (error) {
+      console.error('Failed to load quotation presets:', error);
+      this.quotationPresets = [];
+    } finally {
+      this.isLoadingPresets = false;
+    }
+  }
+
+  private isBlankPartItem(item: AbstractControl): boolean {
+    return (
+      item.get('itemType')?.value === EQuotationItemType.PART &&
+      !item.get('productId')?.value &&
+      !item.get('sku')?.value &&
+      !item.get('description')?.value
+    );
   }
 
   onProductSearch(event: Event, index: number): void {
