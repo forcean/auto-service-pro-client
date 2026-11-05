@@ -25,7 +25,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   menus: IResponseMenu = {
     role: '',
     menus: []
-  }
+  };
+  showWarrantyShortcut = false;
 
   private callBackUrl: string = '';
   private readonly subscriptions = new Subscription();
@@ -69,6 +70,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
       if (respMenus.resultCode === RESPONSE.SUCCESS) {
         this.menus = respMenus.resultData;
         const allEndpoints = this.getAllEndpoint(respMenus.resultData.menus);
+        this.showWarrantyShortcut = !allEndpoints.some((item) =>
+          this.isWarrantyEndpoint(item.endpoint),
+        );
         this.maskValueService.setAllEndpoints(allEndpoints);
         if (this.callBackUrl !== '' && allEndpoints.some(s => this.callBackUrl.includes(s.endpoint))) {
           this.router.navigateByUrl(this.callBackUrl);
@@ -169,6 +173,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
       return [item, ...childrenEndpoints];
     });
     return allEndpoints.filter(f => f.endpoint !== null);
+  }
+
+  private isWarrantyEndpoint(endpoint: string): boolean {
+    const normalized = endpoint.replace(/^\/portal\/?/, '').replace(/^\//, '');
+    return normalized === 'warranty';
   }
 
   private handleCommonError() {

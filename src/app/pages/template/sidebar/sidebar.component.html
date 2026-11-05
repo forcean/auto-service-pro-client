@@ -36,5 +36,18 @@
         </button>
       </div>
     </li>
+    <li *ngIf="showWarrantyShortcut">
+      <button
+        type="button"
+        class="menu-trigger group"
+        [class.is-active]="isActiveMenu('/warranty')"
+        [attr.aria-current]="isActiveMenu('/warranty') ? 'page' : null"
+        [attr.title]="isMinibar ? 'รับประกันและงานกลับมาแก้' : null"
+        (click)="navigate('/warranty')"
+      >
+        <span class="menu-icon" aria-hidden="true"><lucide-icon name="shield-check" size="20"></lucide-icon></span>
+        <span *ngIf="!isMinibar" class="menu-label">รับประกันและงานกลับมาแก้</span>
+      </button>
+    </li>
   </ul>
 </nav>

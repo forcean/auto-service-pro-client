@@ -10,6 +10,7 @@
       <article class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm">
         <h2 class="text-base font-bold text-slate-900">เปิดเคลมใหม่</h2>
         <p class="mt-1 text-xs leading-5 text-slate-500">กรอกเลขที่ใบงานเดิม เพื่อผูกประวัติรถและรับประกันให้ถูกต้อง</p>
+        <p *ngIf="!canManageClaims" class="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">คุณเปิดรายการเคลมได้ แต่การอนุมัติ ปฏิเสธ และปิดเคลมต้องดำเนินการโดยผู้จัดการหรือผู้ดูแลระบบ</p>
         <form class="mt-5 space-y-4" (ngSubmit)="createClaim()">
           <label>เลขที่ใบงานเดิม<input [(ngModel)]="form.workOrderNo" name="workOrderNo" class="input" placeholder="เช่น WO2026..." /></label>
           <label>อาการที่กลับมา<textarea [(ngModel)]="form.description" name="description" rows="5" class="input resize-y" placeholder="อธิบายอาการ ชิ้นส่วน หรือบริการที่ต้องการให้ตรวจซ้ำ"></textarea></label>
@@ -28,21 +29,23 @@
         <div *ngIf="isLoading" class="py-12 text-center text-sm text-slate-500">กำลังโหลด...</div>
         <div *ngIf="!isLoading && !claims.length" class="rounded-xl border border-dashed border-slate-300 px-4 py-14 text-center text-sm text-slate-500">ยังไม่มีรายการเคลม</div>
         <div *ngIf="!isLoading && claims.length" class="space-y-3">
-          <article *ngFor="let claim of claims" class="claim-card" [class.expired]="!claim.isWithinWarranty && claim.status === 'OPEN'">
+          <article *ngFor="let claim of claims" class="claim-card" [class.expired]="!isWithinWarranty(claim) && claim.status === 'OPEN'">
             <div class="flex flex-col justify-between gap-2 sm:flex-row">
               <div><div class="flex flex-wrap items-center gap-2"><strong>{{ claim.claimNo }}</strong><span class="status" [class]="'status ' + claim.status.toLowerCase()">{{ statusLabel(claim.status) }}</span></div><p class="mt-1 text-xs text-slate-500">อ้างอิง {{ claim.originalWorkOrderNo }} · เปิด {{ date(claim.createdAt) }}</p></div>
-              <span class="text-xs font-medium" [class.text-rose-600]="!claim.isWithinWarranty">หมดประกัน {{ date(claim.warrantyExpiresAt) }}</span>
+              <span class="text-xs font-medium" [class.text-rose-600]="!isWithinWarranty(claim)" [class.text-emerald-700]="isWithinWarranty(claim)">{{ isWithinWarranty(claim) ? 'คุ้มครองถึง ' : 'หมดประกัน ' }}{{ date(claim.warrantyExpiresAt) }}</span>
             </div>
             <p class="mt-3 text-sm leading-6 text-slate-700">{{ claim.description }}</p>
             <p *ngIf="claim.rejectionReason" class="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-800">เหตุผล: {{ claim.rejectionReason }}</p>
-            <div *ngIf="claim.status === 'OPEN'" class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row">
+            <p *ngIf="claim.status === 'OPEN' && !isWithinWarranty(claim)" class="mt-4 rounded-lg bg-rose-50 p-3 text-xs leading-5 text-rose-800">รายการนี้หมดระยะรับประกันแล้ว จึงไม่สามารถอนุมัติและเปิดใบงานรับประกันได้</p>
+            <p *ngIf="claim.status === 'OPEN' && isWithinWarranty(claim) && !canManageClaims" class="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">รอผู้จัดการหรือผู้ดูแลระบบตรวจสอบรายการนี้</p>
+            <div *ngIf="claim.status === 'OPEN' && isWithinWarranty(claim) && canManageClaims" class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row">
               <input [(ngModel)]="approvalMileage[claim._id]" [name]="'mileage-' + claim._id" type="number" min="0" class="input mt-0 sm:w-44" placeholder="เลขไมล์ปัจจุบัน" />
               <button type="button" (click)="approveClaim(claim)" [disabled]="isSaving" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60">อนุมัติและเปิดใบงาน</button>
               <button type="button" (click)="rejectClaim(claim)" [disabled]="isSaving" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-60">ไม่อนุมัติ</button>
             </div>
             <div *ngIf="claim.status === 'APPROVED'" class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
               <a *ngIf="claim.followUpWorkOrderNo && claim.followUpWorkOrderId" [routerLink]="['/portal/repair/work-orders', claim.followUpWorkOrderId]" class="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700">ใบงานใหม่ {{ claim.followUpWorkOrderNo }}</a>
-              <button type="button" (click)="closeClaim(claim)" [disabled]="isSaving" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">ปิดเคลมเมื่อแก้ไขเสร็จ</button>
+              <button *ngIf="canManageClaims" type="button" (click)="closeClaim(claim)" [disabled]="isSaving" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">ปิดเคลมเมื่อแก้ไขเสร็จ</button>
             </div>
           </article>
         </div>
