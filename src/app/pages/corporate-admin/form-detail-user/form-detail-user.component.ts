@@ -21,7 +21,6 @@ export class FormDetailUserComponent implements OnInit {
 
   private modalSubscription: Subscription | null = null;
   form!: FormGroup;
-  permissions!: PermissionService;
   userData!: IResponseUserDetail;
   managerList: UserList[] = [];
   managerName: string | null = null;
@@ -31,7 +30,7 @@ export class FormDetailUserComponent implements OnInit {
 
   mustSelectManager = false;
   isEditMode = false;
-  isLoadingDelete: boolean = false;
+  isLoadingStatus = false;
   isPasswordInvalid: boolean = false;
   isLoadingEdit: boolean = false;
   isMobileNoInvalid: boolean = false;
@@ -53,31 +52,16 @@ export class FormDetailUserComponent implements OnInit {
 
   @ViewChild(ModalConditionComponent) modalConditionComponent!: ModalConditionComponent;
 
-  async ngOnInit() {
-    this.initializePermissions();
+  async ngOnInit(): Promise<void> {
     await this.initForm();
+    if (!(await this.permissionService.loadPage())) return;
+    this.isUpdateUser = this.permissionService.isUpdateUser;
+    this.isDeleteUser = this.permissionService.isDeleteUser;
+    this.isViewUserDetail = this.permissionService.isViewUserDetail;
     await this.getUserData();
     await this.loadManagerList();
     this.mapManagerName();
 
-  }
-
-  private async initializePermissions() {
-    try {
-      this.permissions = await this.permissionService.permissions();
-      this.isUpdateUser = this.permissionService.isUpdateUser;
-      this.isDeleteUser = this.permissionService.isDeleteUser;
-      this.isViewUserDetail = this.permissionService.isViewUserDetail;
-      if (!this.isViewUserDetail) {
-        this.router.navigate(['/not-found']);
-      }
-
-    } catch (error) {
-      const errorObject = error as { message: string };
-      if (errorObject.message !== '504') {
-        this.handleCommonError();
-      }
-    }
   }
 
   private async getUserData() {
@@ -251,7 +235,6 @@ export class FormDetailUserComponent implements OnInit {
     loader.start();
     try {
       const payload: IReqUpdateUser = {
-        publicId: this.userData.publicId,
         firstname: this.form.value.name,
         lastname: this.form.value.surname,
         email: this.form.value.email,
@@ -280,60 +263,65 @@ export class FormDetailUserComponent implements OnInit {
     }
   }
 
-  async deleteUser(id: string) {
-    this.isLoadingDelete = true;
+  async setUserActiveStatus(id: string, activeFlag: boolean) {
+    this.isLoadingStatus = true;
     const loader = this.loadingBarService.useRef();
     loader.start();
     try {
       this.modalConditionComponent.onClose();
-      const res = await this.userManagementService.deleteUser(id);
+      const res = await this.userManagementService.setUserActiveStatus(id, activeFlag);
       if (res.resultCode === RESPONSE.SUCCESS) {
-        this.handleSuccessDelete();
-        this.router.navigate(['/portal/corporate-admin/account']);
+        await this.getUserData();
+        this.handleSuccessStatus(activeFlag);
       } else {
-        this.handleFailDelete();
+        this.handleFailStatus();
       }
     } catch (error) {
       console.error('Response error', error);
       this.handleCommonError();
     } finally {
-      this.isLoadingDelete = false;
+      this.isLoadingStatus = false;
       loader.complete();
     }
   }
 
-  onDelete() {
-    this.handleModalDelete();
+  onToggleActive() {
+    this.handleModalStatus();
   }
 
   handleOnModalConfirm(flag: string) {
     if (flag === 'change') {
-      this.deleteUser(this.userData.id);
+      this.setUserActiveStatus(this.userData.id, !this.userData.activeFlag);
     }
   }
 
-  private handleModalDelete() {
+  private handleModalStatus() {
+    const activating = !this.userData.activeFlag;
     this.modalConditionService.open({
       type: 'change',
-      title: 'คุณต้องการลบผู้ใช้นี้หรือไม่?',
-      subtitle: 'หากคุณยืนยัน ระบบจะทำการลบผู้ใช้นี้ออกจากระบบ และไม่สามารถกู้คืนได้ คลิก "ยืนยัน" เพื่อดำเนินการต่อ หรือคลิก "ยกเลิก" เพื่อออกจากหน้าต่างนี้.',
+      title: activating ? 'เปิดใช้งานบัญชีนี้หรือไม่?' : 'ปิดการใช้งานบัญชีนี้หรือไม่?',
+      subtitle: activating
+        ? 'ผู้ใช้นี้จะกลับเข้าสู่ระบบได้ ข้อมูลและประวัติเดิมจะยังคงอยู่'
+        : 'ผู้ใช้นี้จะเข้าสู่ระบบไม่ได้ แต่ข้อมูลและประวัติการทำงานเดิมจะยังคงอยู่',
     });
   }
 
-  private handleFailDelete() {
+  private handleFailStatus() {
     this.modalCommonService.open({
       type: 'alert',
-      title: 'ไม่สามารถลบผู้ใช้ได้',
-      subtitle: 'ไม่สามารถลบผู้ใช้ได้ โปรดลองอีกครั้งหรือติดต่อ<br>ผู้ดูแลระบบหากปัญหายังคงอยู่',
+      title: 'เปลี่ยนสถานะผู้ใช้ไม่สำเร็จ',
+      subtitle: 'ไม่สามารถเปลี่ยนสถานะบัญชีได้ โปรดลองอีกครั้งหรือติดต่อ<br>ผู้ดูแลระบบหากปัญหายังคงอยู่',
       buttonText: 'ยืนยัน',
     });
   }
 
-  private handleSuccessDelete() {
+  private handleSuccessStatus(activeFlag: boolean) {
     this.modalCommonService.open({
       type: 'success',
-      title: 'ลบผู้ใช้สำเร็จ',
-      subtitle: 'ผู้ใช้นี้ถูกลบออกจากระบบเรียบร้อยแล้ว.',
+      title: activeFlag ? 'เปิดใช้งานบัญชีแล้ว' : 'ปิดการใช้งานบัญชีแล้ว',
+      subtitle: activeFlag
+        ? 'ผู้ใช้สามารถเข้าสู่ระบบได้อีกครั้ง'
+        : 'ผู้ใช้เข้าสู่ระบบไม่ได้ และประวัติเดิมยังคงอยู่',
       buttonText: 'เข้าใจแล้ว',
     });
   }

@@ -6,7 +6,6 @@ import { ModalConditionService } from '../../../shared/components/modal-conditio
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
 import { UserManagementService } from '../../../shared/services/user-management.service';
 import { RESPONSE } from '../../../shared/enum/response.enum';
-import { ROLE } from '../../../shared/enum/role.enum';
 import { HandleTokenService } from '../../../core/services/handle-token-service/handle-token.service';
 import { ModalConditionComponent } from '../../../shared/components/modal-condition/modal-condition.component';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -34,13 +33,10 @@ export class CorporateAdminListComponent implements OnInit {
   userId: string = '';
   role: string = '';
   userList!: IUserResultData;
-  permissions!: PermissionService;
 
   isLoadingReset: boolean = false;
   isLoading: boolean = false;
-  isRoleSO: boolean = false;
-  isRoleAMD: boolean = false;
-  isRoleMNG: boolean = false;
+  isCreateUser: boolean = false;
   isPasswordInvalid: boolean = false;
   isResetPassword: boolean = false;
   isViewUserList: boolean = false;
@@ -70,31 +66,14 @@ export class CorporateAdminListComponent implements OnInit {
     private permissionService: PermissionService
   ) {
     this.role = this.handleTokenService.getRole();
-    this.isRoleSO = this.role === ROLE.SO;
-    this.isRoleAMD = this.role === ROLE.ADM;
-    this.isRoleMNG = this.role === ROLE.MNG;
   }
 
-  ngOnInit(): void {
-    this.initializePermissions();
-  }
-
-  private async initializePermissions() {
-    try {
-      this.permissions = await this.permissionService.permissions();
-      this.isViewUserList = this.permissionService.isViewUserList;
-      this.isResetPassword = this.permissionService.isResetPassword;
-      if (!this.isViewUserList) {
-        this.router.navigate(['/not-found']);
-      } else {
-        this.route.queryParams.subscribe(params => this.updateQueryParams(params));
-      }
-    } catch (error) {
-      const errorObject = error as { message: string };
-      if (errorObject.message !== '504') {
-        this.handleCommonError();
-      }
-    }
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
+    this.isViewUserList = this.permissionService.isViewUserList;
+    this.isResetPassword = this.permissionService.isResetPassword;
+    this.isCreateUser = this.permissionService.isCreateUser;
+    this.route.queryParams.subscribe(params => this.updateQueryParams(params));
   }
 
   onSearchSubmit(criteria: ISearchCriteria) {

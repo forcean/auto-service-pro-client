@@ -1,220 +1,185 @@
-<div class="min-h-screen  py-10 px-4">
-  <div class="relative max-w-4xl mx-auto mb-6">
-    <h2 class="text-2xl font-bold tracking-wide">
-      รายละเอียดผู้ใช้งาน
-    </h2>
-
-    <div class="action-buttons">
-      <button
-        *ngIf="!isEditMode"
-        class="action-btn edit-btn"
-        (click)="toggleEdit()"
-        [disabled]="!isUpdateUser"
-        [class.is-disabled]="!isUpdateUser">
-
-        <lucide-icon name="pencil" class="icon"></lucide-icon>
-        <span class="label">แก้ไขข้อมูล</span>
+<div class="ds-page">
+  <app-page-header title="รายละเอียดผู้ใช้งาน" subtitle="ข้อมูลบัญชี บทบาท และสถานะการใช้งาน">
+    <ng-container actions *ngIf="!isEditMode">
+      <button type="button" class="btn btn-secondary" (click)="toggleEdit()" [disabled]="!isUpdateUser">
+        <lucide-icon name="pencil" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+        แก้ไขข้อมูล
       </button>
-
       <button
-        class="action-btn delete-btn"
-        (click)="onDelete()"
+        *ngIf="userData"
+        type="button"
+        class="btn"
+        [ngClass]="userData.activeFlag ? 'btn-danger' : 'btn-primary'"
+        (click)="onToggleActive()"
         [disabled]="!isDeleteUser"
-        [class.is-disabled]="!isDeleteUser">
-        <lucide-icon name="trash-2" class="icon"></lucide-icon>
-        <span class="label">ลบผู้ใช้งาน</span>
+      >
+        <lucide-icon name="power" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+        {{ userData.activeFlag ? 'ปิดการใช้งาน' : 'เปิดใช้งาน' }}
       </button>
-    </div>
+    </ng-container>
+  </app-page-header>
 
-  </div>
-
-  <div
-    class="bg-white w-full max-w-4xl mx-auto rounded-2xl p-8 shadow-xl border border-gray-100">
-
-    <h3 class="text-xl font-semibold text-gray-800 mb-6">ข้อมูลผู้ใช้งาน</h3>
-
-    <form [formGroup]="form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-      <div class="md:col-span-2">
-        <label class="block text-gray-700 font-medium mb-1">Username</label>
-        <input
-          type="text"
-          formControlName="username"
-          class="form-input-custom bg-gray-100" />
+  <div class="card mx-auto w-full max-w-4xl">
+    <section class="card-body" aria-labelledby="fdu-info">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="fdu-info" class="ds-section-title">ข้อมูลผู้ใช้งาน</h2>
+        <span *ngIf="isEditMode" class="badge badge-warning">
+          <lucide-icon name="pencil" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+          กำลังแก้ไข
+        </span>
       </div>
 
-      <div>
-        <label class="block text-gray-700 mb-1">ชื่อ</label>
-        <input
-          type="text"
-          formControlName="name"
-          class="form-input-custom"
-          placeholder="กรุณากรอกชื่อ"
-          [class.border-error]="form.controls['name'].invalid && form.controls['name'].touched" />
-
-        <div
-          *ngIf="form.controls['name'].invalid && form.controls['name'].touched"
-          class="flex items-center gap-1 error">
-          <img src="assets/img/alert-icon.svg" class="alert-icon-create">
-          <span>กรุณากรอกชื่อ</span>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-gray-700 mb-1">นามสกุล</label>
-        <input
-          type="text"
-          formControlName="surname"
-          class="form-input-custom"
-          placeholder="กรุณากรอกนามสกุล"
-          [class.border-error]="form.controls['surname'].invalid && form.controls['surname'].touched" />
-
-        <div
-          *ngIf="form.controls['surname'].invalid && form.controls['surname'].touched"
-          class="flex items-center gap-1 error">
-          <img src="assets/img/alert-icon.svg" class="alert-icon-create">
-          <span>กรุณากรอกนามสกุล</span>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-gray-700 mb-1">บทบาท</label>
-        <custom-select
-          formControlName="role"
-          (change)="onRoleChange()"
-          [isDisabled]="!isEditMode">
-          <custom-option value="ADM">Admin (ADM)</custom-option>
-          <custom-option value="MNG">Manager (MNG)</custom-option>
-          <custom-option value="ACC">Accountant (ACC)</custom-option>
-          <custom-option value="SAL">Sale (SAL)</custom-option>
-          <custom-option value="STC">Stock Controller (STC)</custom-option>
-          <custom-option value="MEC">Mechanic (MEC)</custom-option>
-        </custom-select>
-      </div>
-
-      <div *ngIf="mustSelectManager">
-        <label class="block text-gray-700 mb-1">สังกัด Manager</label>
-        <custom-select
-          formControlName="managerId"
-          placeholder="-- เลือก Manager --"
-          [isDisabled]="!isEditMode"
-          [isError]="form.controls['managerId'].invalid && form.controls['managerId'].touched">
-          <custom-option *ngFor="let m of managerList" [value]="m.id">
-            {{ m.firstname }} {{ m.lastname }}
-          </custom-option>
-        </custom-select>
-
-        <div
-          *ngIf="form.controls['managerId'].invalid && form.controls['managerId'].touched"
-          class="flex items-center gap-1 error">
-          <img src="assets/img/alert-icon.svg" class="alert-icon-create">
-          <span>กรุณาเลือก Manager</span>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-gray-700 mb-1">อีเมล</label>
-        <input
-          type="email"
-          formControlName="email"
-          class="form-input-custom"
-          placeholder="กรุณากรอกอีเมล"
-          (input)="validateEmail($event)"
-          [class.border-error]="isMatchEmail" />
-
-        <div *ngIf="isMatchEmail" class="flex items-center gap-1 error">
-          <img src="assets/img/alert-icon.svg" class="alert-icon-create">
-          <span>อีเมลไม่ถูกต้อง</span>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-gray-700 mb-1">หมายเลขโทรศัพท์</label>
-        <input
-          type="text"
-          formControlName="phoneNumber"
-          class="form-input-custom"
-          appNumeric
-          placeholder="กรุณากรอกหมายเลขโทรศัพท์"
-          [maxlength]="checkMobileLength()"
-          (input)="checkMobileNoInvalid()"
-          [class.border-error]="isMobileNoInvalid" />
-
-        <div *ngIf="isMobileNoInvalid" class="flex items-center gap-1 error">
-          <img src="assets/img/alert-icon.svg" class="alert-icon-create">
-          <span>หมายเลขโทรศัพท์ไม่ถูกต้อง</span>
-        </div>
-      </div>
-    </form>
-    <div class="mt-10 border-t pt-6">
-      <h3 class="text-xl font-semibold text-gray-800 mb-6">ข้อมูลระบบ</h3>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-        <div>
-          <label class="block text-gray-700 mb-1">สร้างเมื่อ</label>
-          <input class="form-input-custom bg-gray-100"
-            [value]="form.value.createdDt | date:'dd/MM/yyyy HH:mm'"
-            disabled />
+      <form [formGroup]="form" class="grid grid-cols-1 gap-5 md:grid-cols-2" novalidate>
+        <div class="field md:col-span-2">
+          <label class="label" for="fdu-username">Username</label>
+          <input id="fdu-username" type="text" formControlName="username" class="input" />
         </div>
 
-        <div>
-          <label class="block text-gray-700 mb-1">สร้างโดย</label>
-          <input class="form-input-custom bg-gray-100"
-            [value]="form.value.createdBy"
-            disabled />
+        <div class="field">
+          <label class="label" [class.label-required]="isEditMode" for="fdu-name">ชื่อ</label>
+          <input
+            id="fdu-name"
+            type="text"
+            formControlName="name"
+            autocomplete="given-name"
+            class="input"
+            placeholder="กรุณากรอกชื่อ"
+            [class.input-invalid]="form.controls['name'].invalid && form.controls['name'].touched"
+          />
+          <p *ngIf="form.controls['name'].invalid && form.controls['name'].touched" class="field-error">
+            <lucide-icon name="circle-alert" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+            กรุณากรอกชื่อ
+          </p>
         </div>
 
-        <div
-          *ngIf="(form.value.updatedDt)!== null && (form.value.updatedDt)!== undefined">
-          <label class="block text-gray-700 mb-1">แก้ไขล่าสุด</label>
-          <input class="form-input-custom bg-gray-100"
-            [value]="form.value.updatedDt | date:'dd/MM/yyyy HH:mm'"
-            disabled />
+        <div class="field">
+          <label class="label" [class.label-required]="isEditMode" for="fdu-surname">นามสกุล</label>
+          <input
+            id="fdu-surname"
+            type="text"
+            formControlName="surname"
+            autocomplete="family-name"
+            class="input"
+            placeholder="กรุณากรอกนามสกุล"
+            [class.input-invalid]="form.controls['surname'].invalid && form.controls['surname'].touched"
+          />
+          <p *ngIf="form.controls['surname'].invalid && form.controls['surname'].touched" class="field-error">
+            <lucide-icon name="circle-alert" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+            กรุณากรอกนามสกุล
+          </p>
         </div>
 
-        <div
-          *ngIf="(form.value.updatedBy)!== null && (form.value.updatedBy)!== undefined">
-          <label class="block text-gray-700 mb-1">แก้ไขโดย</label>
-          <input class="form-input-custom bg-gray-100"
-            [value]="form.value.updatedBy"
-            disabled />
+        <div class="field">
+          <span class="label" [class.label-required]="isEditMode" id="fdu-role">บทบาท</span>
+          <custom-select formControlName="role" (change)="onRoleChange()" [isDisabled]="!isEditMode" aria-labelledby="fdu-role">
+            <custom-option value="ADM">Admin (ADM)</custom-option>
+            <custom-option value="MNG">Manager (MNG)</custom-option>
+            <custom-option value="ACC">Accountant (ACC)</custom-option>
+            <custom-option value="SAL">Sale (SAL)</custom-option>
+            <custom-option value="STC">Stock Controller (STC)</custom-option>
+            <custom-option value="MEC">Mechanic (MEC)</custom-option>
+          </custom-select>
         </div>
 
-        <div>
-          <label class="block text-gray-700 mb-1">สถานะผู้ใช้งาน </label>
-          <span
-            class="inline-flex px-3 py-1 rounded-full text-sm font-medium"
-            [ngClass]="{
-          'bg-green-100 text-green-700': form.value.activeFlag,
-          'bg-red-100 text-red-700': !form.value.activeFlag
-        }">
-            {{ form.value.activeFlag ? 'ใช้งานอยู่' : 'ปิดการใช้งาน' }}
-          </span>
+        <div *ngIf="mustSelectManager" class="field">
+          <span class="label" [class.label-required]="isEditMode" id="fdu-manager">สังกัด Manager</span>
+          <custom-select
+            formControlName="managerId"
+            placeholder="-- เลือก Manager --"
+            [isDisabled]="!isEditMode"
+            [isError]="form.controls['managerId'].invalid && form.controls['managerId'].touched"
+            aria-labelledby="fdu-manager"
+          >
+            <custom-option *ngFor="let m of managerList" [value]="m.id">{{ m.firstname }} {{ m.lastname }}</custom-option>
+          </custom-select>
+          <p *ngIf="form.controls['managerId'].invalid && form.controls['managerId'].touched" class="field-error">
+            <lucide-icon name="circle-alert" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+            กรุณาเลือก Manager
+          </p>
         </div>
-      </div>
-    </div>
 
-    <div *ngIf="isEditMode" class="pt-8 flex gap-3">
-      <button
-        type="button"
-        class="w-full bg-gray-200 hover:bg-gray-300 py-3 rounded-2xl font-medium"
-        (click)="onCancelEdit()">
-        ยกเลิก
-      </button>
+        <div class="field">
+          <label class="label" [class.label-required]="isEditMode" for="fdu-email">อีเมล</label>
+          <input
+            id="fdu-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            class="input"
+            placeholder="กรุณากรอกอีเมล"
+            (input)="validateEmail($event)"
+            [class.input-invalid]="isMatchEmail"
+          />
+          <p *ngIf="isMatchEmail" class="field-error">
+            <lucide-icon name="circle-alert" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+            อีเมลไม่ถูกต้อง
+          </p>
+        </div>
 
-      <button
-        type="button"
-        class="w-full bg-yellow-400 hover:bg-yellow-500 py-3 rounded-2xl font-semibold"
-        (click)="onSubmit()">
+        <div class="field">
+          <label class="label" [class.label-required]="isEditMode" for="fdu-phone">หมายเลขโทรศัพท์</label>
+          <input
+            id="fdu-phone"
+            type="text"
+            formControlName="phoneNumber"
+            class="input"
+            appNumeric
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="กรุณากรอกหมายเลขโทรศัพท์"
+            [maxlength]="checkMobileLength()"
+            (input)="checkMobileNoInvalid()"
+            [class.input-invalid]="isMobileNoInvalid"
+          />
+          <p *ngIf="isMobileNoInvalid" class="field-error">
+            <lucide-icon name="circle-alert" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+            หมายเลขโทรศัพท์ไม่ถูกต้อง
+          </p>
+        </div>
+      </form>
+    </section>
+
+    <section class="card-body border-t border-line" aria-labelledby="fdu-system">
+      <h2 id="fdu-system" class="ds-section-title mb-4">ข้อมูลระบบ</h2>
+      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-control border border-line bg-surface-muted p-3">
+          <dt class="text-xs text-content-muted">สร้างเมื่อ</dt>
+          <dd class="mt-0.5 text-sm font-medium tabular-nums text-content">{{ (form.value.createdDt | date: 'dd/MM/yyyy HH:mm') || '-' }}</dd>
+        </div>
+        <div class="rounded-control border border-line bg-surface-muted p-3">
+          <dt class="text-xs text-content-muted">สร้างโดย</dt>
+          <dd class="mt-0.5 break-words text-sm font-medium text-content">{{ form.value.createdBy || '-' }}</dd>
+        </div>
+        <div *ngIf="form.value.updatedDt !== null && form.value.updatedDt !== undefined" class="rounded-control border border-line bg-surface-muted p-3">
+          <dt class="text-xs text-content-muted">แก้ไขล่าสุด</dt>
+          <dd class="mt-0.5 text-sm font-medium tabular-nums text-content">{{ form.value.updatedDt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div *ngIf="form.value.updatedBy !== null && form.value.updatedBy !== undefined" class="rounded-control border border-line bg-surface-muted p-3">
+          <dt class="text-xs text-content-muted">แก้ไขโดย</dt>
+          <dd class="mt-0.5 break-words text-sm font-medium text-content">{{ form.value.updatedBy }}</dd>
+        </div>
+        <div class="rounded-control border border-line bg-surface-muted p-3">
+          <dt class="text-xs text-content-muted">สถานะผู้ใช้งาน</dt>
+          <dd class="mt-1">
+            <span class="badge" [ngClass]="form.value.activeFlag ? 'badge-success' : 'badge-danger'">
+              {{ form.value.activeFlag ? 'ใช้งานอยู่' : 'ปิดการใช้งาน' }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <div
+      *ngIf="isEditMode"
+      class="sticky bottom-0 z-10 flex flex-col-reverse gap-2 rounded-b-card border-t border-line bg-surface/95 p-4 backdrop-blur sm:static sm:flex-row sm:justify-end sm:bg-transparent sm:backdrop-blur-none"
+    >
+      <button type="button" class="btn btn-secondary" (click)="onCancelEdit()">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" (click)="onSubmit()">
+        <lucide-icon name="save" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         บันทึกข้อมูล
       </button>
     </div>
-
   </div>
 </div>
 
-<app-modal-condition
-  (onConfirm)="handleOnModalConfirm($event)"
-  [isLoading]="isLoadingDelete">
-</app-modal-condition>
+<app-modal-condition (onConfirm)="handleOnModalConfirm($event)" [isLoading]="isLoadingStatus"> </app-modal-condition>

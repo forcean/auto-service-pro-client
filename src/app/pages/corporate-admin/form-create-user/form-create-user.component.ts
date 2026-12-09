@@ -23,7 +23,6 @@ export class FormCreateUserComponent implements OnInit {
   private modalSubscription: Subscription | null = null;
   form!: FormGroup;
   managerList: UserList[] = [];
-  permissions!: PermissionService;
   page = 1;
   limit = 10;
   readonly role = 'MNG'
@@ -53,32 +52,16 @@ export class FormCreateUserComponent implements OnInit {
   ) { }
 
 
-  ngOnInit() {
-    this.initializePermissions();
+  async ngOnInit(): Promise<void> {
     this.createForm();
-    this.loadManagerList();
+    if (!(await this.permissionService.loadPage())) return;
+    this.isCreateUser = this.permissionService.isCreateUser;
+    void this.loadManagerList();
   }
 
 
   ngOnDestroy() {
     if (this.modalSubscription) this.modalSubscription.unsubscribe();
-  }
-
-  private async initializePermissions() {
-    try {
-      this.permissions = await this.permissionService.permissions();
-      this.isCreateUser = this.permissions.isCreateUser;
-
-      if (!this.isCreateUser) {
-        this.router.navigate(['/not-found']);
-      }
-
-    } catch (error) {
-      const errorObject = error as { message: string };
-      if (errorObject.message !== '504') {
-        this.handleCommonError();
-      }
-    }
   }
 
   createForm() {

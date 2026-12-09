@@ -1,44 +1,29 @@
-<div class="w-full px-4">
-  <div class="layout-content">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
-      <app-content-title title="การจัดการผู้ใช้"></app-content-title>
+<div class="ds-page">
+  <app-page-header title="การจัดการผู้ใช้" subtitle="ค้นหา ดูรายละเอียด และรีเซ็ตรหัสผ่านของผู้ใช้งานในระบบ">
+    <button actions type="button" class="btn btn-primary" (click)="onCreate()" [disabled]="!isCreateUser">
+      <lucide-icon name="user-plus" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+      <span>สร้างผู้ใช้งาน</span>
+    </button>
+  </app-page-header>
 
-      <button class="create-user-btn flex items-center gap-2"
-        (click)="onCreate()"
-        [disabled]="!isRoleAMD && !isRoleSO && !isRoleMNG">
-        <i class="fa-solid fa-user-plus text-sm opacity-90"></i>
-        <span>สร้างผู้ใช้งาน</span>
-      </button>
+  <app-search-user-management [username]="username" [role]="role" (search)="onSearchSubmit($event)" (reset)="onResetCriteria()">
+  </app-search-user-management>
 
-    </div>
-
-    <app-search-user-management
-      [username]="username"
-      [role]="role"
-      (search)="onSearchSubmit($event)"
-      (reset)="onResetCriteria()">
-    </app-search-user-management>
-
-    <app-table-user-management
-      [headers]="headers"
-      [config]="userList"
-      [pageIndex]="page"
-      [pageSize]="limit"
-      (onView)="viewDetail($event)"
-      (onReset)="onReset($event)"
-      (sortEmit)="onSort($event)"
-      (changePage)="onChangePage($event)"
-      [isLoading]="isLoading"
-      [isResetPassword]="isResetPassword">
-    </app-table-user-management>
-
-  </div>
+  <app-table-user-management
+    [headers]="headers"
+    [config]="userList"
+    [pageIndex]="page"
+    [pageSize]="limit"
+    (onView)="viewDetail($event)"
+    (onReset)="onReset($event)"
+    (sortEmit)="onSort($event)"
+    (changePage)="onChangePage($event)"
+    [isLoading]="isLoading"
+    [isResetPassword]="isResetPassword"
+  >
+  </app-table-user-management>
 </div>
 
-<app-modal-condition
-  (onConfirm)="handleOnModalConfirm($event)"
-  [isLoading]="isLoadingReset">
-</app-modal-condition>
+<app-modal-condition (onConfirm)="handleOnModalConfirm($event)" [isLoading]="isLoadingReset"> </app-modal-condition>
 
-<app-reset-password-modal (newPassword)="resetPasswordEvent($event)"
-  [isPasswordInvalid]="isPasswordInvalid"></app-reset-password-modal>
+<app-reset-password-modal (newPassword)="resetPasswordEvent($event)" [isPasswordInvalid]="isPasswordInvalid"></app-reset-password-modal>

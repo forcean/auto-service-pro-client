@@ -1,104 +1,92 @@
-<section class="profile-page">
-  <div class="profile-page__header">
-    <div>
-      <p class="profile-page__eyebrow">MY ACCOUNT</p>
-      <h1>โปรไฟล์ของฉัน</h1>
-      <p class="profile-page__description">ข้อมูลบัญชีผู้ใช้งานของคุณ</p>
-    </div>
-  </div>
+<div class="ds-page mx-auto max-w-5xl">
+  <app-page-header title="โปรไฟล์ของฉัน" subtitle="ข้อมูลบัญชีผู้ใช้งานของคุณ">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">My account</p>
+  </app-page-header>
 
-  <div class="profile-card" [class.is-loading]="isLoadingProfile">
-    <article class="account-card">
-      <div class="avatar" aria-hidden="true">{{ avatarText }}</div>
-      <div class="account-card__identity">
-        <p class="account-card__name">{{ fullName }}</p>
-        <p class="account-card__username">&#64;{{ username }}</p>
-        <span class="role-badge">{{ roleLabel(activeRole) }}</span>
+  <div
+    class="card grid grid-cols-1 overflow-hidden transition-opacity md:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.7fr)]"
+    [class.opacity-70]="isLoadingProfile"
+    [attr.aria-busy]="isLoadingProfile"
+  >
+    <!-- Identity: intentionally dark in both themes -->
+    <section class="up-identity flex flex-col justify-center gap-4 p-6 sm:p-8 md:min-h-[18rem]" aria-label="บัญชีของฉัน">
+      <div class="up-avatar flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full text-2xl font-semibold" aria-hidden="true">
+        {{ avatarText }}
       </div>
-    </article>
+      <div class="min-w-0">
+        <p class="break-words text-xl font-semibold">{{ fullName }}</p>
+        <p class="up-muted mt-0.5 text-sm">&#64;{{ username }}</p>
+        <span class="up-chip mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold">{{ roleLabel(activeRole) }}</span>
+      </div>
+    </section>
 
-    <article class="profile-details">
-      <h2>ข้อมูลผู้ใช้งาน</h2>
-      <dl class="detail-list">
-        <div>
-          <dt>ชื่อ - นามสกุล</dt>
-          <dd>{{ fullName }}</dd>
+    <section class="card-body sm:p-8" aria-labelledby="up-details">
+      <h2 id="up-details" class="ds-section-title mb-5">ข้อมูลผู้ใช้งาน</h2>
+      <dl class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <dt class="text-xs text-content-muted">ชื่อ - นามสกุล</dt>
+          <dd class="mt-1 break-words font-medium text-content">{{ fullName }}</dd>
         </div>
-        <div>
-          <dt>อีเมล</dt>
-          <dd>{{ profile?.email || "-" }}</dd>
+        <div class="min-w-0">
+          <dt class="text-xs text-content-muted">อีเมล</dt>
+          <dd class="mt-1 break-words font-medium text-content">{{ profile?.email || '-' }}</dd>
         </div>
-        <div>
-          <dt>หมายเลขโทรศัพท์</dt>
-          <dd>{{ profile?.phoneNumber || "-" }}</dd>
+        <div class="min-w-0">
+          <dt class="text-xs text-content-muted">หมายเลขโทรศัพท์</dt>
+          <dd class="mt-1 font-medium tabular-nums text-content">{{ profile?.phoneNumber || '-' }}</dd>
         </div>
-        <div>
-          <dt>บทบาทในระบบ</dt>
-          <dd>
+        <div class="min-w-0">
+          <dt class="text-xs text-content-muted">บทบาทในระบบ</dt>
+          <dd class="mt-1 flex flex-wrap items-center gap-2 font-medium text-content">
             {{ roleLabel(activeRole) }}
-            <span class="role-code">{{ activeRole }}</span>
+            <span class="badge badge-neutral font-mono">{{ activeRole }}</span>
           </dd>
         </div>
-        <div>
-          <dt>เข้าใช้งานล่าสุด</dt>
-          <dd>
-            {{
-            profile?.lastLogin
-            ? (profile?.lastLogin | date: "dd/MM/yyyy HH:mm")
-            : "-"
-            }}
+        <div class="min-w-0">
+          <dt class="text-xs text-content-muted">เข้าใช้งานล่าสุด</dt>
+          <dd class="mt-1 font-medium tabular-nums text-content">
+            {{ profile?.lastLogin ? (profile?.lastLogin | date: 'dd/MM/yyyy HH:mm') : '-' }}
           </dd>
         </div>
-        <div>
-          <dt>สถานะบัญชี</dt>
-          <dd>
-            <span class="status-badge" [class.is-inactive]="profile?.activeFlag === false">
-              {{
-              profile?.activeFlag === false ? "ปิดการใช้งาน" : "ใช้งานอยู่"
-              }}
+        <div class="min-w-0">
+          <dt class="text-xs text-content-muted">สถานะบัญชี</dt>
+          <dd class="mt-1">
+            <span class="badge" [ngClass]="profile?.activeFlag === false ? 'badge-danger' : 'badge-success'">
+              {{ profile?.activeFlag === false ? 'ปิดการใช้งาน' : 'ใช้งานอยู่' }}
             </span>
           </dd>
         </div>
       </dl>
-    </article>
+    </section>
   </div>
 
-  <article class="permission-sync">
-    <div class="permission-sync__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none">
-        <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" stroke="currentColor" stroke-width="1.8"
-          stroke-linejoin="round" />
-        <path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-          stroke-linejoin="round" />
-      </svg>
-    </div>
-    <div class="permission-sync__content">
-      <div>
+  <section class="card card-body flex items-start gap-4 border-success/25 bg-success-soft/40" aria-labelledby="up-sync">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-success-soft text-success" aria-hidden="true">
+      <lucide-icon name="shield-check" class="h-5 w-5"></lucide-icon>
+    </span>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3>อัปเดตสิทธิ์ของฉัน</h3>
-          <p>
-            ซิงก์สิทธิ์ล่าสุดตามบทบาทของคุณ
-            เมื่อผู้ดูแลระบบมีการปรับนโยบายสิทธิ์
-          </p>
+          <h2 id="up-sync" class="text-base font-semibold text-content">อัปเดตสิทธิ์ของฉัน</h2>
+          <p class="mt-0.5 text-sm text-content-secondary">ซิงก์สิทธิ์ล่าสุดตามบทบาทของคุณ เมื่อผู้ดูแลระบบมีการปรับนโยบายสิทธิ์</p>
         </div>
-        <button type="button" class="sync-button" [disabled]="
-            !canUpdatePermissions ||
-            isLoadingPermissions ||
-            isUpdatingPermissions
-          " [attr.title]="
-            canUpdatePermissions
-              ? null
-              : 'บัญชีนี้ไม่มีสิทธิ์อัปเดตสิทธิ์ของตนเอง'
-          " (click)="updateMyPermissions()">
-          <span *ngIf="isUpdatingPermissions" class="button-spinner" aria-hidden="true"></span>
-          <span>{{
-            isUpdatingPermissions ? "กำลังอัปเดต..." : "อัปเดตสิทธิ์"
-            }}</span>
+        <button
+          type="button"
+          class="btn btn-primary w-full shrink-0 sm:w-auto"
+          [disabled]="!canUpdatePermissions || isLoadingPermissions || isUpdatingPermissions"
+          [attr.title]="canUpdatePermissions ? null : 'บัญชีนี้ไม่มีสิทธิ์อัปเดตสิทธิ์ของตนเอง'"
+          [attr.aria-busy]="isUpdatingPermissions"
+          (click)="updateMyPermissions()"
+        >
+          <span *ngIf="isUpdatingPermissions" class="ds-spinner h-4 w-4" aria-hidden="true"></span>
+          <lucide-icon *ngIf="!isUpdatingPermissions" name="refresh-cw" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+          {{ isUpdatingPermissions ? 'กำลังอัปเดต...' : 'อัปเดตสิทธิ์' }}
         </button>
       </div>
-      <p *ngIf="!isLoadingPermissions && !canUpdatePermissions" class="permission-note">
+      <p *ngIf="!isLoadingPermissions && !canUpdatePermissions" class="mt-3 flex items-center gap-1.5 text-xs font-medium text-warning">
+        <lucide-icon name="info" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
         บัญชีนี้ไม่มีสิทธิ์สำหรับการอัปเดตสิทธิ์ด้วยตนเอง
       </p>
     </div>
-  </article>
-</section>
+  </section>
+</div>
