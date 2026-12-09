@@ -1,3 +1,73 @@
 :host {
   display: block;
 }
+
+// Directory card (whole card is the button that opens Customer 360°).
+.crm-card {
+  @apply h-full w-full rounded-card border border-t-4 border-x-line border-b-line bg-surface p-4 text-left shadow-card transition-[border-color,box-shadow,transform] duration-150;
+  @apply hover:-translate-y-0.5 hover:border-x-line-strong hover:border-b-line-strong hover:shadow-overlay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+// Side sheet panel: full width on phones, 48rem max on larger screens.
+.crm-sheet {
+  @apply relative h-full w-full max-w-3xl overflow-y-auto border-l border-line bg-surface-elevated shadow-overlay;
+  animation: crm-sheet-in 200ms ease-out;
+}
+
+.crm-kpi {
+  @apply min-h-[6rem] rounded-card border border-t-4 border-x-line border-b-line bg-surface p-3 shadow-card;
+
+  dt {
+    @apply text-2xs font-medium text-content-muted;
+  }
+
+  dd {
+    @apply mt-1 text-lg font-semibold tabular-nums text-content;
+  }
+
+  small {
+    @apply text-2xs text-content-muted;
+  }
+
+  .crm-kpi-money {
+    @apply truncate text-base;
+  }
+
+  .crm-kpi-accent {
+    @apply text-primary-emphasis;
+  }
+}
+
+.crm-section-head {
+  @apply mb-3 flex items-end justify-between gap-3;
+}
+
+.crm-item {
+  @apply rounded-control border border-line bg-surface p-3;
+}
+
+.crm-item-link {
+  @apply flex items-center gap-3 transition-colors hover:border-primary/40 hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.crm-empty {
+  @apply rounded-control border border-dashed border-line-strong bg-surface p-4 text-center text-xs text-content-muted;
+}
+
+@keyframes crm-sheet-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-sheet {
+    animation: none;
+  }
+}

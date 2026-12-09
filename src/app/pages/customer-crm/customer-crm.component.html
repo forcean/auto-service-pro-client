@@ -1,155 +1,361 @@
-<main class="min-h-full bg-[#f5f4f0] px-3 py-4 text-[#292825] sm:px-5 lg:px-8 lg:py-7">
-  <section class="mx-auto max-w-[94rem]">
-    <header class="flex flex-col gap-5 border-b border-[#dedbd3] pb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p class="flex items-center gap-2 text-[10px] font-extrabold tracking-[0.14em] text-[#7863c5]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#d35b42] ring-4 ring-[#d35b42]/10"></span>
-          CUSTOMER RELATIONSHIP DESK
-        </p>
-        <h1 class="mt-2 text-4xl font-extrabold tracking-[-0.065em] text-[#23221f] sm:text-5xl">
-          Client <span class="font-medium text-[#d35b42]">registry</span>
-        </h1>
-        <p class="mt-2 max-w-xl text-sm leading-6 text-[#6c6963]">
-          พื้นที่กลางสำหรับค้นหา ดูแล และเข้าใจลูกค้าของอู่ในทุกการเข้ารับบริการ
-        </p>
-      </div>
-      <div class="flex flex-col gap-2 sm:items-end">
-        <span class="inline-flex items-center gap-2 text-[11px] text-[#68645d]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#4a9980] ring-4 ring-[#4a9980]/10"></span>
-          ข้อมูลเชื่อมโยงด้วยเบอร์โทรศัพท์
-        </span>
-        <a routerLink="/portal/vehicle/create" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#292825] px-4 py-2.5 text-xs font-bold text-white shadow-[0_10px_20px_-12px_rgba(41,40,37,.7)] transition hover:-translate-y-0.5 hover:bg-[#41403c]">
-          <lucide-icon name="plus" class="h-4 w-4 text-[#f3c65c]"></lucide-icon>
-          เพิ่มลูกค้า / รถ
-        </a>
-      </div>
-    </header>
+<main class="ds-page">
+  <app-page-header title="Client registry" subtitle="พื้นที่กลางสำหรับค้นหา ดูแล และเข้าใจลูกค้าของอู่ในทุกการเข้ารับบริการ">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">Customer relationship desk</p>
+    <div actions class="flex flex-col gap-2 sm:items-end">
+      <span class="inline-flex items-center gap-2 text-xs text-content-muted">
+        <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
+        ข้อมูลเชื่อมโยงด้วยเบอร์โทรศัพท์
+      </span>
+      <a routerLink="/portal/vehicle/create" class="btn btn-primary">
+        <lucide-icon name="plus" aria-hidden="true"></lucide-icon>
+        เพิ่มลูกค้า / รถ
+      </a>
+    </div>
+  </app-page-header>
 
-    <section class="mt-5 grid gap-4 rounded-2xl border border-[#dedbd3] bg-[#faf9f6] p-4 shadow-[0_16px_34px_-28px_rgba(66,61,51,.42)] lg:grid-cols-[1.15fr_2.25fr_.7fr] lg:items-center lg:gap-5" aria-label="ค้นหาลูกค้า">
-      <div>
-        <p class="text-[10px] font-extrabold tracking-[0.14em] text-[#4a9980]">QUICK LOOKUP</p>
-        <h2 class="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#292825]">ค้นหาโปรไฟล์ที่ต้องการ</h2>
-        <p class="mt-1 text-[11px] text-[#858078]">ชื่อ · เบอร์โทร · ทะเบียนรถ · ชื่อออกบิล</p>
-      </div>
+  <!-- Quick lookup -->
+  <section class="card card-body grid gap-4 lg:grid-cols-[1.15fr_2.25fr_.8fr] lg:items-center lg:gap-5" aria-labelledby="crm-lookup-title">
+    <div>
+      <p class="ds-eyebrow text-primary-emphasis">Quick lookup</p>
+      <h2 id="crm-lookup-title" class="ds-section-title mt-1">ค้นหาโปรไฟล์ที่ต้องการ</h2>
+      <p class="mt-1 text-xs text-content-muted">ชื่อ · เบอร์โทร · ทะเบียนรถ · ชื่อออกบิล</p>
+    </div>
 
-      <div class="flex gap-2 rounded-xl border border-[#e5e2da] bg-white p-1.5 shadow-inner shadow-[#292825]/[0.03]">
-        <label class="flex min-w-0 flex-1 items-center gap-3 px-2" aria-label="ค้นหาลูกค้า">
-          <lucide-icon name="search" class="h-4 w-4 shrink-0 text-[#817c74]"></lucide-icon>
-          <input [(ngModel)]="search" (keyup.enter)="loadCustomers(true)" class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-[#292825] outline-none placeholder:text-[#aca79e]" placeholder="เริ่มพิมพ์เพื่อค้นหาลูกค้า" />
-          <button *ngIf="search" type="button" class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#edeae4] text-[#6c6963] transition hover:bg-[#dedbd3]" (click)="search = ''; loadCustomers(true)" aria-label="ล้างคำค้นหา">
-            <lucide-icon name="x" class="h-3 w-3"></lucide-icon>
-          </button>
-        </label>
-        <button type="button" (click)="loadCustomers(true)" [disabled]="isLoading" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#d35b42] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#bf4b34] hover:shadow-lg hover:shadow-[#d35b42]/20 disabled:cursor-wait disabled:opacity-65">
-          <span *ngIf="!isLoading">ค้นหา</span>
-          <span *ngIf="isLoading" class="inline-flex items-center gap-2"><i class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#e5c2b9] border-t-white"></i>กำลังค้นหา</span>
+    <form class="flex flex-col gap-2 sm:flex-row" role="search" (ngSubmit)="loadCustomers(true)">
+      <div class="ds-search min-w-0 flex-1">
+        <lucide-icon name="search" aria-hidden="true"></lucide-icon>
+        <input
+          type="search"
+          name="crmSearch"
+          [(ngModel)]="search"
+          class="input pr-9"
+          aria-label="ค้นหาลูกค้า"
+          placeholder="เริ่มพิมพ์เพื่อค้นหาลูกค้า"
+        />
+        <button *ngIf="search" type="button" class="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-control text-content-muted hover:bg-surface-muted hover:text-content" (click)="search = ''; loadCustomers(true)" aria-label="ล้างคำค้นหา">
+          <lucide-icon name="x" class="flex h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
         </button>
       </div>
+      <button type="submit" [disabled]="isLoading" class="btn btn-primary" [attr.aria-busy]="isLoading">
+        <span *ngIf="isLoading" class="ds-spinner" aria-hidden="true"></span>
+        {{ isLoading ? 'กำลังค้นหา' : 'ค้นหา' }}
+      </button>
+    </form>
 
-      <div class="grid grid-cols-2 gap-3 border-t border-[#e7e3dc] pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-        <div><span class="block text-[10px] text-[#858078]">ฐานลูกค้า</span><strong class="mt-0.5 block text-xl font-extrabold tracking-[-0.05em] text-[#7863c5]">{{ total | number }}</strong><small class="block text-[10px] text-[#858078]">โปรไฟล์</small></div>
-        <div><span class="block text-[10px] text-[#858078]">บนหน้านี้</span><strong class="mt-0.5 block text-xl font-extrabold tracking-[-0.05em] text-[#4a9980]">{{ customers.length | number }}</strong><small class="block text-[10px] text-[#858078]">รายการ</small></div>
+    <dl class="grid grid-cols-2 gap-3 border-t border-line pt-3 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+      <div>
+        <dt class="text-xs text-content-muted">ฐานลูกค้า</dt>
+        <dd class="mt-0.5 text-xl font-semibold tabular-nums text-primary-emphasis">{{ total | number }} <small class="text-xs font-normal text-content-muted">โปรไฟล์</small></dd>
       </div>
-    </section>
-
-    <section class="pb-4 pt-9">
-      <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="text-[10px] font-extrabold tracking-[0.14em] text-[#d35b42]">CUSTOMER DIRECTORY</p>
-          <h2 class="mt-1 text-xl font-extrabold tracking-[-0.04em] text-[#292825]">รายชื่อลูกค้า</h2>
-          <p class="mt-1 text-xs text-[#79756e]">พบ <strong class="text-[#7863c5]">{{ total | number }}</strong> โปรไฟล์ <span *ngIf="search">สำหรับ “{{ search }}”</span></p>
-        </div>
-        <div *ngIf="!isLoading" class="inline-flex w-fit items-center gap-2 rounded-lg bg-[#ebe8e1] px-2.5 py-2 text-[11px] font-semibold text-[#625d55]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#4a9980] ring-4 ring-[#4a9980]/10"></span>
-          เลือกโปรไฟล์เพื่อดูรายละเอียด
-        </div>
-        <div *ngIf="isLoading" class="inline-flex w-fit items-center gap-2 rounded-lg bg-[#ebe8e1] px-2.5 py-2 text-[11px] font-semibold text-[#625d55]">
-          <i class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#c9c4ba] border-t-[#4a9980]"></i>
-          กำลังอัปเดตข้อมูล
-        </div>
+      <div>
+        <dt class="text-xs text-content-muted">บนหน้านี้</dt>
+        <dd class="mt-0.5 text-xl font-semibold tabular-nums text-content">{{ customers.length | number }} <small class="text-xs font-normal text-content-muted">รายการ</small></dd>
       </div>
+    </dl>
+  </section>
 
-      <div *ngIf="customers.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <button *ngFor="let customer of customers; trackBy: trackByPhone; let index = index" type="button" (click)="openCustomer(customer)" class="group relative overflow-hidden rounded-xl border border-[#e0ddd5] border-t-4 bg-[#fffefa] p-4 text-left shadow-[0_5px_12px_-10px_rgba(57,51,39,.6)] transition duration-200 hover:-translate-y-1 hover:border-[#c7bbb1] hover:shadow-[0_18px_30px_-20px_rgba(57,51,39,.42)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7863c5]" [ngClass]="customerAccentClass(index)">
+  <!-- Directory -->
+  <section aria-labelledby="crm-directory-title">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="ds-eyebrow">Customer directory</p>
+        <h2 id="crm-directory-title" class="mt-1 text-lg font-semibold text-content">รายชื่อลูกค้า</h2>
+        <p class="mt-1 text-xs text-content-muted" aria-live="polite">พบ <strong class="text-primary-emphasis">{{ total | number }}</strong> โปรไฟล์ <span *ngIf="search">สำหรับ “{{ search }}”</span></p>
+      </div>
+      <span *ngIf="!isLoading" class="badge badge-neutral badge-dot w-fit">เลือกโปรไฟล์เพื่อดูรายละเอียด</span>
+      <span *ngIf="isLoading" class="badge badge-primary w-fit" role="status">
+        <span class="ds-spinner h-3 w-3" aria-hidden="true"></span>
+        กำลังอัปเดตข้อมูล
+      </span>
+    </div>
+
+    <div *ngIf="isLoading && !customers.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+      <div *ngFor="let _ of [1, 2, 3]" class="ds-skeleton h-48 rounded-card"></div>
+    </div>
+
+    <ul *ngIf="customers.length" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <li *ngFor="let customer of customers; trackBy: trackByPhone; let index = index">
+        <button
+          type="button"
+          (click)="openCustomer(customer)"
+          class="crm-card group"
+          [ngClass]="customerAccentClass(index)"
+          [attr.aria-label]="'เปิด Customer 360° ของ ' + customer.customerName"
+        >
           <div class="flex items-start gap-3">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-extrabold" [ngClass]="customerAvatarClass(index)">{{ customerInitials(customer.customerName) }}</span>
-            <div class="min-w-0 flex-1"><h3 class="truncate pt-0.5 text-sm font-extrabold text-[#292825]">{{ customer.customerName }}</h3><p class="mt-1 text-xs text-[#817c74]">{{ customer.phoneNumber }}</p></div>
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-[#e7e3dc] text-[#7e786f] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:border-[#292825] group-hover:bg-[#292825] group-hover:text-white"><lucide-icon name="arrow-up-right" class="h-3.5 w-3.5"></lucide-icon></span>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-control text-xs font-semibold" [ngClass]="customerAvatarClass(index)" aria-hidden="true">{{ customerInitials(customer.customerName) }}</span>
+            <div class="min-w-0 flex-1">
+              <h3 class="truncate pt-0.5 text-sm font-semibold text-content">{{ customer.customerName }}</h3>
+              <p class="mt-0.5 text-xs tabular-nums text-content-muted">{{ customer.phoneNumber }}</p>
+            </div>
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-control border border-line text-content-muted transition-colors group-hover:border-primary group-hover:bg-primary-fill group-hover:text-primary-contrast" aria-hidden="true">
+              <lucide-icon name="arrow-up-right" class="flex h-3.5 w-3.5"></lucide-icon>
+            </span>
           </div>
-          <div class="mt-4 flex items-center justify-between gap-2"><span class="inline-flex items-baseline gap-1 text-[11px] font-bold text-[#504b45]"><b class="text-base text-[#292825]">{{ customer.vehicleCount }}</b>{{ customer.vehicleCount === 1 ? "รถ 1 คัน" : "รถหลายคัน" }}</span><span *ngIf="customer.lastRegisteredAt" class="truncate text-right text-[10px] text-[#9a958d]">บันทึกล่าสุด {{ date(customer.lastRegisteredAt) }}</span></div>
+
+          <div class="mt-4 flex items-center justify-between gap-2">
+            <span class="inline-flex items-baseline gap-1 text-xs font-medium text-content-secondary">
+              <b class="text-base font-semibold tabular-nums text-content">{{ customer.vehicleCount }}</b>{{ customer.vehicleCount === 1 ? "รถ 1 คัน" : "รถหลายคัน" }}
+            </span>
+            <span *ngIf="customer.lastRegisteredAt" class="truncate text-right text-2xs text-content-muted">บันทึกล่าสุด {{ date(customer.lastRegisteredAt) }}</span>
+          </div>
+
           <div *ngIf="customer.vehicles.length; else noVehicle" class="mt-3 flex min-h-8 flex-wrap gap-1.5">
-            <span *ngFor="let vehicle of customer.vehicles | slice: 0 : 2" class="inline-flex max-w-full items-center gap-1 rounded-md bg-[#f1efe9] px-2 py-1 text-[10px] text-[#777168]"><b class="max-w-20 truncate font-extrabold text-[#4b4741]">{{ vehicle.licensePlate }}</b><span>{{ vehicle.province | province }}</span></span>
-            <span *ngIf="customer.vehicleCount > 2" class="rounded-md bg-[#eee9f8] px-2 py-1 text-[10px] font-bold text-[#604bb0]">+{{ customer.vehicleCount - 2 }} คัน</span>
+            <span *ngFor="let vehicle of customer.vehicles | slice: 0 : 2" class="badge badge-neutral max-w-full rounded-control">
+              <b class="max-w-20 truncate font-semibold text-content">{{ vehicle.licensePlate }}</b>
+              <span>{{ vehicle.province | province }}</span>
+            </span>
+            <span *ngIf="customer.vehicleCount > 2" class="badge badge-primary rounded-control">+{{ customer.vehicleCount - 2 }} คัน</span>
           </div>
-          <ng-template #noVehicle><div class="mt-3 min-h-8 rounded-md border border-dashed border-[#d9d4ca] px-2 py-2 text-[10px] text-[#9a958d]">ยังไม่มีข้อมูลรถในโปรไฟล์</div></ng-template>
-          <div class="mt-3 flex min-w-0 items-center justify-between gap-2 border-t border-[#eeece7] pt-3 text-[10px] text-[#918b82]"><span *ngIf="customer.billingName; else personalName" class="truncate">ออกบิล: {{ customer.billingName }}</span><ng-template #personalName><span>ลูกค้าบุคคล</span></ng-template><span class="shrink-0 font-extrabold text-[#b74731]">ดู Customer 360° <b class="ml-0.5 transition-all group-hover:ml-1">→</b></span></div>
+          <ng-template #noVehicle>
+            <div class="mt-3 min-h-8 rounded-control border border-dashed border-line-strong px-2 py-2 text-2xs text-content-muted">ยังไม่มีข้อมูลรถในโปรไฟล์</div>
+          </ng-template>
+
+          <div class="mt-3 flex min-w-0 items-center justify-between gap-2 border-t border-line pt-3 text-2xs text-content-muted">
+            <span *ngIf="customer.billingName; else personalName" class="truncate">ออกบิล: {{ customer.billingName }}</span>
+            <ng-template #personalName><span>ลูกค้าบุคคล</span></ng-template>
+            <span class="shrink-0 font-semibold text-primary-emphasis">ดู Customer 360° <span class="ml-0.5 inline-block transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></span>
+          </div>
         </button>
-      </div>
+      </li>
+    </ul>
 
-      <div *ngIf="!isLoading && !customers.length" class="rounded-xl border border-dashed border-[#cfc8bc] bg-[#fffefa]/70 px-5 py-16 text-center">
-        <span class="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#e8e1fa] text-[#604bb0]"><lucide-icon name="search" class="h-5 w-5"></lucide-icon></span>
-        <h3 class="mt-3 text-sm font-extrabold text-[#292825]">ยังไม่พบโปรไฟล์ลูกค้า</h3><p class="mt-1 text-xs text-[#79756e]">ลองค้นหาด้วยชื่อ เบอร์โทร หรือทะเบียนรถอีกครั้ง</p>
-        <button type="button" *ngIf="search" (click)="search = ''; loadCustomers(true)" class="mt-4 text-xs font-bold text-[#b74731] transition hover:text-[#8f3727]">ล้างคำค้นหา</button>
-      </div>
+    <div *ngIf="!isLoading && !customers.length" class="card border-dashed">
+      <app-empty-state [icon]="icons.search" title="ยังไม่พบโปรไฟล์ลูกค้า" description="ลองค้นหาด้วยชื่อ เบอร์โทร หรือทะเบียนรถอีกครั้ง">
+        <button type="button" *ngIf="search" (click)="search = ''; loadCustomers(true)" class="btn btn-secondary btn-sm">ล้างคำค้นหา</button>
+      </app-empty-state>
+    </div>
 
-      <footer *ngIf="totalPages > 1" class="mt-7 flex items-center justify-center gap-3 text-xs text-[#777168]">
-        <button type="button" (click)="changePage(-1)" [disabled]="page === 1" class="grid h-8 w-8 place-items-center rounded-md border border-[#dedbd3] bg-[#fffefa] text-[#504b45] transition hover:-translate-y-0.5 hover:bg-[#292825] hover:text-white disabled:cursor-not-allowed disabled:opacity-35" aria-label="หน้าก่อนหน้า"><lucide-icon name="arrow-left" class="h-3.5 w-3.5"></lucide-icon></button>
-        <span>หน้า <strong class="text-[#604bb0]">{{ page }}</strong> จาก {{ totalPages }}</span>
-        <button type="button" (click)="changePage(1)" [disabled]="page === totalPages" class="grid h-8 w-8 place-items-center rounded-md border border-[#dedbd3] bg-[#fffefa] text-[#504b45] transition hover:-translate-y-0.5 hover:bg-[#292825] hover:text-white disabled:cursor-not-allowed disabled:opacity-35" aria-label="หน้าถัดไป"><lucide-icon name="arrow-right" class="h-3.5 w-3.5"></lucide-icon></button>
-      </footer>
-    </section>
+    <nav *ngIf="totalPages > 1" class="mt-6 flex items-center justify-center gap-3 text-sm text-content-secondary" aria-label="เปลี่ยนหน้า">
+      <button type="button" (click)="changePage(-1)" [disabled]="page === 1" class="btn btn-secondary btn-icon" aria-label="หน้าก่อนหน้า">
+        <lucide-icon name="arrow-left" aria-hidden="true"></lucide-icon>
+      </button>
+      <span aria-live="polite">หน้า <strong class="tabular-nums text-content">{{ page }}</strong> จาก <span class="tabular-nums">{{ totalPages }}</span></span>
+      <button type="button" (click)="changePage(1)" [disabled]="page === totalPages" class="btn btn-secondary btn-icon" aria-label="หน้าถัดไป">
+        <lucide-icon name="arrow-right" aria-hidden="true"></lucide-icon>
+      </button>
+    </nav>
   </section>
 </main>
 
-<div *ngIf="isDetailLoading || selectedCustomer" class="fixed inset-0 z-[1000] flex justify-end bg-[#1f1e1b]/50 backdrop-blur-sm" (click)="closeDetail()">
-  <section class="h-full w-full max-w-3xl overflow-y-auto bg-[#f8f7f3] shadow-[-22px_0_55px_rgba(41,40,37,.3)]" role="dialog" aria-modal="true" aria-label="ประวัติลูกค้า" (click)="$event.stopPropagation()">
-    <div *ngIf="isDetailLoading" class="flex h-full items-center justify-center gap-2 text-sm text-[#777168]"><i class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-[#e5c2b9] border-t-[#d35b42]"></i><span>กำลังเปิด Customer 360°</span></div>
+<!-- Customer 360° side sheet -->
+<div *ngIf="isDetailLoading || selectedCustomer" class="fixed inset-0 z-[1000] flex justify-end" (keydown.escape)="closeDetail()">
+  <div class="ds-backdrop" (click)="closeDetail()" aria-hidden="true"></div>
+  <section
+    class="crm-sheet"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="selectedCustomer ? 'crm-profile-title' : null"
+    [attr.aria-label]="selectedCustomer ? null : 'ประวัติลูกค้า'"
+    tabindex="-1"
+  >
+    <div *ngIf="isDetailLoading" class="flex h-full items-center justify-center gap-2 text-sm text-content-muted" role="status">
+      <span class="ds-spinner h-4 w-4 text-primary" aria-hidden="true"></span>
+      <span>กำลังเปิด Customer 360°</span>
+    </div>
 
     <ng-container *ngIf="selectedCustomer as profile">
-      <header class="relative min-h-40 overflow-hidden bg-[#292825] px-5 py-6 text-white sm:px-8">
-        <div class="absolute -right-14 -top-16 h-60 w-60 rounded-full border border-white/10"></div><div class="absolute -bottom-20 right-[10%] h-52 w-52 rounded-full bg-[#d35b42]/30 blur-sm"></div>
-        <div class="relative z-10 flex items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3"><span class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#d35b42] text-base font-extrabold">{{ customerInitials(profile.customer.customerName) }}</span><div class="min-w-0"><p class="text-[10px] font-extrabold tracking-[0.14em] text-[#f3c65c]">CUSTOMER PROFILE</p><h2 class="mt-1 truncate text-xl font-extrabold tracking-[-0.04em]">{{ profile.customer.customerName }}</h2><p class="mt-1 text-xs text-[#d9d4ca]">{{ profile.customer.phoneNumber }}</p></div></div>
-          <div class="flex shrink-0 gap-2"><button type="button" (click)="isEditingCustomer = !isEditingCustomer" class="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-bold transition hover:bg-white/20">{{ isEditingCustomer ? "ปิดการแก้ไข" : "แก้ไขข้อมูล" }}</button><button type="button" (click)="closeDetail()" class="grid h-8 w-8 place-items-center rounded-lg border border-white/20 bg-transparent text-lg transition hover:bg-white/10" aria-label="ปิดรายละเอียด">×</button></div>
+      <header class="sticky top-0 z-10 border-b border-line bg-surface-elevated/95 px-5 py-4 backdrop-blur sm:px-8">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-primary-fill text-base font-semibold text-primary-contrast" aria-hidden="true">{{ customerInitials(profile.customer.customerName) }}</span>
+            <div class="min-w-0">
+              <p class="ds-eyebrow text-primary-emphasis">Customer profile</p>
+              <h2 id="crm-profile-title" class="mt-0.5 truncate text-lg font-semibold text-content">{{ profile.customer.customerName }}</h2>
+              <p class="text-xs tabular-nums text-content-muted">{{ profile.customer.phoneNumber }}</p>
+            </div>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <button type="button" (click)="isEditingCustomer = !isEditingCustomer" class="btn btn-secondary btn-sm" [attr.aria-expanded]="isEditingCustomer" [attr.aria-label]="isEditingCustomer ? 'ปิดการแก้ไข' : 'แก้ไขข้อมูลลูกค้า'">
+              <lucide-icon name="pencil" aria-hidden="true"></lucide-icon>
+              <span class="hidden sm:inline">{{ isEditingCustomer ? "ปิดการแก้ไข" : "แก้ไขข้อมูล" }}</span>
+            </button>
+            <button type="button" (click)="closeDetail()" class="ds-dialog-close m-0" aria-label="ปิดรายละเอียด">
+              <lucide-icon name="x" class="flex h-5 w-5" aria-hidden="true"></lucide-icon>
+            </button>
+          </div>
         </div>
       </header>
 
-      <div class="px-5 pb-8 sm:px-8">
-        <div class="relative z-20 -mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <article class="min-h-24 rounded-xl border border-[#e0ddd5] border-t-4 border-t-[#7863c5] bg-[#fffefa] p-3 shadow-[0_10px_20px_-15px_rgba(57,51,39,.4)]"><span class="block text-[10px] font-bold text-[#79756e]">รถทั้งหมด</span><strong class="mt-1 block text-lg font-extrabold tracking-[-0.04em] text-[#292825]">{{ profile.kpis.vehicleCount }}</strong><small class="text-[9px] text-[#9a958d]">คันในความดูแล</small></article>
-          <article class="min-h-24 rounded-xl border border-[#e0ddd5] border-t-4 border-t-[#4a9980] bg-[#fffefa] p-3 shadow-[0_10px_20px_-15px_rgba(57,51,39,.4)]"><span class="block text-[10px] font-bold text-[#79756e]">เข้ารับบริการ</span><strong class="mt-1 block text-lg font-extrabold tracking-[-0.04em] text-[#292825]">{{ profile.kpis.totalVisits }}</strong><small class="text-[9px] text-[#9a958d]">ครั้งทั้งหมด</small></article>
-          <article class="min-h-24 rounded-xl border border-[#e0ddd5] border-t-4 border-t-[#d35b42] bg-[#fffefa] p-3 shadow-[0_10px_20px_-15px_rgba(57,51,39,.4)]"><span class="block text-[10px] font-bold text-[#79756e]">ยอดชำระสะสม</span><strong class="mt-1 block truncate text-base font-extrabold tracking-[-0.04em] text-[#292825]">{{ money(profile.kpis.totalSpent) }}</strong><small class="text-[9px] text-[#9a958d]">ชำระแล้ว</small></article>
-          <article class="min-h-24 rounded-xl border border-[#e0ddd5] border-t-4 border-t-[#d79d2f] bg-[#fffefa] p-3 shadow-[0_10px_20px_-15px_rgba(57,51,39,.4)]"><span class="block text-[10px] font-bold text-[#79756e]">ใบงานค้าง</span><strong class="mt-1 block text-lg font-extrabold tracking-[-0.04em] text-[#292825]">{{ profile.kpis.openWorkOrders }}</strong><small class="text-[9px] text-[#9a958d]">ต้องติดตาม</small></article>
-        </div>
-
-        <aside *ngIf="profile.customer.needsReview" class="mt-5 flex items-start gap-2 rounded-lg border border-[#edd6a0] bg-[#fff8e8] p-3 text-xs leading-5 text-[#8d6212]"><span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#d79d2f] text-[10px] font-extrabold text-white">!</span><p class="m-0">พบชื่อสะกดต่างกันในข้อมูลเดิมของเบอร์นี้ กรุณาตรวจสอบชื่อกลางก่อนใช้ออกเอกสาร</p></aside>
-
-        <form *ngIf="isEditingCustomer" class="mt-5 rounded-xl border border-[#ddd3f4] bg-[#f5f1fc] p-4" (ngSubmit)="saveCustomer()">
-          <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"><div><p class="text-[10px] font-extrabold tracking-[0.14em] text-[#7863c5]">MASTER CUSTOMER DATA</p><h3 class="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#292825]">แก้ไขข้อมูลลูกค้ากลาง</h3></div><span class="w-fit rounded-full bg-[#e6def6] px-2 py-1 text-[10px] font-bold text-[#604bb0]">ข้อมูลจะ sync กับรถทุกคัน</span></div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label class="block text-[11px] font-bold text-[#625d55]">ชื่อ<input [(ngModel)]="customerEditForm.firstname" name="customerFirstname" class="mt-1 block w-full rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10" required /></label>
-            <label class="block text-[11px] font-bold text-[#625d55]">นามสกุล<input [(ngModel)]="customerEditForm.lastname" name="customerLastname" class="mt-1 block w-full rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10" required /></label>
-            <label class="block text-[11px] font-bold text-[#625d55] sm:col-span-2">เบอร์โทร<input [(ngModel)]="customerEditForm.phoneNumber" name="customerPhone" inputmode="tel" pattern="0[0-9]{9}" class="mt-1 block w-full rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10" required /></label>
-            <label class="block text-[11px] font-bold text-[#625d55] sm:col-span-2">ชื่อออกบิล<input [(ngModel)]="customerEditForm.billingName" name="billingName" class="mt-1 block w-full rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10" /></label>
-            <label class="block text-[11px] font-bold text-[#625d55]">เลขผู้เสียภาษี<input [(ngModel)]="customerEditForm.taxId" name="taxId" class="mt-1 block w-full rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10" /></label>
-            <label class="block text-[11px] font-bold text-[#625d55]">สาขา<input [(ngModel)]="customerEditForm.branchNo" name="branchNo" class="mt-1 block w-full rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10" /></label>
-            <label class="block text-[11px] font-bold text-[#625d55] sm:col-span-2">ที่อยู่ออกบิล<textarea [(ngModel)]="customerEditForm.billingAddress" name="billingAddress" rows="2" class="mt-1 block w-full resize-y rounded-lg border border-[#ddd6ec] bg-[#fffefa] px-3 py-2 text-xs text-[#292825] outline-none transition focus:border-[#7863c5] focus:ring-4 focus:ring-[#7863c5]/10"></textarea></label>
+      <div class="flex flex-col gap-7 px-5 py-5 sm:px-8">
+        <dl class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+          <div class="crm-kpi border-t-primary">
+            <dt>รถทั้งหมด</dt>
+            <dd>{{ profile.kpis.vehicleCount }}</dd>
+            <small>คันในความดูแล</small>
           </div>
-          <div class="mt-4 flex justify-end gap-2"><button type="button" (click)="isEditingCustomer = false" class="rounded-lg border border-[#d8d0e8] bg-[#fffefa] px-3 py-2 text-xs font-bold text-[#604bb0] transition hover:bg-[#eee9f8]">ยกเลิก</button><button type="submit" [disabled]="isSavingCustomer" class="rounded-lg bg-[#d35b42] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#bf4b34] disabled:cursor-wait disabled:opacity-60">{{ isSavingCustomer ? "กำลังบันทึก..." : "บันทึกข้อมูลลูกค้า" }}</button></div>
+          <div class="crm-kpi border-t-info">
+            <dt>เข้ารับบริการ</dt>
+            <dd>{{ profile.kpis.totalVisits }}</dd>
+            <small>ครั้งทั้งหมด</small>
+          </div>
+          <div class="crm-kpi border-t-success">
+            <dt>ยอดชำระสะสม</dt>
+            <dd class="crm-kpi-money">{{ money(profile.kpis.totalSpent) }}</dd>
+            <small>ชำระแล้ว</small>
+          </div>
+          <div class="crm-kpi border-t-warning">
+            <dt>ใบงานค้าง</dt>
+            <dd>{{ profile.kpis.openWorkOrders }}</dd>
+            <small>ต้องติดตาม</small>
+          </div>
+          <div class="crm-kpi border-t-primary">
+            <dt>เครดิตคงเหลือ</dt>
+            <dd class="crm-kpi-money crm-kpi-accent">{{ moneyExact(profile.customerCredits.availableAmount) }}</dd>
+            <small>ใช้หัก Invoice ถัดไป</small>
+          </div>
+        </dl>
+
+        <aside *ngIf="profile.customer.needsReview" class="-mt-3 flex items-start gap-2 rounded-card border border-warning/30 bg-warning-soft p-3 text-xs leading-5 text-warning" role="note">
+          <lucide-icon name="triangle-alert" class="mt-0.5 flex h-4 w-4 shrink-0" aria-hidden="true"></lucide-icon>
+          <p class="m-0">พบชื่อสะกดต่างกันในข้อมูลเดิมของเบอร์นี้ กรุณาตรวจสอบชื่อกลางก่อนใช้ออกเอกสาร</p>
+        </aside>
+
+        <form *ngIf="isEditingCustomer" class="card-muted p-4" (ngSubmit)="saveCustomer()" aria-labelledby="crm-edit-title">
+          <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p class="ds-eyebrow text-primary-emphasis">Master customer data</p>
+              <h3 id="crm-edit-title" class="ds-section-title mt-1">แก้ไขข้อมูลลูกค้ากลาง</h3>
+            </div>
+            <span class="badge badge-primary w-fit">ข้อมูลจะ sync กับรถทุกคัน</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="field">
+              <span class="label label-required">ชื่อ</span>
+              <input [(ngModel)]="customerEditForm.firstname" name="customerFirstname" class="input" autocomplete="given-name" required />
+            </label>
+            <label class="field">
+              <span class="label label-required">นามสกุล</span>
+              <input [(ngModel)]="customerEditForm.lastname" name="customerLastname" class="input" autocomplete="family-name" required />
+            </label>
+            <label class="field sm:col-span-2">
+              <span class="label label-required">เบอร์โทร</span>
+              <input [(ngModel)]="customerEditForm.phoneNumber" name="customerPhone" type="tel" inputmode="tel" pattern="0[0-9]{9}" class="input" autocomplete="tel" required />
+            </label>
+            <label class="field sm:col-span-2">
+              <span class="label">ชื่อออกบิล</span>
+              <input [(ngModel)]="customerEditForm.billingName" name="billingName" class="input" />
+            </label>
+            <label class="field">
+              <span class="label">เลขผู้เสียภาษี</span>
+              <input [(ngModel)]="customerEditForm.taxId" name="taxId" inputmode="numeric" class="input tabular-nums" />
+            </label>
+            <label class="field">
+              <span class="label">สาขา</span>
+              <input [(ngModel)]="customerEditForm.branchNo" name="branchNo" class="input" />
+            </label>
+            <label class="field sm:col-span-2">
+              <span class="label">ที่อยู่ออกบิล</span>
+              <textarea [(ngModel)]="customerEditForm.billingAddress" name="billingAddress" rows="2" class="textarea resize-y"></textarea>
+            </label>
+          </div>
+          <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" (click)="isEditingCustomer = false" class="btn btn-secondary">ยกเลิก</button>
+            <button type="submit" [disabled]="isSavingCustomer" class="btn btn-primary">
+              <span *ngIf="isSavingCustomer" class="ds-spinner" aria-hidden="true"></span>
+              {{ isSavingCustomer ? "กำลังบันทึก..." : "บันทึกข้อมูลลูกค้า" }}
+            </button>
+          </div>
         </form>
 
-        <section class="mt-7"><div class="mb-3 flex items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold tracking-[0.14em] text-[#d35b42]">VEHICLE GARAGE</p><h3 class="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#292825]">รถของลูกค้า</h3></div><span class="rounded-full bg-[#edeae4] px-2 py-1 text-[10px] font-bold text-[#625d55]">{{ profile.vehicles.length }} คัน</span></div>
-          <div class="grid gap-2"><a *ngFor="let vehicle of profile.vehicles" [routerLink]="['/portal/vehicle', vehicle.licensePlate, vehicle.province]" (click)="closeDetail()" class="flex items-center gap-3 rounded-lg border border-[#e0ddd5] bg-[#fffefa] p-3 transition hover:translate-x-0.5 hover:border-[#9ecfbf] hover:shadow-lg hover:shadow-[#4a9980]/10"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#ddf1e8] text-[#28775e]"><lucide-icon name="car-front" class="h-4 w-4"></lucide-icon></span><span class="min-w-0 flex-1"><strong class="block truncate text-xs text-[#36342f]">{{ vehicleName(vehicle) }}</strong><small class="mt-1 block truncate text-[10px] text-[#817c74]">เลขไมล์ล่าสุด {{ vehicle.mileage || "—" }} · VIN {{ vehicle.vin || "—" }}</small></span><lucide-icon name="arrow-right" class="h-4 w-4 shrink-0 text-[#28775e]"></lucide-icon></a></div>
+        <!-- Credit -->
+        <section aria-labelledby="crm-credit-title">
+          <div class="crm-section-head">
+            <div>
+              <p class="ds-eyebrow">Customer credit</p>
+              <h3 id="crm-credit-title" class="ds-section-title mt-1">เครดิตที่ใช้ได้</h3>
+            </div>
+            <strong class="badge badge-primary text-sm tabular-nums">{{ moneyExact(profile.customerCredits.availableAmount) }}</strong>
+          </div>
+          <p *ngIf="!profile.customerCredits.credits.length" class="crm-empty">ไม่มีเครดิตคงเหลือ</p>
+          <div *ngIf="profile.customerCredits.credits.length" class="grid gap-2">
+            <article *ngFor="let credit of profile.customerCredits.credits" class="crm-item">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <strong class="font-mono text-xs text-primary-emphasis">{{ credit.creditNo }}</strong>
+                <b class="text-sm font-semibold tabular-nums text-content">คงเหลือ {{ moneyExact(credit.availableAmount) }}</b>
+              </div>
+              <p class="mt-2 text-xs text-content-secondary">จากใบงาน {{ credit.sourceWorkOrderNo }} · Invoice {{ credit.sourceInvoiceNo }}</p>
+              <small class="mt-1 block text-2xs tabular-nums text-content-muted">ยอดเครดิต {{ moneyExact(credit.amount) }} · ใช้ไป {{ moneyExact(credit.usedAmount) }}</small>
+            </article>
+          </div>
         </section>
 
-        <section class="mt-7"><div class="mb-3 flex items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold tracking-[0.14em] text-[#4a9980]">SERVICE HISTORY</p><h3 class="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#292825]">ประวัติบริการ</h3></div><span class="rounded-full bg-[#edeae4] px-2 py-1 text-[10px] font-bold text-[#625d55]">{{ profile.serviceHistory.length }} รายการ</span></div>
-          <div *ngIf="!profile.serviceHistory.length" class="rounded-lg border border-dashed border-[#d3cdc1] bg-[#fffefa] p-4 text-center text-xs text-[#79756e]">ยังไม่มีประวัติบริการที่ชำระเงินแล้ว</div>
-          <ol *ngIf="profile.serviceHistory.length" class="ml-1 border-l-2 border-[#d9eee5] pl-4"><li *ngFor="let history of profile.serviceHistory" class="relative pb-4 pl-2 last:pb-0"><span class="absolute -left-[1.43rem] top-1 h-2.5 w-2.5 rounded-full border-2 border-[#4a9980] bg-[#fffefa] ring-4 ring-[#e7f4ee]"></span><div class="flex justify-between gap-3"><strong class="text-xs text-[#28775e]">{{ history.workOrderNo }}</strong><b class="shrink-0 text-xs text-[#b74731]">{{ money(history.totalAmount) }}</b></div><p class="mt-1 text-xs leading-5 text-[#625d55]">{{ history.items.length ? history.items[0].description : "บริการซ่อมรถ" }}<span *ngIf="history.items.length > 1"> และอีก {{ history.items.length - 1 }} รายการ</span></p><small class="mt-1 block text-[10px] text-[#9a958d]">{{ date(history.createdAt) }} · {{ history.mileage | number }} กม.</small></li></ol>
+        <!-- Vehicles -->
+        <section aria-labelledby="crm-garage-title">
+          <div class="crm-section-head">
+            <div>
+              <p class="ds-eyebrow">Vehicle garage</p>
+              <h3 id="crm-garage-title" class="ds-section-title mt-1">รถของลูกค้า</h3>
+            </div>
+            <span class="badge badge-neutral tabular-nums">{{ profile.vehicles.length }} คัน</span>
+          </div>
+          <div class="grid gap-2">
+            <a
+              *ngFor="let vehicle of profile.vehicles"
+              [routerLink]="['/portal/vehicle', vehicle.licensePlate, vehicle.province]"
+              (click)="closeDetail()"
+              class="crm-item crm-item-link"
+            >
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-primary-soft text-primary-emphasis" aria-hidden="true">
+                <lucide-icon name="car-front" class="flex h-4 w-4"></lucide-icon>
+              </span>
+              <span class="min-w-0 flex-1">
+                <strong class="block truncate text-sm font-semibold text-content">{{ vehicleName(vehicle) }}</strong>
+                <small class="mt-0.5 block truncate text-2xs text-content-muted">เลขไมล์ล่าสุด {{ vehicle.mileage || "—" }} · VIN {{ vehicle.vin || "—" }}</small>
+              </span>
+              <lucide-icon name="arrow-right" class="flex h-4 w-4 shrink-0 text-primary-emphasis" aria-hidden="true"></lucide-icon>
+            </a>
+          </div>
         </section>
 
-        <section class="mt-7"><div class="mb-3 flex items-end justify-between gap-3"><div><p class="text-[10px] font-extrabold tracking-[0.14em] text-[#7863c5]">WORK ORDER DESK</p><h3 class="mt-1 text-base font-extrabold tracking-[-0.03em] text-[#292825]">ใบงานทั้งหมด</h3></div><span class="rounded-full bg-[#edeae4] px-2 py-1 text-[10px] font-bold text-[#625d55]">{{ profile.workOrders.length }} ใบงาน</span></div>
-          <div *ngIf="!profile.workOrders.length" class="rounded-lg border border-dashed border-[#d3cdc1] bg-[#fffefa] p-4 text-center text-xs text-[#79756e]">ยังไม่มีใบงานในระบบ</div>
-          <div class="grid gap-2"><article *ngFor="let workOrder of profile.workOrders" class="rounded-lg border border-[#e0ddd5] bg-[#fffefa] p-3"><div class="flex items-center justify-between gap-3"><strong class="text-xs text-[#36342f]">{{ workOrder.workOrderNo }}</strong><span class="rounded-full bg-[#eee9f8] px-2 py-1 text-[10px] font-extrabold text-[#604bb0]" [ngClass]="statusTone(workOrder.status)">{{ workOrder.status }}</span></div><p class="mt-2 truncate text-xs text-[#79756e]">{{ complaintTitle(workOrder.complaints) }}</p><footer class="mt-3 flex flex-col gap-1 border-t border-[#eeece7] pt-2 text-[10px] text-[#9a958d] sm:flex-row sm:justify-between sm:gap-3"><span>รับรถ {{ date(workOrder.checkInDate) }}</span><span *ngIf="workOrder.invoice" class="font-bold text-[#625d55]">{{ money(workOrder.invoice.paidAmount) }} / {{ money(workOrder.invoice.grandTotal) }}</span></footer></article></div>
+        <!-- Service history -->
+        <section aria-labelledby="crm-history-title">
+          <div class="crm-section-head">
+            <div>
+              <p class="ds-eyebrow">Service history</p>
+              <h3 id="crm-history-title" class="ds-section-title mt-1">ประวัติบริการ</h3>
+            </div>
+            <span class="badge badge-neutral tabular-nums">{{ profile.serviceHistory.length }} รายการ</span>
+          </div>
+          <p *ngIf="!profile.serviceHistory.length" class="crm-empty">ยังไม่มีประวัติบริการที่ชำระเงินแล้ว</p>
+          <ol *ngIf="profile.serviceHistory.length" class="ml-1 border-l-2 border-line pl-4">
+            <li *ngFor="let history of profile.serviceHistory" class="relative pb-4 pl-2 last:pb-0">
+              <span class="absolute -left-[1.43rem] top-1 h-2.5 w-2.5 rounded-full border-2 border-primary bg-surface ring-4 ring-primary-soft" aria-hidden="true"></span>
+              <div class="flex justify-between gap-3">
+                <strong class="text-xs font-semibold text-primary-emphasis">{{ history.workOrderNo }}</strong>
+                <b class="shrink-0 text-xs font-semibold tabular-nums text-content">{{ money(history.totalAmount) }}</b>
+              </div>
+              <p class="mt-1 text-xs leading-5 text-content-secondary">
+                {{ history.items.length ? history.items[0].description : "บริการซ่อมรถ" }}<span *ngIf="history.items.length > 1"> และอีก {{ history.items.length - 1 }} รายการ</span>
+              </p>
+              <small class="mt-1 block text-2xs tabular-nums text-content-muted">{{ date(history.createdAt) }} · {{ history.mileage | number }} กม.</small>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Work orders -->
+        <section aria-labelledby="crm-wo-title">
+          <div class="crm-section-head">
+            <div>
+              <p class="ds-eyebrow">Work order desk</p>
+              <h3 id="crm-wo-title" class="ds-section-title mt-1">ใบงานทั้งหมด</h3>
+            </div>
+            <span class="badge badge-neutral tabular-nums">{{ profile.workOrders.length }} ใบงาน</span>
+          </div>
+          <p *ngIf="!profile.workOrders.length" class="crm-empty">ยังไม่มีใบงานในระบบ</p>
+          <div class="grid gap-2">
+            <article *ngFor="let workOrder of profile.workOrders" class="crm-item">
+              <div class="flex items-center justify-between gap-3">
+                <strong class="font-mono text-xs text-content">{{ workOrder.workOrderNo }}</strong>
+                <span class="badge" [ngClass]="statusTone(workOrder.status)">{{ workOrder.status }}</span>
+              </div>
+              <p class="mt-2 truncate text-xs text-content-secondary">{{ complaintTitle(workOrder.complaints) }}</p>
+              <footer class="mt-3 flex flex-col gap-1 border-t border-line pt-2 text-2xs text-content-muted sm:flex-row sm:justify-between sm:gap-3">
+                <span>รับรถ {{ date(workOrder.checkInDate) }}</span>
+                <span *ngIf="workOrder.invoice" class="font-semibold tabular-nums text-content-secondary">{{ money(workOrder.invoice.paidAmount) }} / {{ money(workOrder.invoice.grandTotal) }}</span>
+              </footer>
+            </article>
+          </div>
         </section>
       </div>
     </ng-container>

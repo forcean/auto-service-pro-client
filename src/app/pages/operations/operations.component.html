@@ -1,80 +1,282 @@
-<main class="min-h-full bg-slate-50 px-4 py-5 text-slate-800 md:px-7 md:py-7">
-  <section class="mx-auto max-w-[1500px]">
-    <header class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <p class="text-sm font-semibold text-indigo-700">Management cockpit</p>
-        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">รายงานและปิดยอดประจำวัน</h1>
-        <p class="mt-1 text-sm text-slate-500">รายได้ บัญชีเงินสด ผลงานช่าง และกำไรขั้นต้นในมุมเดียว</p>
+<main class="ds-page">
+  <section class="flex flex-col gap-section">
+    <app-page-header title="รายงานและปิดยอดประจำวัน" subtitle="ยอดวางบิล เงินสด ต้นทุนอะไหล่ และผลงานช่างในมุมเดียว">
+      <p eyebrow class="ds-eyebrow mb-1 flex flex-wrap items-center gap-2 text-primary-emphasis">
+        Management cockpit
+        <ng-container *ngIf="report">
+          <span *ngIf="report.closing; else notClosed" class="badge badge-success badge-dot normal-case tracking-normal">ปิดยอดแล้ว</span>
+          <ng-template #notClosed><span class="badge badge-warning badge-dot normal-case tracking-normal">ยังไม่ปิดยอด</span></ng-template>
+        </ng-container>
+      </p>
+      <div actions class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label class="flex items-center gap-2">
+          <span class="whitespace-nowrap text-xs font-medium text-content-muted">วันที่รายงาน</span>
+          <input [(ngModel)]="date" (change)="loadReport()" type="date" class="input w-auto" />
+        </label>
+        <button type="button" (click)="loadReport()" [disabled]="isLoading" class="btn btn-secondary">
+          <lucide-icon name="refresh-cw" [class.animate-spin]="isLoading" aria-hidden="true"></lucide-icon>
+          รีเฟรช
+        </button>
       </div>
-      <div class="flex gap-2">
-        <input [(ngModel)]="date" (change)="loadReport()" type="date" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500" />
-        <button type="button" (click)="loadReport()" [disabled]="isLoading" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">รีเฟรช</button>
-      </div>
-    </header>
+    </app-page-header>
 
-    <div *ngIf="isLoading && !report" class="rounded-2xl border border-slate-200 bg-white px-5 py-16 text-center text-sm text-slate-500">กำลังสรุปรายงาน...</div>
+    <!-- First load -->
+    <div *ngIf="isLoading && !report" class="flex flex-col gap-5" role="status" aria-busy="true" aria-label="กำลังสรุปรายงาน">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div *ngFor="let _ of [1, 2, 3, 4]" class="card card-body">
+          <div class="ds-skeleton h-4 w-24"></div>
+          <div class="ds-skeleton mt-4 h-8 w-32"></div>
+          <div class="ds-skeleton mt-3 h-3 w-20"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div class="ds-skeleton h-72 xl:col-span-8"></div>
+        <div class="ds-skeleton h-72 xl:col-span-4"></div>
+      </div>
+    </div>
+
     <ng-container *ngIf="report as data">
-      <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <article class="kpi-card"><p>ยอดวางบิลวันนี้</p><strong>{{ money(data.sales.total) }}</strong><small>{{ data.sales.invoiceCount }} ใบแจ้งหนี้</small></article>
-        <article class="kpi-card accent-emerald"><p>รับชำระจริง</p><strong>{{ money(data.receipts.totalReceived) }}</strong><small>{{ data.receipts.paymentCount }} รายการชำระ</small></article>
-        <article class="kpi-card accent-violet"><p>กำไรขั้นต้นโดยประมาณ</p><strong>{{ money(data.sales.grossProfitEstimate) }}</strong><small>ต้นทุนอะไหล่ {{ money(data.sales.partCostEstimate) }}</small></article>
-        <article class="kpi-card accent-amber"><p>เงินสดรอตรวจ</p><strong>{{ money(data.cashDrawer.cashPayments - data.cashDrawer.cashRefunds) }}</strong><small>รับสด {{ money(data.cashDrawer.cashPayments) }}</small></article>
+      <!-- KPI row -->
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="ตัวเลขสรุปประจำวัน">
+        <article class="ds-kpi">
+          <div class="ds-kpi-head">
+            <p class="ds-kpi-label">ยอดวางบิลวันนี้</p>
+            <span class="ds-kpi-icon bg-info-soft text-info"><lucide-icon name="file-text" aria-hidden="true"></lucide-icon></span>
+          </div>
+          <strong class="ds-kpi-value">{{ money(data.sales.total) }}</strong>
+          <p class="ds-kpi-meta"><span class="badge badge-info">{{ data.sales.invoiceCount }} ใบแจ้งหนี้</span></p>
+        </article>
+
+        <article class="ds-kpi">
+          <div class="ds-kpi-head">
+            <p class="ds-kpi-label">รับชำระจริง</p>
+            <span class="ds-kpi-icon bg-success-soft text-success"><lucide-icon name="circle-check" aria-hidden="true"></lucide-icon></span>
+          </div>
+          <strong class="ds-kpi-value text-success">{{ money(data.receipts.totalReceived) }}</strong>
+          <p class="ds-kpi-meta"><span class="badge badge-success">{{ data.receipts.paymentCount }} รายการชำระ</span></p>
+        </article>
+
+        <article class="ds-kpi">
+          <div class="ds-kpi-head">
+            <p class="ds-kpi-label">ยอดขายหลังหักต้นทุนอะไหล่</p>
+            <span class="ds-kpi-icon bg-primary-soft text-primary-emphasis"><lucide-icon name="trending-up" aria-hidden="true"></lucide-icon></span>
+          </div>
+          <ng-container *ngIf="data.sales.costDataComplete; else costMissing">
+            <strong class="ds-kpi-value">{{ money(data.sales.netAfterPartCostEstimate ?? 0) }}</strong>
+            <p class="ds-kpi-meta">ยังไม่หักค่าแรง/ค่าใช้จ่ายดำเนินงาน</p>
+          </ng-container>
+          <ng-template #costMissing>
+            <strong class="ds-kpi-value text-warning">ต้นทุนไม่ครบ</strong>
+            <p class="ds-kpi-meta"><span class="badge badge-warning">มี {{ data.sales.missingPartCostInvoices }} ใบแจ้งหนี้ที่ต้นทุนยังไม่ครบ</span></p>
+          </ng-template>
+        </article>
+
+        <article class="ds-kpi">
+          <div class="ds-kpi-head">
+            <p class="ds-kpi-label">เงินสดรอตรวจ</p>
+            <span class="ds-kpi-icon bg-warning-soft text-warning"><lucide-icon name="banknote" aria-hidden="true"></lucide-icon></span>
+          </div>
+          <strong class="ds-kpi-value">{{ money(data.cashDrawer.cashPayments - data.cashDrawer.cashRefunds) }}</strong>
+          <p class="ds-kpi-meta"><span class="badge badge-neutral">รับสด {{ money(data.cashDrawer.cashPayments) }}</span></p>
+        </article>
       </section>
 
-      <section class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
-        <div class="space-y-6">
-          <article class="panel">
-            <div class="panel-header"><div><h2>รายได้และกำไร</h2><p>ยอดวางบิลของวันที่เลือก ไม่รวมใบแจ้งหนี้ที่ยกเลิก</p></div></div>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div class="data-cell"><span>อะไหล่</span><strong>{{ money(data.sales.partSales) }}</strong></div>
-              <div class="data-cell"><span>ค่าแรง</span><strong>{{ money(data.sales.laborSales) }}</strong></div>
-              <div class="data-cell"><span>บริการ</span><strong>{{ money(data.sales.serviceSales) }}</strong></div>
-              <div class="data-cell"><span>กำไรอะไหล่*</span><strong class="text-emerald-700">{{ money(data.sales.partGrossProfitEstimate) }}</strong></div>
-            </div>
-            <p class="mt-4 text-xs leading-5 text-slate-400">* กำไรคำนวณจากต้นทุนสินค้าปัจจุบันในแค็ตตาล็อก จึงเป็นค่าประมาณจนกว่าจะบันทึกต้นทุนลงในบิลแต่ละรายการ</p>
-          </article>
-
-          <article class="panel">
-            <div class="panel-header"><div><h2>ช่องทางรับชำระ</h2><p>อ้างอิงเวลารับเงินจริง</p></div><strong class="text-base text-slate-900">{{ money(data.receipts.totalReceived) }}</strong></div>
-            <div class="space-y-4">
-              <div *ngFor="let method of paymentMethods">
-                <div class="mb-1.5 flex justify-between text-sm"><span class="text-slate-600">{{ method.label }}</span><strong class="text-slate-800">{{ money(data.receipts.byMethod[method.key]) }}</strong></div>
-                <div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full" [class]="method.tone" [style.width.%]="methodWidth(data.receipts.byMethod[method.key])"></div></div>
+      <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
+        <!-- ===== Main column ===== -->
+        <div class="flex min-w-0 flex-col gap-5 xl:col-span-8">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <!-- Sales and cost -->
+            <section class="card flex flex-col" aria-labelledby="ops-sales-title">
+              <header class="card-header">
+                <div>
+                  <h2 id="ops-sales-title" class="ds-section-title">ยอดขายและต้นทุน</h2>
+                  <p class="mt-0.5 text-xs text-content-muted">ไม่รวมใบแจ้งหนี้ที่ยกเลิก</p>
+                </div>
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-primary-soft text-primary-emphasis"><lucide-icon name="receipt-text" class="h-4 w-4" aria-hidden="true"></lucide-icon></span>
+              </header>
+              <div class="card-body flex flex-1 flex-col">
+                <div class="flex h-3 overflow-hidden rounded-full bg-surface-muted" role="img" [attr.aria-label]="'สัดส่วนยอดขาย อะไหล่ ' + share(data.sales.partSales, salesPartsTotal()) + '% ค่าแรง ' + share(data.sales.laborSales, salesPartsTotal()) + '% บริการ ' + share(data.sales.serviceSales, salesPartsTotal()) + '%'">
+                  <ng-container *ngFor="let part of salesParts">
+                    <div *ngIf="data.sales[part.key]" class="h-full first:rounded-l-full last:rounded-r-full" [ngClass]="part.tone" [style.width.%]="share(data.sales[part.key], salesPartsTotal())"></div>
+                  </ng-container>
+                </div>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                  <li *ngFor="let part of salesParts" class="flex items-center gap-2.5">
+                    <span class="ds-dot" [ngClass]="part.tone" aria-hidden="true"></span>
+                    <span class="flex-1 text-content-secondary">{{ part.label }}</span>
+                    <span class="font-semibold tabular-nums text-content">{{ money(data.sales[part.key]) }}</span>
+                    <span class="w-12 text-right text-xs tabular-nums text-content-muted">{{ share(data.sales[part.key], salesPartsTotal()) }}%</span>
+                  </li>
+                </ul>
+                <div class="mt-auto pt-4">
+                  <div class="flex items-center justify-between gap-3 rounded-control border border-line bg-surface-muted px-3 py-2.5">
+                    <span class="flex items-center gap-2 text-sm text-content-secondary"><lucide-icon name="package" class="h-4 w-4 text-content-muted" aria-hidden="true"></lucide-icon>ต้นทุนอะไหล่</span>
+                    <strong *ngIf="data.sales.costDataComplete" class="tabular-nums text-content">{{ money(data.sales.partCostEstimate ?? 0) }}</strong>
+                    <span *ngIf="!data.sales.costDataComplete" class="badge badge-warning">ข้อมูลไม่ครบ</span>
+                  </div>
+                  <p class="mt-2 text-xs leading-5 text-content-muted">ต้นทุนใช้ค่าเฉลี่ยขณะเบิก หากยังไม่มีข้อมูลต้นทุนสำหรับรายการใด ระบบจะแสดงว่าไม่ครบแทนการคาดเดา</p>
+                </div>
               </div>
-            </div>
-          </article>
+            </section>
 
-          <article class="panel">
-            <div class="panel-header"><div><h2>ผลงานช่าง</h2><p>งานที่สถานะเสร็จสิ้นในวันที่เลือก</p></div></div>
-            <div *ngIf="!data.technicians.length" class="empty">ยังไม่มีงานช่างที่จบในวันนี้</div>
-            <div *ngIf="data.technicians.length" class="overflow-x-auto"><table><thead><tr><th>ช่าง</th><th>งานเสร็จ</th><th>เวลาทำงานจริง</th></tr></thead><tbody><tr *ngFor="let technician of data.technicians"><td class="font-semibold">{{ technician.mechanicName }}</td><td>{{ technician.completedTasks }} งาน</td><td>{{ minutes(technician.actualMinutes) }}</td></tr></tbody></table></div>
-          </article>
+            <!-- Payment methods -->
+            <section class="card flex flex-col" aria-labelledby="ops-pay-title">
+              <header class="card-header">
+                <div>
+                  <h2 id="ops-pay-title" class="ds-section-title">ช่องทางรับชำระ</h2>
+                  <p class="mt-0.5 text-xs text-content-muted">อ้างอิงเวลารับเงินจริง</p>
+                </div>
+                <strong class="text-lg font-semibold tabular-nums text-content">{{ money(data.receipts.totalReceived) }}</strong>
+              </header>
+              <div class="card-body">
+                <ng-container *ngIf="data.receipts.totalReceived; else noReceipts">
+                  <div class="flex h-3 overflow-hidden rounded-full bg-surface-muted" role="presentation">
+                    <ng-container *ngFor="let method of paymentMethods">
+                      <div *ngIf="data.receipts.byMethod[method.key]" class="h-full" [ngClass]="method.tone" [style.width.%]="share(data.receipts.byMethod[method.key], data.receipts.totalReceived)"></div>
+                    </ng-container>
+                  </div>
+                </ng-container>
+                <ng-template #noReceipts>
+                  <div class="rounded-control border border-dashed border-line bg-surface-muted px-4 py-3 text-center text-xs text-content-muted">ยังไม่มีรายการรับเงินในวันที่เลือก</div>
+                </ng-template>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                  <li *ngFor="let method of paymentMethods" class="flex items-center gap-2.5" [class.opacity-60]="!data.receipts.byMethod[method.key]">
+                    <span class="ds-dot" [ngClass]="method.tone" aria-hidden="true"></span>
+                    <span class="flex-1 text-content-secondary">{{ method.label }}</span>
+                    <span class="font-semibold tabular-nums text-content">{{ money(data.receipts.byMethod[method.key]) }}</span>
+                    <span class="w-12 text-right text-xs tabular-nums text-content-muted">{{ share(data.receipts.byMethod[method.key], data.receipts.totalReceived) }}%</span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <!-- Technicians -->
+          <section class="card overflow-hidden" aria-labelledby="ops-tech-title">
+            <header class="card-header">
+              <div>
+                <h2 id="ops-tech-title" class="ds-section-title">ผลงานช่าง</h2>
+                <p class="mt-0.5 text-xs text-content-muted">งานที่สถานะเสร็จสิ้นในวันที่เลือก</p>
+              </div>
+              <span class="badge badge-neutral">{{ data.technicians.length }} คน</span>
+            </header>
+            <div *ngIf="!data.technicians.length" class="ds-empty py-10">
+              <span class="grid h-10 w-10 place-items-center rounded-card bg-surface-muted text-content-muted"><lucide-icon name="users" class="h-5 w-5" aria-hidden="true"></lucide-icon></span>
+              <p class="ds-empty-text">ยังไม่มีงานช่างที่จบในวันนี้</p>
+            </div>
+            <ng-container *ngIf="data.technicians.length">
+              <div class="ds-table-wrap rounded-none border-0">
+                <table class="ds-table min-w-[620px]">
+                  <thead>
+                    <tr>
+                      <th scope="col">ช่าง</th>
+                      <th scope="col" class="num">งานเสร็จ</th>
+                      <th scope="col" class="num">เวลาประเมิน</th>
+                      <th scope="col" class="num">เวลางานที่จัดสรร</th>
+                      <th scope="col" class="num">งานแก้</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let technician of data.technicians">
+                      <td>
+                        <span class="flex items-center gap-3">
+                          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary-emphasis" aria-hidden="true">{{ initials(technician.mechanicName) }}</span>
+                          <span class="font-semibold text-content">{{ technician.mechanicName }}</span>
+                        </span>
+                      </td>
+                      <td class="num">{{ technician.completedTasks }} งาน</td>
+                      <td class="num">{{ minutes(technician.estimatedMinutes) }}</td>
+                      <td class="num">{{ minutes(technician.allocatedMinutes) }}</td>
+                      <td class="num">
+                        <span *ngIf="technician.reworkTasks; else noRework" class="badge badge-warning">{{ technician.reworkTasks }} งาน</span>
+                        <ng-template #noRework><span class="text-content-muted">0 งาน</span></ng-template>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="border-t border-line bg-surface-muted px-5 py-3 text-xs leading-5 text-content-muted">เวลารวมของ task กระจายเฉลี่ยตามจำนวนช่างที่ร่วมงาน ใช้ช่วยจัดสรรงาน; ระบบยังเก็บเวลาเป็นราย task</p>
+            </ng-container>
+          </section>
         </div>
 
-        <aside>
-          <article class="panel cash-panel">
-            <div class="panel-header"><div><h2>Cash drawer / ปิดยอด</h2><p>บันทึกได้เพียงครั้งเดียวต่อวัน</p></div><span *ngIf="data.closing" class="closed-pill">ปิดแล้ว</span></div>
-            <div *ngIf="data.closing as closing" class="space-y-3">
-              <div class="cash-line"><span>เงินทอนตั้งต้น</span><strong>{{ money(closing.openingCash) }}</strong></div>
-              <div class="cash-line"><span>รับเงินสด</span><strong>+ {{ money(closing.cashPayments) }}</strong></div>
-              <div class="cash-line"><span>คืนเงินสด</span><strong>- {{ money(closing.cashRefunds) }}</strong></div>
-              <div class="cash-total"><span>ยอดเงินสดที่ควรมี</span><strong>{{ money(closing.expectedCash) }}</strong></div>
-              <div class="cash-line"><span>นับเงินจริง</span><strong>{{ money(closing.declaredCash) }}</strong></div>
-              <div class="variance" [class.negative]="closing.variance < 0"><span>{{ closing.variance < 0 ? 'เงินขาด' : closing.variance > 0 ? 'เงินเกิน' : 'ตรงพอดี' }}</span><strong>{{ money(absolute(closing.variance)) }}</strong></div>
-              <p *ngIf="closing.note" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{{ closing.note }}</p>
+        <!-- ===== Cash drawer ===== -->
+        <aside class="min-w-0 xl:sticky xl:top-5 xl:col-span-4" aria-labelledby="ops-cash-title">
+          <section class="card overflow-hidden">
+            <header class="card-header">
+              <div class="flex items-center gap-3">
+                <span class="grid h-9 w-9 place-items-center rounded-control bg-warning-soft text-warning"><lucide-icon name="wallet-cards" class="h-4 w-4" aria-hidden="true"></lucide-icon></span>
+                <div>
+                  <h2 id="ops-cash-title" class="ds-section-title">Cash drawer / ปิดยอด</h2>
+                  <p class="text-xs text-content-muted">บันทึกได้เพียงครั้งเดียวต่อวัน</p>
+                </div>
+              </div>
+              <span *ngIf="data.closing" class="badge badge-success badge-dot">ปิดแล้ว</span>
+            </header>
+
+            <!-- Closed: read-only summary -->
+            <div *ngIf="data.closing as closing" class="card-body">
+              <dl class="text-sm">
+                <div class="ops-line"><dt>เงินทอนตั้งต้น</dt><dd>{{ money(closing.openingCash) }}</dd></div>
+                <div class="ops-line"><dt>รับเงินสด</dt><dd class="text-success">+ {{ money(closing.cashPayments) }}</dd></div>
+                <div class="ops-line"><dt>คืนเงินสด</dt><dd class="text-danger">- {{ money(closing.cashRefunds) }}</dd></div>
+                <div class="ops-line ops-total"><dt>ยอดเงินสดที่ควรมี</dt><dd>{{ money(closing.expectedCash) }}</dd></div>
+                <div class="ops-line"><dt>นับเงินจริง</dt><dd>{{ money(closing.declaredCash) }}</dd></div>
+              </dl>
+              <div class="ops-variance" [class.ops-variance-neg]="closing.variance < 0" [class.ops-variance-pos]="closing.variance > 0">
+                <span class="flex items-center gap-2">
+                  <lucide-icon [name]="closing.variance === 0 ? 'circle-check' : 'triangle-alert'" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+                  {{ closing.variance < 0 ? 'เงินขาด' : closing.variance > 0 ? 'เงินเกิน' : 'ตรงพอดี' }}
+                </span>
+                <strong>{{ money(absolute(closing.variance)) }}</strong>
+              </div>
+              <p *ngIf="closing.note" class="mt-3 rounded-control bg-surface-muted p-3 text-xs text-content-secondary">{{ closing.note }}</p>
             </div>
-            <form *ngIf="!data.closing" class="space-y-4" (ngSubmit)="closeDay()">
-              <label>เงินทอนตั้งต้น<input [(ngModel)]="openingCash" name="openingCash" type="number" min="0" class="input" /></label>
-              <div class="cash-preview"><span>เงินสดรับวันนี้</span><strong>+ {{ money(data.cashDrawer.cashPayments) }}</strong><span>เงินสดที่ควรมี</span><strong>{{ money(expectedCash()) }}</strong></div>
-              <label>เงินสดที่นับได้จริง<input [(ngModel)]="declaredCash" name="declaredCash" type="number" min="0" class="input" /></label>
-              <div class="variance" [class.negative]="variance() < 0"><span>{{ variance() < 0 ? 'เงินขาด' : variance() > 0 ? 'เงินเกิน' : 'ตรงพอดี' }}</span><strong>{{ money(absolute(variance())) }}</strong></div>
-              <label>หมายเหตุ<textarea [(ngModel)]="closeNote" name="closeNote" rows="3" class="input resize-y" placeholder="เช่น เงินทอนขาดจาก... (ถ้ามี)"></textarea></label>
-              <p *ngIf="data.cashDrawer.unclassifiedRefunds" class="warning">มีรายการคืนเงิน {{ money(data.cashDrawer.unclassifiedRefunds) }} ที่ไม่มีวิธีชำระ บันทึกแยกเพื่อให้ตรวจสอบได้</p>
-              <button type="submit" [disabled]="isClosing" class="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60">{{ isClosing ? 'กำลังปิดยอด...' : 'ยืนยันปิดยอดประจำวัน' }}</button>
+
+            <!-- Open: closing form -->
+            <form *ngIf="!data.closing" class="card-body space-y-4" (ngSubmit)="closeDay()">
+              <div class="field">
+                <label class="label" for="ops-opening">เงินทอนตั้งต้น</label>
+                <input id="ops-opening" [(ngModel)]="openingCash" name="openingCash" type="number" inputmode="decimal" min="0" class="input tabular-nums" />
+              </div>
+
+              <dl class="rounded-control border border-line bg-surface-muted px-3 py-1 text-sm">
+                <div class="ops-line"><dt>เงินสดรับวันนี้</dt><dd class="text-success">+ {{ money(data.cashDrawer.cashPayments) }}</dd></div>
+                <div class="ops-line ops-total"><dt>เงินสดที่ควรมี</dt><dd>{{ money(expectedCash()) }}</dd></div>
+              </dl>
+
+              <div class="field">
+                <label class="label" for="ops-declared">เงินสดที่นับได้จริง</label>
+                <input id="ops-declared" [(ngModel)]="declaredCash" name="declaredCash" type="number" inputmode="decimal" min="0" class="input tabular-nums" />
+              </div>
+
+              <div class="ops-variance !mt-3" [class.ops-variance-neg]="variance() < 0" [class.ops-variance-pos]="variance() > 0" aria-live="polite">
+                <span class="flex items-center gap-2">
+                  <lucide-icon [name]="variance() === 0 ? 'circle-check' : 'triangle-alert'" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+                  {{ variance() < 0 ? 'เงินขาด' : variance() > 0 ? 'เงินเกิน' : 'ตรงพอดี' }}
+                </span>
+                <strong>{{ money(absolute(variance())) }}</strong>
+              </div>
+
+              <div class="field">
+                <label class="label" for="ops-note">หมายเหตุ</label>
+                <textarea id="ops-note" [(ngModel)]="closeNote" name="closeNote" rows="3" class="textarea resize-y" placeholder="เช่น เงินทอนขาดจาก... (ถ้ามี)"></textarea>
+              </div>
+
+              <p *ngIf="data.cashDrawer.unclassifiedRefunds" class="flex gap-2 rounded-control border border-warning/30 bg-warning-soft p-3 text-xs leading-5 text-warning" role="note">
+                <lucide-icon name="info" class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+                มีรายการคืนเงิน {{ money(data.cashDrawer.unclassifiedRefunds) }} ที่ไม่มีวิธีชำระ บันทึกแยกเพื่อให้ตรวจสอบได้
+              </p>
+
+              <button type="submit" [disabled]="isClosing" class="btn btn-primary btn-lg w-full">
+                <span *ngIf="isClosing" class="ds-spinner" aria-hidden="true"></span>
+                <lucide-icon *ngIf="!isClosing" name="circle-check-big" aria-hidden="true"></lucide-icon>
+                {{ isClosing ? 'กำลังปิดยอด...' : 'ยืนยันปิดยอดประจำวัน' }}
+              </button>
             </form>
-          </article>
+          </section>
         </aside>
-      </section>
+      </div>
     </ng-container>
   </section>
 </main>

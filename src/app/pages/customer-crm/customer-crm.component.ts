@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';            
+import { Component, OnInit } from '@angular/core';
+import { Search } from 'lucide-angular';
 import { ICustomerCrmDetail, ICustomerCrmItem } from '../../shared/interface/customer-crm.interface';
 import { RESPONSE } from '../../shared/enum/response.enum';
 import { ToastService } from '../../shared/services/toast.service';
 import { CustomerCrmService } from '../../shared/services/customer-crm.service';
 import { ModalCommonService } from '../../shared/components/modal-common/modal-common.service';
+import { PermissionService } from '../../shared/services/permission.service';
 
 @Component({
   selector: 'app-customer-crm',
@@ -12,6 +14,8 @@ import { ModalCommonService } from '../../shared/components/modal-common/modal-c
   styleUrl: './customer-crm.component.scss',
 })
 export class CustomerCrmComponent implements OnInit {
+  readonly icons = { search: Search };
+
   customers: ICustomerCrmItem[] = [];
   selectedCustomer: ICustomerCrmDetail | null = null;
   search = '';
@@ -33,11 +37,13 @@ export class CustomerCrmComponent implements OnInit {
   };
 
   constructor(
+    private readonly permissionService: PermissionService,
     private readonly customerCrmService: CustomerCrmService,
     private modalCommonService: ModalCommonService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     void this.loadCustomers();
   }
 
@@ -153,6 +159,15 @@ export class CustomerCrmComponent implements OnInit {
     }).format(value ?? 0);
   }
 
+  moneyExact(value: number | undefined): string {
+    return new Intl.NumberFormat('th-TH', {
+      style: 'currency',
+      currency: 'THB',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value ?? 0);
+  }
+
   date(value: string | undefined): string {
     if (!value) return '—';
     return new Intl.DateTimeFormat('th-TH', {
@@ -186,20 +201,21 @@ export class CustomerCrmComponent implements OnInit {
     return initials.join('') || 'C';
   }
 
+  /** Badge tone for a work-order status (semantic, theme-aware). */
   statusTone(status: string | undefined): string {
     const normalizedStatus = (status || '').toUpperCase();
 
     if (/CANCEL|VOID|REJECT/.test(normalizedStatus)) {
-      return 'bg-[#fce5df] text-[#b74731]';
+      return 'badge-danger';
     }
     if (/COMPLETE|PAID|CLOSE|FINISH/.test(normalizedStatus)) {
-      return 'bg-[#ddf1e8] text-[#28775e]';
+      return 'badge-success';
     }
     if (/PENDING|WAIT|DRAFT|APPROVE/.test(normalizedStatus)) {
-      return 'bg-[#f8edcf] text-[#a57014]';
+      return 'badge-warning';
     }
 
-    return '';
+    return 'badge-primary';
   }
 
   complaintTitle(complaints: Array<{ title: string }>): string {
@@ -207,20 +223,15 @@ export class CustomerCrmComponent implements OnInit {
   }
 
   customerAccentClass(index: number): string {
-    return [
-      'border-t-[#d35b42]',
-      'border-t-[#4a9980]',
-      'border-t-[#7863c5]',
-      'border-t-[#d79d2f]',
-    ][index % 4];
+    return ['border-t-primary', 'border-t-info', 'border-t-success', 'border-t-warning'][index % 4];
   }
 
   customerAvatarClass(index: number): string {
     return [
-      'bg-[#fce5df] text-[#b74731]',
-      'bg-[#ddf1e8] text-[#28775e]',
-      'bg-[#e8e1fa] text-[#604bb0]',
-      'bg-[#f8edcf] text-[#a57014]',
+      'bg-primary-soft text-primary-emphasis',
+      'bg-info-soft text-info',
+      'bg-success-soft text-success',
+      'bg-warning-soft text-warning',
     ][index % 4];
   }
 

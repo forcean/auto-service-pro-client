@@ -1,183 +1,62 @@
+// KPI cards and legend dots come from the shared design system (.ds-kpi, .ds-dot).
+// Only the cash-drawer rows are page specific; plain CSS on tokens.
 :host {
-    display: block;
+  display: block;
 }
-.kpi-card {
-    border: 1px solid #e2e8f0;
-    border-top: 3px solid #64748b;
-    border-radius: 1rem;
-    padding: 1rem;
-    background: white;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+
+.ops-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  color: rgb(var(--color-text-secondary));
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
 }
-.kpi-card p,
-.kpi-card small {
-    display: block;
-    font-size: 0.75rem;
-    color: #64748b;
-}
-.kpi-card strong {
-    display: block;
-    margin: 0.35rem 0;
-    font-size: 1.4rem;
-    color: #0f172a;
-}
-.accent-emerald {
-    border-top-color: #10b981;
-}
-.accent-violet {
-    border-top-color: #8b5cf6;
-}
-.accent-amber {
-    border-top-color: #f59e0b;
-}
-.panel {
-    border: 1px solid #e2e8f0;
-    border-radius: 1rem;
-    padding: 1.25rem;
-    background: white;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
-}
-.panel-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.1rem;
-}
-.panel-header h2 {
+
+.ops-total {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgb(var(--color-border-strong));
+  font-weight: 600;
+  color: rgb(var(--color-text-primary));
+
+  dd {
     font-size: 1rem;
-    font-weight: 700;
-    color: #0f172a;
-}
-.panel-header p {
-    margin-top: 0.2rem;
-    font-size: 0.74rem;
-    color: #64748b;
-}
-.data-cell {
-    border-radius: 0.75rem;
-    padding: 0.85rem;
-    background: #f8fafc;
-}
-.data-cell span {
-    display: block;
-    font-size: 0.7rem;
-    color: #64748b;
-}
-.data-cell strong {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.9rem;
-    color: #0f172a;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-}
-th {
-    padding: 0.7rem;
-    text-align: left;
-    font-size: 0.7rem;
-    color: #64748b;
-    background: #f8fafc;
-}
-td {
-    border-top: 1px solid #f1f5f9;
-    padding: 0.8rem 0.7rem;
-    color: #475569;
-}
-.empty {
-    border: 1px dashed #cbd5e1;
-    border-radius: 0.75rem;
-    padding: 1.2rem;
-    text-align: center;
-    font-size: 0.8rem;
-    color: #64748b;
-}
-.cash-panel {
-    position: sticky;
-    top: 1.25rem;
-}
-.closed-pill {
-    border-radius: 999px;
-    padding: 0.28rem 0.55rem;
-    background: #dcfce7;
-    color: #15803d;
-    font-size: 0.7rem;
-    font-weight: 700;
-}
-.cash-line,
-.cash-total,
-.variance {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    font-size: 0.84rem;
-    color: #475569;
-}
-.cash-line {
-    padding: 0.55rem 0;
-}
-.cash-total {
-    margin-top: 0.5rem;
-    border-top: 1px dashed #cbd5e1;
-    padding-top: 1rem;
-    font-weight: 700;
-    color: #0f172a;
-}
-.variance {
-    margin-top: 0.75rem;
-    border-radius: 0.75rem;
-    padding: 0.75rem;
-    background: #dcfce7;
-    color: #166534;
-}
-.variance.negative {
-    background: #fff1f2;
-    color: #be123c;
-}
-.cash-preview {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.55rem;
-    border-radius: 0.75rem;
-    padding: 0.8rem;
-    background: #f8fafc;
-    font-size: 0.8rem;
-    color: #64748b;
-}
-.cash-preview strong {
-    color: #0f172a;
-}
-label {
-    display: block;
-    font-size: 0.76rem;
     font-weight: 600;
-    color: #475569;
+  }
 }
-.input {
-    box-sizing: border-box;
-    display: block;
-    width: 100%;
-    margin-top: 0.35rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.7rem;
-    padding: 0.65rem 0.75rem;
-    outline: none;
-    font-size: 0.88rem;
-    color: #0f172a;
+
+.ops-variance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-success-soft));
+  color: rgb(var(--color-success));
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  strong {
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
 }
-.input:focus {
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgb(99 102 241 / 12%);
+
+.ops-variance-neg {
+  background: rgb(var(--color-danger-soft));
+  color: rgb(var(--color-danger));
 }
-.warning {
-    border-radius: 0.7rem;
-    padding: 0.7rem;
-    background: #fffbeb;
-    font-size: 0.75rem;
-    line-height: 1.3rem;
-    color: #92400e;
+
+.ops-variance-pos {
+  background: rgb(var(--color-warning-soft));
+  color: rgb(var(--color-warning));
 }

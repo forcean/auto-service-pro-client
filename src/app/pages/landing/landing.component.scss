@@ -2,117 +2,158 @@
   display: block;
 }
 
-/* FullCalendar renders its own DOM, so its visual overrides stay component-scoped here. */
-:host ::ng-deep .fc {
-  --fc-border-color: #f1f5f9;
-  --fc-page-bg-color: #fff;
-  --fc-today-bg-color: #eff6ff;
-  --fc-now-indicator-color: #2563eb;
-  color: #334155;
-  font-family: inherit;
-  font-size: .82rem;
+// Hero base (.ds-hero, -grid, -muted, -chip, -action) lives in _components.scss.
 
-  .fc-toolbar {
-    align-items: center;
-    gap: .75rem;
-    margin-bottom: 1.25rem !important;
+.lp-hero-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid rgb(var(--color-on-primary) / 0.2);
+  border-radius: var(--radius-card);
+  text-align: left;
+  backdrop-filter: blur(12px);
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+  background: rgb(var(--color-on-primary) / 0.09);
+
+  @media (min-width: 640px) {
+    min-height: 4.5rem;
   }
 
-  .fc-toolbar-title {
-    color: #0f172a;
-    font-size: 1.125rem;
-    font-weight: 800;
-    letter-spacing: -.015em;
+  &:focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
   }
 
-  .fc-toolbar-chunk:last-child .fc-button-group {
-    display: inline-flex;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid #e2e8f0;
-    border-radius: .75rem;
-    background: #f1f5f9;
-
-    .fc-button {
-      padding: .35rem .75rem;
-      border: 0;
-      border-radius: .6rem;
-      background: transparent;
-      box-shadow: none;
-      color: #64748b;
-      font-size: .75rem;
-      font-weight: 600;
-
-      &:hover { background: rgb(255 255 255 / .6); color: #0f172a; }
-      &.fc-button-active { background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .08); color: #1d4ed8; font-weight: 700; }
-    }
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--color-on-primary) / 0.45);
+    background: rgb(var(--color-on-primary) / 0.16);
   }
-
-  .fc-toolbar-chunk:first-child {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-
-    .fc-today-button {
-      padding: .35rem .85rem;
-      border: 1px solid #bfdbfe;
-      border-radius: .65rem;
-      background: #eff6ff;
-      box-shadow: none;
-      color: #1d4ed8;
-      font-size: .75rem;
-      font-weight: 700;
-
-      &:hover { border-color: #93c5fd; background: #dbeafe; }
-      &:disabled { border-color: #e2e8f0; background: #f8fafc; color: #94a3b8; opacity: .5; }
-    }
-
-    .fc-prev-button,
-    .fc-next-button {
-      display: inline-flex;
-      width: 2.15rem;
-      height: 2.15rem;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      border: 1px solid #e2e8f0;
-      border-radius: .65rem;
-      background: #fff;
-      box-shadow: 0 1px 2px rgb(0 0 0 / .03);
-      color: #475569;
-
-      &:hover { border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
-    }
-  }
-
-  .fc-col-header-cell { padding: .4rem 0; border-color: #f1f5f9; background: #fafaf9; }
-  .fc-col-header-cell-cushion { padding: .4rem .25rem; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-decoration: none; text-transform: uppercase; }
-  .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion { color: #2563eb; font-weight: 800; }
-  .fc-timegrid-slot-label-cushion { color: #94a3b8; font-size: .68rem; font-weight: 600; }
-  .fc-timegrid-now-indicator-line { border-color: #2563eb; border-width: 2px; }
-  .fc-timegrid-now-indicator-arrow { border-color: #2563eb; }
-
-  .fc-event {
-    overflow: hidden;
-    border: 0;
-    border-radius: .65rem;
-    box-shadow: 0 2px 6px rgb(15 23 42 / .07);
-    cursor: pointer;
-    transition: transform 160ms ease, box-shadow 160ms ease;
-
-    &:hover { box-shadow: 0 6px 16px rgb(15 23 42 / .12); transform: translateY(-1px); }
-    &.is-cancelled { filter: grayscale(.6); opacity: .65; }
-  }
-
-  .fc-daygrid-block-event { min-height: 3.75rem; margin: 2px; }
-  .fc-daygrid-event .fc-event-main,
-  .fc-timegrid-event .fc-event-main { height: 100%; padding: 0; color: inherit; }
 }
 
-@media (max-width: 640px) {
-  :host ::ng-deep .fc .fc-toolbar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .5rem;
+@media (prefers-reduced-motion: reduce) {
+  .lp-hero-tile:hover {
+    transform: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// "รถในอู่วันนี้" — five steps; arrows between them from xl up.
+// ---------------------------------------------------------------------------
+.lp-flow {
+  display: grid;
+  gap: 0.5rem;
+
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+// Below xl each step is a compact row: icon | label + hint | value.
+.lp-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-surface-muted) / 0.5);
+
+  > .lp-step-icon {
+    grid-row: 1 / span 3;
+  }
+
+  > .lp-step-value {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+  }
+
+  @media (min-width: 1280px) {
+    display: block;
+    padding: 1rem;
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -1.05rem;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-top: 2px solid rgb(var(--color-border-strong));
+      border-right: 2px solid rgb(var(--color-border-strong));
+      transform: translateY(-50%) rotate(45deg);
+    }
+  }
+}
+
+.lp-step-icon,
+.lp-panel-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-control);
+
+  lucide-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.lp-step-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(var(--color-text-secondary));
+
+  @media (min-width: 1280px) {
+    margin-top: 0.75rem;
+  }
+}
+
+.lp-step-value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--color-text-primary));
+
+  @media (min-width: 1280px) {
+    margin-top: 0.25rem;
+    font-size: 2rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// "My work" queues — neutral card, only the count carries the tone.
+// ---------------------------------------------------------------------------
+.lp-queue {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.875rem;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-surface));
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: rgb(var(--color-primary) / 0.4);
+    box-shadow: var(--shadow-card);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--color-focus-ring));
+    outline-offset: 2px;
   }
 }

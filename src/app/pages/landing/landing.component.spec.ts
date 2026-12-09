@@ -1,3 +1,6 @@
+import { convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+
 import { RESPONSE } from '../../shared/enum/response.enum';
 import { IAppointment } from '../../shared/interface/appointment.interface';
 import { LandingComponent } from './landing.component';
@@ -20,8 +23,22 @@ describe('LandingComponent', () => {
     updatedAt: '2026-10-22T02:00:00.000Z',
   };
 
-  const createComponent = (overrides: { checkInAppointment?: jasmine.Spy } = {}) => {
+  const createComponent = (overrides: {
+    checkInAppointment?: jasmine.Spy;
+    createAppointment?: jasmine.Spy;
+    updateAppointment?: jasmine.Spy;
+    getVehicleDetail?: jasmine.Spy;
+    queryParams?: Record<string, string>;
+  } = {}) => {
     const appointmentService = {
+      createAppointment: overrides.createAppointment ?? jasmine.createSpy().and.resolveTo({
+        resultCode: RESPONSE.CREATED,
+        resultData: bookedAppointment,
+      }),
+      updateAppointment: overrides.updateAppointment ?? jasmine.createSpy().and.resolveTo({
+        resultCode: RESPONSE.SUCCESS,
+        resultData: bookedAppointment,
+      }),
       checkInAppointment: overrides.checkInAppointment ?? jasmine.createSpy().and.resolveTo({
         resultCode: RESPONSE.SUCCESS,
         resultData: {
@@ -37,13 +54,51 @@ describe('LandingComponent', () => {
       error: jasmine.createSpy(),
       warning: jasmine.createSpy(),
     };
+    const router = { navigate: jasmine.createSpy().and.resolveTo(true) };
+    const route = {
+      queryParamMap: of(convertToParamMap(overrides.queryParams ?? {})),
+    };
+    const vehicleManagementService = {
+      getVehicleDetail: overrides.getVehicleDetail ?? jasmine.createSpy().and.resolveTo({
+        resultCode: RESPONSE.NOT_FOUND,
+      }),
+    };
 
     return {
-      component: new LandingComponent(appointmentService as any, toastService as any),
+      component: new LandingComponent(
+        appointmentService as any,
+        toastService as any,
+        router as any,
+        route as any,
+        vehicleManagementService as any,
+      ),
       appointmentService,
+      vehicleManagementService,
       toastService,
+      router,
+      route,
     };
   };
+
+  it('opens a pickup appointment with its work order from the billing shortcut', () => {
+    const { component, router } = createComponent({
+      queryParams: { pickupWorkOrderNo: 'WO-20261117-001' },
+    });
+
+    component.ngOnInit();
+
+    expect(component.isModalOpen).toBeTrue();
+    expect(component.appointmentForm.appointmentType).toBe('VEHICLE_PICKUP');
+    expect(component.appointmentForm.workOrderNo).toBe('WO-20261117-001');
+    expect(component.showAdvancedFields).toBeTrue();
+    expect(router.navigate).toHaveBeenCalledWith(
+      [],
+      jasmine.objectContaining({
+        queryParams: { pickupWorkOrderNo: null },
+        replaceUrl: true,
+      }),
+    );
+  });
 
   it('opens an empty appointment form for a new reception booking', () => {
     const { component } = createComponent();
@@ -77,6 +132,60 @@ describe('LandingComponent', () => {
 
     component.closeAppointmentModal();
     expect(component.showAdvancedFields).toBeFalse();
+  });
+
+  it('closes the shared modal after a successful save even while the request was busy', async () => {
+    const { component, appointmentService } = createComponent();
+    component.openNewAppointment('CUSTOMER_APPOINTMENT');
+    component.appointmentForm.customerName = 'ลูกค้าทดสอบ';
+    component.appointmentForm.phoneNumber = '0812345678';
+    component.appointmentForm.province = 'BKK';
+    component.appointmentForm.licensePlate = '1กข1234';
+    component.showAdvancedFields = true;
+
+    await component.saveAppointment();
+
+    expect(appointmentService.createAppointment).toHaveBeenCalled();
+    expect(component.isModalOpen).toBeFalse();
+    expect(component.isSaving).toBeFalse();
+  });
+
+  it('keeps province as the system abbreviation in the appointment payload', async () => {
+    const { component, appointmentService } = createComponent();
+    component.openNewAppointment();
+    component.appointmentForm.customerName = 'ลูกค้าทดสอบ';
+    component.appointmentForm.phoneNumber = '0812345678';
+    component.appointmentForm.province = 'BKK';
+    component.appointmentForm.licensePlate = '1กข1234';
+    component.showAdvancedFields = true;
+
+    await component.saveAppointment();
+
+    expect(appointmentService.createAppointment.calls.mostRecent().args[0].province).toBe('BKK');
+  });
+
+  it('converts duration entered as hours and minutes without manual minute calculations', () => {
+    const { component } = createComponent();
+    component.openNewAppointment();
+
+    component.setDurationParts(2, 15);
+
+    expect(component.appointmentForm.durationMinutes).toBe(135);
+    expect(component.formatDuration(component.appointmentForm.durationMinutes)).toBe('2 ชั่วโมง 15 นาที');
+  });
+
+  it('allows an unknown vehicle plate to continue as a manual appointment', async () => {
+    const { component } = createComponent({
+      getVehicleDetail: jasmine.createSpy().and.resolveTo({ resultCode: RESPONSE.NOT_FOUND }),
+    });
+    component.openNewAppointment('CUSTOMER_APPOINTMENT');
+    component.appointmentForm.licensePlate = 'ไม่อยู่ในระบบ';
+    component.appointmentForm.province = 'BKK';
+
+    await component.lookupVehicle();
+
+    expect(component.vehicleLookupState).toBe('not-found');
+    expect(component.vehicleLookupMessage).toContain('บันทึกนัดหมายต่อได้');
   });
 
   it('checks in a booked appointment and replaces it with its queue number', async () => {

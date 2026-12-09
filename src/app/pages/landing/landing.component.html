@@ -1,822 +1,362 @@
-<main
-  class="min-h-full bg-slate-50/80 px-4 py-5 text-slate-800 md:px-7 md:py-7"
->
-  <section class="mx-auto max-w-[1600px]">
-    <!-- ═══ HERO ═══ -->
-    <header
-      class="relative overflow-hidden rounded-3xl bg-[radial-gradient(circle_at_82%_16%,rgba(125,211,252,.2),transparent_23rem),radial-gradient(circle_at_22%_115%,rgba(59,130,246,.34),transparent_22rem),linear-gradient(135deg,#090f1d_0%,#0d1f40_48%,#16467f_100%)] px-5 py-10 shadow-[0_20px_46px_rgba(15,32,65,.22)] md:px-8 md:py-14"
-    >
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(219,234,254,.2)_1px,transparent_1px)] bg-[length:18px_18px] opacity-65 [mask-image:linear-gradient(to_bottom,#000_0%,transparent_92%)]"></div>
-      <div class="pointer-events-none absolute -left-10 top-[-3rem] hidden h-72 w-72 rounded-full bg-[radial-gradient(circle,#60a5fa,transparent_70%)] opacity-35 blur-3xl md:block"></div>
-      <div class="pointer-events-none absolute -bottom-16 right-[8%] hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,#818cf8,transparent_70%)] opacity-35 blur-3xl md:block"></div>
-      <div class="pointer-events-none absolute -bottom-20 -right-12 h-64 w-64 rounded-full border border-white/10"></div>
+<main class="ds-page">
+  <div class="flex flex-col gap-section">
+    <!-- ═══ 1. HERO: who / when / weather + quick create ═══ -->
+    <header class="ds-hero">
+      <div class="ds-hero-grid" aria-hidden="true"></div>
 
-      <div
-        class="relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center"
-      >
-        <div>
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <span class="text-sm font-semibold text-blue-200">{{
-              greetingMessage
-            }}</span>
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold text-blue-100 backdrop-blur-md"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-sky-300 shadow-[0_0_10px_rgba(125,211,252,.9)]"></span>
-              วันนี้ {{ totalTodayActive }} รายการ
-            </span>
-          </div>
-          <h1
-            class="mt-3 text-3xl font-extrabold leading-[1.08] tracking-tight text-white md:text-5xl"
-          >
-            Welcome to <span class="bg-gradient-to-r from-blue-100 via-sky-300 to-blue-300 bg-clip-text text-transparent">AutoServicePro</span>
-          </h1>
-          <p class="mx-auto mt-3 max-w-3xl text-sm leading-7 text-blue-50/80 md:text-base">
-            จัดการอู่รถให้คล่องตัว — นัดหมาย เช็กอิน ประวัติงาน และข้อมูลลูกค้า
-            ได้จากศูนย์กลางเดียว · {{ todayDateFormatted }}
+      <div class="relative z-10 grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-accent">
+            {{ greetingMessage }}<ng-container *ngIf="displayName">, {{ displayName }}</ng-container>
           </p>
-          <nav class="mt-5 flex flex-wrap justify-center gap-2">
-            <a routerLink="/portal/customers" class="rounded-lg border border-white/20 bg-white/[.08] px-2.5 py-1.5 text-xs font-semibold text-blue-50 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[.18]">
-              <lucide-icon
-                name="users"
-                class="inline-block h-3.5 w-3.5 align-[-2px]"
-              ></lucide-icon>
-              ลูกค้า 360°
-            </a>
-            <a routerLink="/portal/operations" class="rounded-lg border border-white/20 bg-white/[.08] px-2.5 py-1.5 text-xs font-semibold text-blue-50 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[.18]">
-              <lucide-icon
-                name="clipboard-list"
-                class="inline-block h-3.5 w-3.5 align-[-2px]"
-              ></lucide-icon>
-              รายงานผู้บริหาร
-            </a>
-            <a routerLink="/portal/warranty" class="rounded-lg border border-white/20 bg-white/[.08] px-2.5 py-1.5 text-xs font-semibold text-blue-50 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[.18]">
-              <lucide-icon
-                name="shield"
-                class="inline-block h-3.5 w-3.5 align-[-2px]"
-              ></lucide-icon>
+          <h1 class="mt-1.5 text-2xl font-bold leading-tight tracking-tight md:text-3xl">
+            วันนี้ที่อู่มีความเคลื่อนไหว <span class="text-accent">{{ totalTodayActive }}</span> รายการ
+          </h1>
+          <p class="ds-hero-muted mt-1.5 text-sm">{{ todayDateFormatted }} · AutoServicePro</p>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <!-- Weather is informative only; appointment operations remain usable if the provider is unavailable. -->
+            <p class="ds-hero-chip flex-wrap gap-x-2 gap-y-0.5 rounded-control" aria-live="polite">
+              <span class="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold">
+                <lucide-icon name="cloud-sun" class="flex h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+                {{ weatherLocationLabel }}
+              </span>
+              <span *ngIf="isWeatherLoading">กำลังโหลดสภาพอากาศ...</span>
+              <ng-container *ngIf="!isWeatherLoading && weather">
+                <span class="whitespace-nowrap"><strong class="text-accent">{{ weather.temperature | number: '1.0-1' }}°C</strong> {{ getWeatherLabel(weather.weatherCode) }}</span>
+                <span class="ds-hero-muted whitespace-nowrap">ความชื้น {{ weather.humidity | number: '1.0-0' }}%</span>
+                <span class="ds-hero-muted whitespace-nowrap">ลม {{ weather.windSpeed | number: '1.0-1' }} กม./ชม.</span>
+              </ng-container>
+              <span *ngIf="!isWeatherLoading && !weather">ไม่สามารถโหลดข้อมูลอากาศได้ในขณะนี้</span>
+            </p>
+            <a *ngIf="canReadWarrantyClaims" routerLink="/portal/warranty" class="ds-hero-chip ds-hero-action">
+              <lucide-icon name="shield" class="flex h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
               รับประกัน / งานกลับมาแก้
             </a>
-          </nav>
+          </div>
         </div>
 
-        <div class="relative mt-6 w-full max-w-2xl">
-          <p class="mb-2 text-xs font-semibold text-blue-100/90">
-            เริ่มรายการใหม่ — เลือกตามสิ่งที่ลูกค้าจะทำ
-          </p>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <button
-              type="button"
-              class="flex min-h-[3.65rem] items-center gap-2.5 rounded-xl border border-white/20 bg-white/[.09] px-3 py-2.5 text-left text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:scale-[1.015] hover:border-white/45 hover:bg-white/[.18] hover:shadow-[0_6px_20px_rgba(0,0,0,.12)] sm:min-h-[4.4rem]"
-              (click)="openNewAppointment('CUSTOMER_APPOINTMENT')"
-            >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-400">
-                <lucide-icon
-                  name="calendar-check"
-                  class="h-5 w-5"
-                ></lucide-icon>
+        <div *ngIf="canManageAppointments" class="w-full xl:w-[34rem]">
+          <p id="lp-create-label" class="ds-hero-muted mb-2 text-xs font-semibold">สร้างรายการใหม่ — เลือกตามสิ่งที่ลูกค้าต้องการ</p>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-labelledby="lp-create-label">
+            <button type="button" class="lp-hero-tile" (click)="openNewAppointment('CUSTOMER_APPOINTMENT')">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control text-primary-contrast bg-info" aria-hidden="true"><lucide-icon name="calendar-check" class="flex h-5 w-5"></lucide-icon></span>
+              <span>
+                <strong class="block text-sm font-semibold">นัดลูกค้า</strong>
+                <small class="ds-hero-muted block text-xs">คุย / นัดเข้าใช้บริการ</small>
               </span>
-              <span
-                ><strong class="block text-xs font-bold">นัดลูกค้า</strong
-                ><small class="block text-[10px] text-blue-100/80"
-                  >คุย / นัดเข้าใช้บริการ</small
-                ></span
-              >
             </button>
-            <button
-              type="button"
-              class="flex min-h-[3.65rem] items-center gap-2.5 rounded-xl border border-white/20 bg-white/[.09] px-3 py-2.5 text-left text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:scale-[1.015] hover:border-white/45 hover:bg-white/[.18] hover:shadow-[0_6px_20px_rgba(0,0,0,.12)] sm:min-h-[4.4rem]"
-              (click)="openNewAppointment('VEHICLE_DROPOFF')"
-            >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-600 to-amber-400">
-                <lucide-icon name="car" class="h-5 w-5"></lucide-icon>
+            <button type="button" class="lp-hero-tile" (click)="openNewAppointment('VEHICLE_DROPOFF')">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control text-primary-contrast bg-primary" aria-hidden="true"><lucide-icon name="car" class="flex h-5 w-5"></lucide-icon></span>
+              <span>
+                <strong class="block text-sm font-semibold">รับรถเข้า</strong>
+                <small class="ds-hero-muted block text-xs">เช็กอินเพื่อออกคิว</small>
               </span>
-              <span
-                ><strong class="block text-xs font-bold">รับรถเข้า</strong
-                ><small class="block text-[10px] text-blue-100/80"
-                  >เช็กอินเพื่อออกคิว</small
-                ></span
-              >
             </button>
-            <button
-              type="button"
-              class="flex min-h-[3.65rem] items-center gap-2.5 rounded-xl border border-white/20 bg-white/[.09] px-3 py-2.5 text-left text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:scale-[1.015] hover:border-white/45 hover:bg-white/[.18] hover:shadow-[0_6px_20px_rgba(0,0,0,.12)] sm:min-h-[4.4rem]"
-              (click)="openNewAppointment('VEHICLE_PICKUP')"
-            >
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-300">
-                <lucide-icon name="truck" class="h-5 w-5"></lucide-icon>
+            <button type="button" class="lp-hero-tile" (click)="openNewAppointment('VEHICLE_PICKUP')">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control text-primary-contrast bg-success" aria-hidden="true"><lucide-icon name="truck" class="flex h-5 w-5"></lucide-icon></span>
+              <span>
+                <strong class="block text-sm font-semibold">นัดรับรถ</strong>
+                <small class="ds-hero-muted block text-xs">นัดลูกค้ามารับรถ</small>
               </span>
-              <span
-                ><strong class="block text-xs font-bold">นัดรับรถ</strong
-                ><small class="block text-[10px] text-blue-100/80"
-                  >นัดลูกค้ามารับรถ</small
-                ></span
-              >
             </button>
           </div>
         </div>
+        <p *ngIf="!canManageAppointments" class="ds-hero-chip ds-hero-muted max-w-md rounded-card px-4 py-3 text-left text-xs leading-5">
+          คุณดูปฏิทินและชื่อลูกค้าเพื่อติดตามความเคลื่อนไหวของอู่ได้ ปุ่มจัดการนัดหมายแสดงเฉพาะ role ที่ได้รับสิทธิ์ และเบอร์โทรยังแสดงตามสิทธิ์เดิม
+        </p>
       </div>
     </header>
 
-    <!-- ═══ STAT CARDS ═══ -->
-    <section class="relative z-10 -mt-5 mb-6 grid grid-cols-1 gap-3.5 px-0 sm:-mt-9 sm:px-3 sm:grid-cols-3">
-      <article
-        class="flex min-h-[7.25rem] items-center gap-3.5 rounded-2xl border border-blue-200 bg-gradient-to-br from-white to-blue-50 p-4 shadow-[0_14px_30px_rgba(30,64,120,.1)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
-      >
-        <span
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
-        >
-          <lucide-icon name="calendar-check" class="h-6 w-6"></lucide-icon>
-        </span>
+    <!-- ═══ 2. TODAY AT A GLANCE: the car's path through the shop ═══ -->
+    <section class="card px-5 py-5" aria-labelledby="lp-flow-title">
+      <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p
-            class="text-[11px] font-bold uppercase tracking-wider text-slate-500"
-          >
-            งานและนัดหมายวันนี้
-          </p>
-          <p
-            class="mt-0.5 text-2xl font-extrabold leading-none text-blue-600"
-          >
-            {{ todaysCustomerAppointments.length }}
-          </p>
-          <p class="mt-1 text-xs text-slate-400">อัปเดตแบบเรียลไทม์จากตารางนัดหมาย</p>
+          <h2 id="lp-flow-title" class="ds-section-title">รถในอู่วันนี้</h2>
+          <p class="mt-0.5 text-xs text-content-muted">จำนวน ณ ตอนนี้ในแต่ละขั้น เรียงตั้งแต่นัดหมายจนส่งมอบ</p>
         </div>
-      </article>
+        <span *ngIf="isHomeDashboardLoading" class="inline-flex items-center gap-2 text-xs text-content-muted"><span class="ds-spinner" aria-hidden="true"></span>กำลังอัปเดต</span>
+      </div>
 
-      <article
-        class="flex min-h-[7.25rem] items-center gap-3.5 rounded-2xl border border-amber-200 bg-gradient-to-br from-white to-amber-50 p-4 shadow-[0_14px_30px_rgba(30,64,120,.1)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
-      >
-        <span
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600"
-        >
-          <lucide-icon name="car" class="h-6 w-6"></lucide-icon>
-        </span>
-        <div>
-          <p
-            class="text-[11px] font-bold uppercase tracking-wider text-slate-500"
-          >
-            รอเช็กอินเข้ารับบริการ
+      <ol class="lp-flow mt-4">
+        <li class="lp-step">
+          <span class="lp-step-icon bg-info-soft text-info"><lucide-icon name="calendar-check" aria-hidden="true"></lucide-icon></span>
+          <p class="lp-step-label"><span class="inline-grid h-[1.125rem] w-[1.125rem] place-items-center rounded-full border border-line-strong bg-surface text-[0.625rem] text-content-muted">1</span>นัดหมายวันนี้</p>
+          <strong class="lp-step-value">{{ homeDashboard?.shared?.appointments?.scheduledTotal ?? totalTodayActive }}</strong>
+          <p *ngIf="homeDashboard?.shared?.appointments as appts; else apptHint" class="mt-0.5 text-xs leading-5 text-content-muted">
+            ลูกค้า {{ appts.customerAppointments }} · รับรถเข้า {{ appts.vehicleDropOffs }} · นัดรับรถ {{ appts.vehiclePickups }}
           </p>
-          <p class="mt-0.5 text-2xl font-extrabold leading-none text-amber-600">
-            {{ waitingForCheckIn.length }}
+          <ng-template #apptHint><p class="mt-0.5 text-xs leading-5 text-content-muted">รวมทุกนัดที่บันทึกไว้ในวันนี้</p></ng-template>
+        </li>
+        <li class="lp-step">
+          <span class="lp-step-icon bg-warning-soft text-warning"><lucide-icon name="clock-3" aria-hidden="true"></lucide-icon></span>
+          <p class="lp-step-label"><span class="inline-grid h-[1.125rem] w-[1.125rem] place-items-center rounded-full border border-line-strong bg-surface text-[0.625rem] text-content-muted">2</span>รอเช็กอิน</p>
+          <strong class="lp-step-value">{{ homeDashboard?.shared?.appointments?.waitingForCheckIn ?? waitingForCheckIn.length }}</strong>
+          <p class="mt-0.5 text-xs leading-5 text-content-muted">นัดรับรถเข้าที่รถยังไม่มาถึง</p>
+        </li>
+        <li class="lp-step">
+          <span class="lp-step-icon bg-primary-soft text-primary-emphasis"><lucide-icon name="car" aria-hidden="true"></lucide-icon></span>
+          <p class="lp-step-label"><span class="inline-grid h-[1.125rem] w-[1.125rem] place-items-center rounded-full border border-line-strong bg-surface text-[0.625rem] text-content-muted">3</span>รถเข้าหน้างานแล้ว</p>
+          <strong class="lp-step-value">{{ homeDashboard?.shared?.arrivals?.checkedInToday ?? checkedInQueue.length }}</strong>
+          <p class="mt-0.5 text-xs leading-5 text-content-muted">เช็กอินแล้วและมีคิวรับรถเรียบร้อย</p>
+        </li>
+        <li class="lp-step">
+          <span class="lp-step-icon bg-warning-soft text-warning"><lucide-icon name="wrench" aria-hidden="true"></lucide-icon></span>
+          <p class="lp-step-label"><span class="inline-grid h-[1.125rem] w-[1.125rem] place-items-center rounded-full border border-line-strong bg-surface text-[0.625rem] text-content-muted">4</span>กำลังดำเนินงาน</p>
+          <strong class="lp-step-value">{{ homeDashboard?.shared?.workOrders?.inWorkshop ?? 0 }}</strong>
+          <p class="mt-0.5 text-xs leading-5 text-content-muted">ตั้งแต่ตรวจเช็กจนถึงรอตรวจ QC</p>
+          <p *ngIf="homeDashboard?.shared?.workOrders?.blocked || homeDashboard?.shared?.workOrders?.overdue" class="mt-1.5 flex flex-wrap gap-1">
+            <span *ngIf="homeDashboard?.shared?.workOrders?.blocked" class="badge badge-danger">ติดปัญหา {{ homeDashboard?.shared?.workOrders?.blocked }}</span>
+            <span *ngIf="homeDashboard?.shared?.workOrders?.overdue" class="badge badge-warning">เกินกำหนด {{ homeDashboard?.shared?.workOrders?.overdue }}</span>
           </p>
-          <p class="mt-1 text-xs text-slate-400">
-            รับรถแล้วกดเช็กอินเพื่อออกคิว
-          </p>
-        </div>
-      </article>
-
-      <article
-        class="flex min-h-[7.25rem] items-center gap-3.5 rounded-2xl border border-violet-200 bg-gradient-to-br from-white to-violet-50 p-4 shadow-[0_14px_30px_rgba(30,64,120,.1)] transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
-      >
-        <span
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600"
-        >
-          <lucide-icon name="truck" class="h-6 w-6"></lucide-icon>
-        </span>
-        <div>
-          <p
-            class="text-[11px] font-bold uppercase tracking-wider text-slate-500"
-          >
-            คิวรถที่เช็กอินแล้ว
-          </p>
-          <p
-            class="mt-0.5 text-2xl font-extrabold leading-none text-violet-600"
-          >
-            {{ checkedInQueue.length }}
-          </p>
-          <p class="mt-1 text-xs text-slate-400">เรียงคิวพร้อมให้ช่างดำเนินการ</p>
-        </div>
-      </article>
+        </li>
+        <li class="lp-step">
+          <span class="lp-step-icon bg-success-soft text-success"><lucide-icon name="circle-check" aria-hidden="true"></lucide-icon></span>
+          <p class="lp-step-label"><span class="inline-grid h-[1.125rem] w-[1.125rem] place-items-center rounded-full border border-line-strong bg-surface text-[0.625rem] text-content-muted">5</span>พร้อมส่งมอบ</p>
+          <strong class="lp-step-value text-success">{{ homeDashboard?.shared?.workOrders?.readyForDelivery ?? 0 }}</strong>
+          <p class="mt-0.5 text-xs leading-5 text-content-muted">ตรวจเอกสารและนัดลูกค้ารับรถได้เลย</p>
+        </li>
+      </ol>
     </section>
 
-    <!-- ═══ CALENDAR + SIDEBAR ═══ -->
-    <section class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <!-- Calendar -->
-      <article
-        class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm md:p-5"
-      >
-        <div
-          class="mb-4 flex flex-wrap items-center justify-between gap-3 px-1"
-        >
-          <div>
-            <p
-              class="text-[11px] font-bold uppercase tracking-wide text-blue-700"
-            >
-              <lucide-icon
-                name="sparkles"
-                class="mr-1 inline-block h-3.5 w-3.5 align-[-3px] text-blue-500"
-              ></lucide-icon>
-              จัดเวลาและดูสถานะ
-            </p>
-            <h2 class="mt-0.5 font-bold text-slate-900">
-              ตารางนัดหมายและรับรถ
-            </h2>
-            <p class="mt-0.5 text-xs text-slate-500">
-              กดรายการเพื่อแก้ไข หรือลากเพื่อเลื่อนเวลา — รองรับเวลา 00:00–24:00
-              และเลื่อนดูช่วงเวลาเพิ่มเติมได้
-            </p>
+    <!-- ═══ 3. WORK AREA ═══
+         Small screens: my work → front desk → calendar (front desk first so check-in is near the top).
+         xl: left column = my work + calendar, right column = front desk + activity. -->
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:grid-rows-[auto_1fr]">
+      <!-- My work -->
+      <section *ngIf="homeDashboard as dashboard" class="card overflow-hidden xl:col-span-8 xl:col-start-1 xl:row-start-1" aria-labelledby="lp-mywork-title">
+        <header class="card-header">
+          <div class="min-w-0">
+            <h2 id="lp-mywork-title" class="ds-section-title">{{ dashboard.myWork.title }}</h2>
+            <p class="mt-0.5 text-xs text-content-muted">{{ dashboard.myWork.description }}</p>
           </div>
-          <div
-            class="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-500"
-          >
-            <span class="h-2 w-2 rounded-full bg-blue-600"></span>นัดหมายลูกค้า
-            <span class="h-2 w-2 rounded-full bg-amber-500"></span>รับรถเข้า
-            <span class="h-2 w-2 rounded-full bg-violet-500"></span>นัดลูกค้ารับรถ
-            <span class="h-2 w-2 rounded-full bg-cyan-500"></span>รับรถเข้าเช็กอินแล้ว
-          </div>
-          <span
-            *ngIf="isLoading"
-            class="inline-flex items-center gap-2 text-xs font-medium text-slate-500"
-          >
-            <span
-              class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600"
-            ></span>
-            กำลังโหลด
-          </span>
+          <a *ngIf="dashboard.myWork.assignmentMode" routerLink="/portal/repair/my-assignment" class="btn btn-primary btn-sm shrink-0">
+            ดูคิวงานทั้งหมด <lucide-icon name="arrow-right" aria-hidden="true"></lucide-icon>
+          </a>
+        </header>
+        <div *ngIf="!dashboard.myWork.queues.length" class="ds-empty py-10">
+          <span class="grid h-10 w-10 place-items-center rounded-card bg-success-soft text-success"><lucide-icon name="circle-check" class="h-5 w-5" aria-hidden="true"></lucide-icon></span>
+          <p class="ds-empty-text">ยังไม่มีคิวงานสำหรับคุณในวันนี้</p>
         </div>
-        <full-calendar [options]="calendarOptions">
-          <ng-template #eventContent let-arg>
-            <div
-              class="flex h-full flex-col justify-start rounded-[0.6rem] border-l-[3.5px] border-l-transparent px-2 py-1 leading-[1.2]"
-              [class.line-through]="getEventAppointment($any(arg)).status === 'CANCELLED'"
-              [class.opacity-80]="getEventAppointment($any(arg)).status === 'COMPLETED'"
-              [style.background-color]="getEventBackground($any(arg))"
-              [style.border-left-color]="getEventBorderColor($any(arg))"
-              [style.color]="getEventTextColor($any(arg))"
-            >
-              <div class="flex items-center justify-between gap-1">
-                <span class="inline-block rounded-md bg-white/70 px-1 py-0.5 text-[10px] font-extrabold leading-none backdrop-blur-sm">{{
-                  formatAppointmentTime(arg.event.start)
-                }}</span>
-                <span
-                  *ngIf="getEventAppointment($any(arg)).queueNumber"
-                  class="rounded bg-blue-600 px-1 py-0.5 text-[9px] font-extrabold leading-none text-white"
-                  >คิว {{ getEventAppointment($any(arg)).queueNumber }}</span
-                >
-              </div>
-              <div class="mt-1 truncate text-xs font-extrabold">
-                {{ getEventAppointment($any(arg)).customerName }}
-              </div>
-              <div class="mt-0.5 truncate text-[10px] font-semibold opacity-75">
-                <span class="truncate">{{
-                  getEventAppointment($any(arg)).licensePlate ||
-                    getAppointmentTypeLabel(getEventAppointment($any(arg)))
-                }}</span>
-              </div>
-            </div>
-          </ng-template>
-        </full-calendar>
-      </article>
+        <ul *ngIf="dashboard.myWork.queues.length" class="grid gap-3 p-4 sm:grid-cols-2 2xl:grid-cols-3">
+          <li *ngFor="let queue of dashboard.myWork.queues">
+            <a [routerLink]="queue.href" class="lp-queue group" [class.opacity-60]="!queue.count">
+              <span class="grid h-11 min-w-[2.75rem] shrink-0 place-items-center rounded-control border px-1.5 text-xl font-semibold tabular-nums" [ngClass]="dashboardToneClass(queue.tone)">{{ queue.count }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-content">{{ queue.label }}</span>
+                <span class="mt-0.5 block text-xs leading-5 text-content-muted">{{ queue.description }}</span>
+              </span>
+              <lucide-icon name="chevron-right" class="mt-1 h-4 w-4 shrink-0 text-content-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-emphasis" aria-hidden="true"></lucide-icon>
+            </a>
+          </li>
+        </ul>
+      </section>
 
-      <!-- Sidebar -->
-      <aside class="space-y-5">
-        <!-- Panel 1: Customer Schedules -->
-        <article
-          class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-200"
-        >
-          <div
-            class="flex items-center justify-between border-b border-slate-100 px-5 py-4"
-          >
-            <div class="flex items-center">
-              <span
-                class="mr-3 h-7 w-1 shrink-0 rounded-full bg-gradient-to-b from-blue-600 to-sky-400"
-              ></span>
-              <div>
-                <p
-                  class="text-[11px] font-bold uppercase tracking-wide text-blue-600"
-                >
-                  นัดคุย / นัดรับรถวันนี้
-                </p>
-                <h2 class="mt-0.5 font-bold text-slate-900">
-                  นัดหมายลูกค้าวันนี้
-                </h2>
+      <!-- Front desk + activity -->
+      <aside class="flex min-w-0 flex-col gap-5 xl:col-span-4 xl:col-start-9 xl:row-span-2 xl:row-start-1" aria-label="งานหน้าร้านวันนี้">
+        <ng-container *ngIf="canViewAppointments">
+          <!-- Waiting for check-in -->
+          <section class="card overflow-hidden" aria-labelledby="lp-wait-title">
+            <header class="flex items-center gap-3 border-b border-line px-5 py-3.5">
+              <span class="lp-panel-icon bg-warning-soft text-warning"><lucide-icon name="clock-3" aria-hidden="true"></lucide-icon></span>
+              <div class="min-w-0 flex-1">
+                <h2 id="lp-wait-title" class="ds-section-title">รอรับรถเข้าวันนี้</h2>
+                <p class="text-xs text-content-muted">รถมาถึงแล้ว กดเช็กอินเพื่อรับหมายเลขคิว</p>
               </div>
-            </div>
-            <span
-              class="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-blue-50 px-2 text-xs font-bold text-blue-700"
-              >{{ todaysCustomerSchedules.length }}</span
-            >
-          </div>
+              <span class="grid h-8 min-w-[2rem] place-items-center rounded-full px-2 text-sm font-semibold tabular-nums bg-warning-soft text-warning">{{ waitingForCheckIn.length }}</span>
+            </header>
+            <p *ngIf="waitingForCheckIn.length === 0" class="px-5 py-6 text-center text-xs text-content-muted">ไม่มีรถที่นัดรับเข้าและรอเช็กอิน</p>
+            <ul *ngIf="waitingForCheckIn.length" class="divide-y divide-line">
+              <li *ngFor="let appointment of waitingForCheckIn; trackBy: trackByAppointmentId" class="flex items-center gap-3 px-5 py-3">
+                <span class="w-[3.25rem] shrink-0 rounded-md bg-surface-muted py-1 text-center text-xs font-semibold tabular-nums text-content-secondary">{{ formatAppointmentTime(appointment.appointmentAt) }}</span>
+                <button type="button" class="min-w-0 flex-1 text-left" (click)="openEditAppointment(appointment)" [disabled]="!canManageAppointments" [class.cursor-default]="!canManageAppointments">
+                  <span class="block truncate text-sm font-semibold text-content">{{ appointment.customerName }}</span>
+                  <span class="block truncate text-xs text-content-muted">
+                    <ng-container *ngIf="appointment.licensePlate">{{ appointment.licensePlate }} {{ appointment.province || '' | province }} · </ng-container>{{ appointment.serviceType }}
+                  </span>
+                </button>
+                <button *ngIf="canManageAppointments" type="button" (click)="checkIn(appointment)" [disabled]="isSaving" class="btn btn-primary btn-sm shrink-0">เช็กอิน</button>
+              </li>
+            </ul>
+          </section>
 
-          <div
-            *ngIf="todaysCustomerSchedules.length === 0"
-            class="flex flex-col items-center justify-center gap-2 py-8 text-center"
-          >
-            <span
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
-            >
-              <lucide-icon name="calendar-check" class="h-5 w-5"></lucide-icon>
-            </span>
-            <p class="text-xs font-medium text-slate-400">
-              ไม่มีนัดคุยหรือนัดรับรถวันนี้
+          <!-- Checked-in queue -->
+          <section class="card overflow-hidden" aria-labelledby="lp-queue-title">
+            <header class="flex items-center gap-3 border-b border-line px-5 py-3.5">
+              <span class="lp-panel-icon bg-primary-soft text-primary-emphasis"><lucide-icon name="car" aria-hidden="true"></lucide-icon></span>
+              <div class="min-w-0 flex-1">
+                <h2 id="lp-queue-title" class="ds-section-title">คิวรับรถ</h2>
+                <p class="text-xs text-content-muted">เช็กอินแล้ว เรียงตามลำดับคิว · สร้างหรือเปิดใบงานต่อ</p>
+              </div>
+              <span class="grid h-8 min-w-[2rem] place-items-center rounded-full px-2 text-sm font-semibold tabular-nums bg-primary-soft text-primary-emphasis">{{ checkedInQueue.length }}</span>
+            </header>
+            <p *ngIf="checkedInQueue.length === 0" class="px-5 py-6 text-center text-xs text-content-muted">ยังไม่มีรถเช็กอิน</p>
+            <ul *ngIf="checkedInQueue.length" class="divide-y divide-line">
+              <li *ngFor="let appointment of checkedInQueue; trackBy: trackByAppointmentId" class="flex items-center gap-3 px-5 py-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-primary-fill text-sm font-semibold text-primary-contrast" [attr.aria-label]="'คิว ' + appointment.queueNumber">{{ appointment.queueNumber }}</span>
+                <button type="button" class="min-w-0 flex-1 text-left" (click)="openEditAppointment(appointment)" [disabled]="!canManageAppointments" [class.cursor-default]="!canManageAppointments">
+                  <span class="block truncate text-sm font-semibold text-content">{{ appointment.customerName }}</span>
+                  <span class="block truncate text-xs text-content-muted">{{ appointment.licensePlate || 'ไม่ระบุทะเบียน' }} · {{ appointment.serviceType }}</span>
+                </button>
+                <button *ngIf="canManageAppointments" type="button" (click)="openWorkOrderFromAppointment(appointment)" class="btn btn-secondary btn-sm shrink-0">
+                  {{ appointment.workOrderNo ? 'เปิดใบงาน' : 'สร้างใบงาน' }}
+                </button>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Customer appointments and pickups -->
+          <section class="card overflow-hidden" aria-labelledby="lp-cust-title">
+            <header class="flex items-center gap-3 border-b border-line px-5 py-3.5">
+              <span class="lp-panel-icon bg-info-soft text-info"><lucide-icon name="calendar-check" aria-hidden="true"></lucide-icon></span>
+              <div class="min-w-0 flex-1">
+                <h2 id="lp-cust-title" class="ds-section-title">นัดคุย / นัดรับรถวันนี้</h2>
+                <p class="text-xs text-content-muted">ลูกค้าที่นัดเข้ามาคุยหรือมารับรถ</p>
+              </div>
+              <span class="grid h-8 min-w-[2rem] place-items-center rounded-full px-2 text-sm font-semibold tabular-nums bg-info-soft text-info">{{ todaysCustomerSchedules.length }}</span>
+            </header>
+            <p *ngIf="todaysCustomerSchedules.length === 0" class="px-5 py-6 text-center text-xs text-content-muted">ไม่มีนัดคุยหรือนัดรับรถวันนี้</p>
+            <ul *ngIf="todaysCustomerSchedules.length" class="divide-y divide-line">
+              <li *ngFor="let appointment of todaysCustomerSchedules; trackBy: trackByAppointmentId" class="flex items-center gap-3 px-5 py-3">
+                <span class="w-[3.25rem] shrink-0 rounded-md bg-surface-muted py-1 text-center text-xs font-semibold tabular-nums text-content-secondary">{{ formatAppointmentTime(appointment.appointmentAt) }}</span>
+                <button type="button" class="min-w-0 flex-1 text-left" (click)="openEditAppointment(appointment)" [disabled]="!canManageAppointments" [class.cursor-default]="!canManageAppointments">
+                  <span class="block truncate text-sm font-semibold text-content">{{ appointment.customerName }}</span>
+                  <span class="block truncate text-xs text-content-muted">{{ getAppointmentTypeLabel(appointment) }} · {{ appointment.licensePlate || appointment.serviceType }}</span>
+                </button>
+                <button
+                  *ngIf="canManageAppointments && appointment.status === 'CHECKED_IN' && getAppointmentType(appointment) === 'VEHICLE_DROPOFF'"
+                  type="button"
+                  (click)="openWorkOrderFromAppointment(appointment)"
+                  class="btn btn-secondary btn-sm shrink-0"
+                >
+                  {{ appointment.workOrderNo ? 'เปิดใบงาน' : 'สร้างใบงาน' }}
+                </button>
+              </li>
+            </ul>
+            <p class="flex gap-2 border-t border-line bg-surface-muted px-5 py-3 text-xs leading-5 text-content-muted">
+              <lucide-icon name="phone" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" aria-hidden="true"></lucide-icon>
+              <span><span class="font-semibold text-content-secondary">แจ้งลูกค้าแบบ Manual:</span> Phase 1 บันทึกผลการโทรหรือส่งข้อความไว้ในนัดหมายก่อน ยังไม่ส่ง LINE/SMS อัตโนมัติ · เบอร์โทรของลูกค้าอยู่ในฟอร์มนัดหมาย และกดโทรได้จากอุปกรณ์ที่รองรับ</span>
+            </p>
+          </section>
+        </ng-container>
+
+        <!-- Recent activity -->
+        <section *ngIf="homeDashboard as dashboard" class="card overflow-hidden" aria-labelledby="lp-activity-title">
+          <header class="flex items-center gap-3 border-b border-line px-5 py-3.5">
+            <span class="lp-panel-icon bg-surface-muted text-content-secondary"><lucide-icon name="activity" aria-hidden="true"></lucide-icon></span>
+            <div class="min-w-0 flex-1">
+              <h2 id="lp-activity-title" class="ds-section-title">มีอะไรเปลี่ยนไปบ้าง</h2>
+              <p class="text-xs text-content-muted">ความเคลื่อนไหวล่าสุดของวันนี้</p>
+            </div>
+          </header>
+          <ol *ngIf="dashboard.activities.length" class="ds-timeline px-5 py-4">
+            <li *ngFor="let activity of dashboard.activities" class="relative pb-4 pl-6 last:pb-0">
+              <span class="ds-timeline-dot" [ngClass]="activity.category === 'APPOINTMENT' ? 'bg-info' : 'bg-primary'" aria-hidden="true"></span>
+              <div class="flex items-center justify-between gap-2">
+                <p class="truncate text-sm font-semibold text-content">{{ activity.title }}</p>
+                <time class="shrink-0 text-2xs tabular-nums text-content-muted" [attr.datetime]="activity.occurredAt">{{ activity.occurredAt | date: 'dd/MM HH:mm' }}</time>
+              </div>
+              <p class="mt-0.5 truncate text-xs text-content-muted">{{ activity.detail }}</p>
+            </li>
+          </ol>
+          <p *ngIf="!dashboard.activities.length" class="px-5 py-6 text-center text-xs text-content-muted">ยังไม่มีการเปลี่ยนแปลงในวันนี้</p>
+        </section>
+      </aside>
+
+      <!-- Calendar -->
+      <section *ngIf="canViewAppointments" class="card min-w-0 p-3 md:p-5 xl:col-span-8 xl:col-start-1 xl:row-start-2" aria-labelledby="lp-cal-title">
+        <div class="mb-4 flex flex-col gap-3 px-1">
+          <div>
+            <h2 id="lp-cal-title" class="ds-section-title">ตารางนัดหมายและรับรถ</h2>
+            <p class="mt-0.5 text-xs text-content-muted">
+              <ng-container *ngIf="canManageAppointments">กดรายการเพื่อแก้ไข หรือลากเพื่อเลื่อนเวลา · </ng-container>เลื่อนดูได้ตลอด 00:00–24:00
             </p>
           </div>
-          <ul
-            *ngIf="todaysCustomerSchedules.length"
-            class="divide-y divide-slate-100"
-          >
-            <li
-              *ngFor="
-                let appointment of todaysCustomerSchedules;
-                trackBy: trackByAppointmentId
-              "
-              class="px-5 py-3.5 transition-colors hover:bg-slate-50/80"
-            >
-              <button
-                type="button"
-                class="w-full text-left"
-                (click)="openEditAppointment(appointment)"
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <!-- Same palette families as getCalendarColors() in the component. -->
+            <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-content-secondary" aria-label="สีของรายการในปฏิทิน">
+              <li class="flex items-center gap-1.5"><span class="ds-dot bg-blue-500" aria-hidden="true"></span>นัดหมายลูกค้า</li>
+              <li class="flex items-center gap-1.5"><span class="ds-dot bg-amber-500" aria-hidden="true"></span>รับรถเข้า</li>
+              <li class="flex items-center gap-1.5"><span class="ds-dot bg-cyan-500" aria-hidden="true"></span>เช็กอินแล้ว</li>
+              <li class="flex items-center gap-1.5"><span class="ds-dot bg-violet-500" aria-hidden="true"></span>นัดลูกค้ารับรถ</li>
+            </ul>
+            <span *ngIf="isLoading" class="inline-flex items-center gap-2 text-xs font-medium text-content-muted"><span class="ds-spinner" aria-hidden="true"></span>กำลังโหลด</span>
+          </div>
+        </div>
+  <full-calendar [options]="calendarOptions">
+            <ng-template #eventContent let-arg>
+              <div
+                class="flex h-full flex-col justify-start rounded-[0.6rem] border-l-[3.5px] border-l-transparent px-2 py-1 leading-[1.2]"
+                [class.line-through]="
+                  getEventAppointment($any(arg)).status === 'CANCELLED'
+                "
+                [class.opacity-80]="
+                  getEventAppointment($any(arg)).status === 'COMPLETED'
+                "
+                [style.background-color]="getEventBackground($any(arg))"
+                [style.border-left-color]="getEventBorderColor($any(arg))"
+                [style.color]="getEventTextColor($any(arg))"
               >
-                <div class="flex items-center justify-between gap-3">
-                  <span class="truncate font-semibold text-slate-800">{{
-                    appointment.customerName
-                  }}</span>
+                <div class="flex items-center justify-between gap-1">
                   <span
-                    class="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600"
-                    >{{
-                      formatAppointmentTime(appointment.appointmentAt)
-                    }}</span
+                    class="inline-block rounded-md bg-surface px-1 py-0.5 text-2xs font-semibold leading-none backdrop-blur-sm"
+                    >{{ formatAppointmentTime(arg.event.start) }}</span
+                  >
+                  <span
+                    *ngIf="getEventAppointment($any(arg)).queueNumber"
+                    class="rounded bg-primary-fill px-1 py-0.5 text-2xs font-semibold leading-none text-primary-contrast"
+                    >คิว {{ getEventAppointment($any(arg)).queueNumber }}</span
                   >
                 </div>
-                <p class="mt-1 truncate text-xs text-slate-500">
-                  {{ getAppointmentTypeLabel(appointment) }} ·
-                  {{ appointment.licensePlate || appointment.serviceType }}
-                </p>
-              </button>
-            </li>
-          </ul>
-        </article>
-
-        <!-- Panel 2: Waiting Check-in -->
-        <article
-          class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-200"
-        >
-          <div
-            class="flex items-center justify-between border-b border-slate-100 px-5 py-4"
-          >
-            <div class="flex items-center">
-              <span
-                class="mr-3 h-7 w-1 shrink-0 rounded-full bg-gradient-to-b from-amber-500 to-orange-300"
-              ></span>
-              <div>
-                <p
-                  class="text-[11px] font-bold uppercase tracking-wide text-amber-600"
-                >
-                  เมื่อรถมาถึงอู่
-                </p>
-                <h2 class="font-bold text-slate-900">รอรับรถเข้าวันนี้</h2>
-                <p class="text-xs text-slate-500">เช็กอินเพื่อรับหมายเลขคิว</p>
+                <div class="mt-1 truncate text-xs font-semibold">
+                  {{ getEventAppointment($any(arg)).customerName }}
+                </div>
+                <div class="mt-0.5 truncate text-2xs font-semibold opacity-75">
+                  <span class="truncate">{{
+                    getEventAppointment($any(arg)).licensePlate ||
+                      getAppointmentTypeLabel(getEventAppointment($any(arg)))
+                  }}</span>
+                </div>
               </div>
-            </div>
-            <span
-              class="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-amber-50 px-2 text-xs font-bold text-amber-700"
-              >{{ waitingForCheckIn.length }}</span
-            >
-          </div>
+            </ng-template>
+          </full-calendar>
+      </section>
 
-          <div
-            *ngIf="waitingForCheckIn.length === 0"
-            class="flex flex-col items-center justify-center gap-2 py-8 text-center"
-          >
-            <span
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
-            >
-              <lucide-icon name="car" class="h-5 w-5"></lucide-icon>
-            </span>
-            <p class="text-xs font-medium text-slate-400">
-              ไม่มีรถที่นัดรับเข้าและรอเช็กอิน
-            </p>
+      <section *ngIf="!canViewAppointments" class="card card-body xl:col-span-8 xl:col-start-1 xl:row-start-2">
+        <div class="flex items-start gap-3">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-info-soft text-info"><lucide-icon name="activity" class="h-5 w-5" aria-hidden="true"></lucide-icon></span>
+          <div>
+            <h2 class="ds-section-title">ภาพรวมการทำงานของอู่</h2>
+            <p class="mt-1 text-sm leading-6 text-content-secondary">สรุปจำนวนรถและสถานะงานด้านบนพร้อมความเคลื่อนไหวล่าสุด</p>
           </div>
-          <ul
-            *ngIf="waitingForCheckIn.length"
-            class="divide-y divide-slate-100"
-          >
-            <li
-              *ngFor="
-                let appointment of waitingForCheckIn;
-                trackBy: trackByAppointmentId
-              "
-              class="px-5 py-4 transition-colors hover:bg-slate-50/80"
-            >
-              <div class="flex items-start justify-between gap-3">
-                <button
-                  type="button"
-                  class="min-w-0 text-left"
-                  (click)="openEditAppointment(appointment)"
-                >
-                  <p class="truncate font-semibold text-slate-800">
-                    {{ appointment.customerName }}
-                  </p>
-                  <p class="mt-0.5 text-xs text-slate-500">
-                    {{ formatAppointmentTime(appointment.appointmentAt) }} ·
-                    {{ appointment.serviceType }}
-                  </p>
-                  <p
-                    *ngIf="appointment.licensePlate"
-                    class="mt-1 text-xs font-medium text-slate-600"
-                  >
-                    <lucide-icon
-                      name="map-pin"
-                      class="mr-0.5 inline-block h-3 w-3 align-[-2px] text-slate-400"
-                    ></lucide-icon>
-                    {{ appointment.licensePlate }}
-                    {{ appointment.province || "" }}
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  (click)="checkIn(appointment)"
-                  [disabled]="isSaving"
-                  class="shrink-0 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-blue-600 bg-[length:200%_100%] px-2.5 py-1.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:shadow-[0_3px_12px_rgba(37,99,235,.35)] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  เช็กอิน
-                </button>
-              </div>
-            </li>
-          </ul>
-        </article>
+        </div>
+      </section>
 
-        <!-- Panel 3: Checked-in Queue -->
-        <article
-          class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-200"
-        >
-          <div
-            class="flex items-center justify-between border-b border-slate-100 px-5 py-4"
-          >
-            <div class="flex items-center">
-              <span
-                class="mr-3 h-7 w-1 shrink-0 rounded-full bg-gradient-to-b from-violet-600 to-fuchsia-400"
-              ></span>
-              <div>
-                <p
-                  class="text-[11px] font-bold uppercase tracking-wide text-violet-600"
-                >
-                  หลังเช็กอิน
-                </p>
-                <h2 class="font-bold text-slate-900">คิวรับรถ</h2>
-                <p class="text-xs text-slate-500">เรียงตามการเช็กอินจริง</p>
-              </div>
-            </div>
-            <span
-              class="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-violet-50 px-2 text-xs font-bold text-violet-700"
-              >{{ checkedInQueue.length }}</span
-            >
-          </div>
-
-          <div
-            *ngIf="checkedInQueue.length === 0"
-            class="flex flex-col items-center justify-center gap-2 py-8 text-center"
-          >
-            <span
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400"
-            >
-              <lucide-icon name="circle-check" class="h-5 w-5"></lucide-icon>
-            </span>
-            <p class="text-xs font-medium text-slate-400">ยังไม่มีรถเช็กอิน</p>
-          </div>
-          <ul *ngIf="checkedInQueue.length" class="divide-y divide-slate-100">
-            <li
-              *ngFor="
-                let appointment of checkedInQueue;
-                trackBy: trackByAppointmentId
-              "
-              class="flex gap-3 px-5 py-4 transition-colors hover:bg-slate-50/80"
-            >
-              <span
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-violet-500 text-sm font-bold text-white shadow-sm"
-                >{{ appointment.queueNumber }}</span
-              >
-              <button
-                type="button"
-                class="min-w-0 flex-1 text-left"
-                (click)="openEditAppointment(appointment)"
-              >
-                <p class="truncate font-semibold text-slate-800">
-                  {{ appointment.customerName }}
-                </p>
-                <p class="mt-0.5 truncate text-xs text-slate-500">
-                  {{ appointment.licensePlate || "ไม่ระบุทะเบียน" }} ·
-                  {{ appointment.serviceType }}
-                </p>
-              </button>
-            </li>
-          </ul>
-        </article>
-
-        <!-- Info card -->
-        <article
-          class="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/80 to-sky-50/50 p-5"
-        >
-          <div class="flex items-start gap-3">
-            <span
-              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600"
-            >
-              <lucide-icon name="phone" class="h-4 w-4"></lucide-icon>
-            </span>
-            <div>
-              <h2 class="font-bold text-blue-950">แจ้งลูกค้าแบบ Manual</h2>
-              <p class="mt-1 text-xs leading-5 text-blue-900/75">
-                Phase 1 บันทึกผลการโทรหรือส่งข้อความไว้ในนัดหมายก่อน ยังไม่ส่ง
-                LINE/SMS อัตโนมัติ
-              </p>
-              <p class="mt-2 text-xs font-medium text-blue-800">
-                เบอร์โทรของลูกค้าอยู่ในฟอร์มนัดหมาย
-                และกดโทรได้จากอุปกรณ์ที่รองรับ
-              </p>
-            </div>
-          </div>
-        </article>
-      </aside>
-    </section>
-  </section>
+    </div>
+  </div>
 </main>
 
-<!-- ═══ APPOINTMENT MODAL ═══ -->
-<div
+<app-appointment-modal
   *ngIf="isModalOpen"
-  class="fixed inset-0 z-[1000] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-sm max-sm:items-end max-sm:p-0"
-  (click)="closeAppointmentModal()"
->
-  <section
-    class="flex max-h-[min(46rem,calc(100dvh-2rem))] w-full max-w-2xl flex-col overflow-hidden rounded-[1.15rem] bg-white shadow-[0_24px_64px_rgba(15,23,42,.28)] max-sm:max-h-[calc(100dvh-.5rem)] max-sm:rounded-b-none max-sm:rounded-t-[1.2rem]"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="appointment-modal-title"
-    (click)="$event.stopPropagation()"
-  >
-    <div class="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-slate-300 sm:hidden" aria-hidden="true"></div>
-    <header
-      class="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 max-sm:px-5 max-sm:pb-3 max-sm:pt-3 sm:px-6"
-    >
-      <div>
-        <p class="text-xs font-semibold text-blue-700">
-          {{ editingAppointment ? "แก้ไขนัดหมาย" : "เพิ่มนัดหมายใหม่" }}
-        </p>
-        <h2
-          id="appointment-modal-title"
-          class="mt-1 text-xl font-bold text-slate-900"
-        >
-          {{ appointmentTypeLabels[appointmentForm.appointmentType] }}
-        </h2>
-      </div>
-      <button
-        type="button"
-        (click)="closeAppointmentModal()"
-        [disabled]="isSaving"
-        class="grid h-9 w-9 place-items-center rounded-lg text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-        aria-label="ปิด"
-      >
-        ×
-      </button>
-    </header>
-
-    <form class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 max-sm:px-5 max-sm:py-4 sm:px-6" (ngSubmit)="saveAppointment()">
-      <div
-        *ngIf="editingAppointment?.status === 'CHECKED_IN'"
-        class="flex items-center gap-3 rounded-xl bg-blue-50 px-3.5 py-3 text-sm text-blue-900"
-      >
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-bold text-white"
-          >{{ editingAppointment?.queueNumber }}</span
-        >
-        <span
-          >เช็กอินแล้วเมื่อ
-          {{
-            formatAppointmentTime(
-              editingAppointment!.checkInAt || editingAppointment!.updatedAt
-            )
-          }}
-          น.</span
-        >
-      </div>
-
-      <div
-        class="rounded-xl border border-blue-100 bg-blue-50 px-3.5 py-3 text-sm text-blue-950"
-      >
-        <p class="font-bold">
-          กำหนดการนี้:
-          {{ appointmentTypeLabels[appointmentForm.appointmentType] }}
-        </p>
-        <p class="mt-1 text-xs leading-5 text-blue-800">
-          {{ appointmentTypeDescriptions[appointmentForm.appointmentType] }}
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label class="block text-[13px] font-semibold text-slate-600 sm:col-span-2"
-          >ขั้นตอนที่ 1 · เลือกประเภทกำหนดการ
-          <span class="text-rose-600">*</span>
-          <select
-            [(ngModel)]="appointmentForm.appointmentType"
-            (ngModelChange)="onAppointmentTypeChanged()"
-            name="appointmentType"
-            [disabled]="editingAppointment?.status === 'CHECKED_IN'"
-            class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-          >
-            <option value="CUSTOMER_APPOINTMENT">นัดหมายลูกค้า</option>
-            <option value="VEHICLE_DROPOFF">รับรถเข้า</option>
-            <option value="VEHICLE_PICKUP">นัดลูกค้ารับรถ</option>
-          </select>
-          <span class="mt-1 block text-xs font-normal text-slate-500"
-            >เฉพาะ "รับรถเข้า" ที่เช็กอินและรับหมายเลขคิวได้</span
-          >
-        </label>
-        <label class="block text-[13px] font-semibold text-slate-600 sm:col-span-2"
-          >ชื่อลูกค้า <span class="text-rose-600">*</span>
-          <input
-            [(ngModel)]="appointmentForm.customerName"
-            name="customerName"
-            required
-            autocomplete="name"
-            class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-            placeholder="ชื่อ-นามสกุล"
-          />
-        </label>
-        <label class="block text-[13px] font-semibold text-slate-600"
-          >เบอร์โทร <span class="text-rose-600">*</span>
-          <div class="flex gap-2">
-            <input
-              [(ngModel)]="appointmentForm.phoneNumber"
-              name="phoneNumber"
-              required
-              inputmode="tel"
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-              placeholder="08x-xxx-xxxx"
-            /><a
-              *ngIf="appointmentForm.phoneNumber"
-              [href]="'tel:' + appointmentForm.phoneNumber"
-              class="inline-flex shrink-0 items-center rounded-xl border border-blue-200 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-50"
-              >โทร</a
-            >
-          </div>
-        </label>
-        <label class="block text-[13px] font-semibold text-slate-600"
-          >{{ appointmentTypeLabels[appointmentForm.appointmentType] }} —
-          วันและเวลา <span class="text-rose-600">*</span>
-          <input
-            [(ngModel)]="appointmentForm.appointmentAt"
-            name="appointmentAt"
-            type="datetime-local"
-            required
-            class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-          />
-        </label>
-        <div
-          class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3"
-        >
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-slate-800">
-                รายละเอียดรถและงาน
-              </p>
-              <p class="mt-0.5 truncate text-xs text-slate-500">
-                {{ appointmentForm.serviceType || "ยังไม่ระบุงาน" }} ·
-                {{ appointmentForm.durationMinutes }} นาที
-              </p>
-            </div>
-            <button
-              type="button"
-              (click)="toggleAdvancedFields()"
-              class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
-            >
-              {{ showAdvancedFields ? "ซ่อน" : "แก้ไข" }}
-            </button>
-          </div>
-          <p *ngIf="!showAdvancedFields" class="mt-2 text-xs text-slate-500">
-            เพิ่มทะเบียนรถ, ประเภทบริการ, ระยะเวลา, การแจ้งลูกค้า
-            และหมายเหตุได้จากปุ่ม "แก้ไข"
-          </p>
-        </div>
-
-        <ng-container *ngIf="showAdvancedFields">
-          <label class="block text-[13px] font-semibold text-slate-600 sm:col-span-2"
-            >ประเภทบริการ <span class="text-rose-600">*</span>
-            <input
-              [(ngModel)]="appointmentForm.serviceType"
-              name="serviceType"
-              required
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-              placeholder="เช่น เปลี่ยนน้ำมันเครื่อง"
-            />
-          </label>
-          <label class="block text-[13px] font-semibold text-slate-600"
-            >ทะเบียนรถ
-            <input
-              [(ngModel)]="appointmentForm.licensePlate"
-              name="licensePlate"
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-              placeholder="เช่น 1กข 1234"
-            />
-          </label>
-          <label class="block text-[13px] font-semibold text-slate-600"
-            >จังหวัด
-            <input
-              [(ngModel)]="appointmentForm.province"
-              name="province"
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-              placeholder="เช่น กรุงเทพฯ"
-            />
-          </label>
-          <label class="block text-[13px] font-semibold text-slate-600"
-            >ระยะเวลา (นาที) <span class="text-rose-600">*</span>
-            <input
-              [(ngModel)]="appointmentForm.durationMinutes"
-              name="durationMinutes"
-              type="number"
-              min="15"
-              step="15"
-              required
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-            />
-          </label>
-          <label *ngIf="editingAppointment" class="block text-[13px] font-semibold text-slate-600"
-            >สถานะนัดหมาย
-            <select
-              [(ngModel)]="appointmentForm.status"
-              name="status"
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-            >
-              <option value="BOOKED">นัดหมาย</option>
-              <option
-                value="CHECKED_IN"
-                [disabled]="editingAppointment.status !== 'CHECKED_IN'"
-              >
-                เช็กอินแล้ว
-              </option>
-              <option value="COMPLETED">เสร็จสิ้น</option>
-              <option value="NO_SHOW">ไม่มาตามนัด</option>
-              <option value="CANCELLED">ยกเลิก</option>
-            </select>
-          </label>
-          <label class="block text-[13px] font-semibold text-slate-600" [class.sm:col-span-2]="!editingAppointment"
-            >ผลการแจ้งลูกค้า (Manual)
-            <select
-              [(ngModel)]="appointmentForm.notificationStatus"
-              name="notificationStatus"
-              class="mt-1.5 box-border w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-            >
-              <option value="NOT_NOTIFIED">ยังไม่ได้แจ้ง</option>
-              <option value="CALLED">โทรแจ้งแล้ว</option>
-              <option value="MESSAGE_SENT">ส่งข้อความแล้ว</option>
-            </select>
-          </label>
-        </ng-container>
-      </div>
-      <label *ngIf="showAdvancedFields" class="block text-[13px] font-semibold text-slate-600"
-        >หมายเหตุ
-        <textarea
-          [(ngModel)]="appointmentForm.note"
-          name="note"
-          rows="3"
-          class="mt-1.5 box-border w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15"
-          placeholder="เช่น ลูกค้ารอที่อู่ / ต้องการรอรับรถก่อน 17:00 น."
-        ></textarea>
-      </label>
-    </form>
-
-    <footer
-      class="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50 px-5 py-4 max-sm:px-5 max-sm:pb-[max(.8rem,env(safe-area-inset-bottom))] max-sm:pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
-    >
-      <button
-        *ngIf="
-          editingAppointment?.status === 'BOOKED' &&
-          editingAppointment &&
-          getAppointmentType(editingAppointment) === 'VEHICLE_DROPOFF'
-        "
-        type="button"
-        (click)="checkIn(editingAppointment!)"
-        [disabled]="isSaving"
-        class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        เช็กอิน / ออกคิว
-      </button>
-      <span
-        *ngIf="
-          editingAppointment?.status !== 'BOOKED' ||
-          (editingAppointment &&
-            getAppointmentType(editingAppointment) !== 'VEHICLE_DROPOFF')
-        "
-        class="hidden sm:block"
-      ></span>
-      <div class="flex gap-2">
-        <button
-          type="button"
-          (click)="closeAppointmentModal()"
-          [disabled]="isSaving"
-          class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-        >
-          ยกเลิก
-        </button>
-        <button
-          type="button"
-          (click)="saveAppointment()"
-          [disabled]="isSaving"
-          class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {{ isSaving ? "กำลังบันทึก..." : "บันทึกนัดหมาย" }}
-        </button>
-      </div>
-    </footer>
-  </section>
-</div>
+  [isSaving]="isSaving"
+  [form]="appointmentForm"
+  [editingAppointment]="editingAppointment"
+  [appointmentTypeLabels]="appointmentTypeLabels"
+  [appointmentTypeDescriptions]="appointmentTypeDescriptions"
+  [showAdvancedFields]="showAdvancedFields"
+  [provinces]="provinces"
+  [durationPresets]="durationPresets"
+  [vehicleLookupState]="vehicleLookupState"
+  [vehicleLookupMessage]="vehicleLookupMessage"
+  [vehicleSuggestions]="vehicleSuggestions"
+  [isVehicleSearchLoading]="isVehicleSearchLoading"
+  (closed)="closeAppointmentModal()"
+  (saveRequested)="saveAppointment()"
+  (checkInRequested)="checkIn($event)"
+  (completePickupRequested)="completePickup($event)"
+  (appointmentTypeChanged)="onAppointmentTypeChanged()"
+  (toggleAdvanced)="toggleAdvancedFields()"
+  (licensePlateChanged)="onLicensePlateChanged($event)"
+  (lookupVehicleRequested)="lookupVehicle()"
+  (vehicleSelected)="selectVehicleSuggestion($event)"
+></app-appointment-modal>

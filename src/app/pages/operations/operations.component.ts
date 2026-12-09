@@ -4,6 +4,7 @@ import { RESPONSE } from '../../shared/enum/response.enum';
 import { IDailyManagementReport, PaymentMethod } from '../../shared/interface/operations.interface';
 import { OperationsService } from '../../shared/services/operations.service';
 import { ToastService } from '../../shared/services/toast.service';
+import { PermissionService } from '../../shared/services/permission.service';
 
 @Component({
   selector: 'app-operations',
@@ -12,12 +13,20 @@ import { ToastService } from '../../shared/services/toast.service';
   styleUrl: './operations.component.scss',
 })
 export class OperationsComponent implements OnInit {
+  /** Same colour per method as the control-center donut, so both pages read alike. */
   readonly paymentMethods: Array<{ key: PaymentMethod; label: string; tone: string }> = [
-    { key: 'CASH', label: 'เงินสด', tone: 'bg-emerald-500' },
-    { key: 'QR', label: 'QR', tone: 'bg-violet-500' },
+    { key: 'CASH', label: 'เงินสด', tone: 'bg-amber-500' },
     { key: 'TRANSFER', label: 'โอน', tone: 'bg-sky-500' },
-    { key: 'CARD', label: 'บัตร', tone: 'bg-amber-500' },
+    { key: 'CARD', label: 'บัตร', tone: 'bg-violet-500' },
+    { key: 'QR', label: 'QR', tone: 'bg-emerald-500' },
     { key: 'OTHER', label: 'อื่น ๆ', tone: 'bg-slate-400' },
+  ];
+
+  /** Sales split shown as one stacked bar (parts / labour / service). */
+  readonly salesParts: Array<{ key: 'partSales' | 'laborSales' | 'serviceSales'; label: string; tone: string }> = [
+    { key: 'partSales', label: 'อะไหล่', tone: 'bg-primary' },
+    { key: 'laborSales', label: 'ค่าแรง', tone: 'bg-info' },
+    { key: 'serviceSales', label: 'บริการ', tone: 'bg-warning' },
   ];
 
   date = this.bangkokDate();
@@ -29,11 +38,13 @@ export class OperationsComponent implements OnInit {
   isClosing = false;
 
   constructor(
+    private readonly permissionService: PermissionService,
     private readonly operationsService: OperationsService,
     private readonly toastService: ToastService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     void this.loadReport();
   }
 
@@ -92,9 +103,18 @@ export class OperationsComponent implements OnInit {
     return hours ? `${hours} ชม. ${value % 60} นาที` : `${value} นาที`;
   }
 
-  methodWidth(amount: number): number {
-    const total = this.report?.receipts.totalReceived ?? 0;
-    return total ? Math.max(3, Math.round((amount / total) * 100)) : 0;
+  /** Share of a part in a total, 0–100, for bars and legends. */
+  share(amount: number | undefined, total: number): number {
+    return total > 0 ? Math.round(((amount ?? 0) / total) * 1000) / 10 : 0;
+  }
+
+  salesPartsTotal(): number {
+    if (!this.report) return 0;
+    return this.report.sales.partSales + this.report.sales.laborSales + this.report.sales.serviceSales;
+  }
+
+  initials(name: string): string {
+    return (name ?? '').trim().slice(0, 1) || '?';
   }
 
   expectedCash(): number {
