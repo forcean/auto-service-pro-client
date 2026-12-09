@@ -11,14 +11,12 @@ import { Subscription } from 'rxjs';
 import { RESPONSE } from '../../../shared/enum/response.enum';
 import { StockManagementService } from '../../../shared/services/stock-management.service';
 import {
-  ICreateStockReceiveRequest,
   IQueryStockMovement,
   IStockMovement,
   IStockMovementList,
   IStockMovementSummary,
 } from '../../../shared/interface/stock-management.interface';
 import { ITableHeaderStock } from '../../../shared/interface/table-stock-management.interface';
-import { ReceiveStockModalService } from '../../../shared/components/receive-stock-modal/receive-stock-modal.service';
 
 @Component({
   selector: 'app-part-transaction',
@@ -113,10 +111,11 @@ export class PartTransactionComponent implements OnInit {
     private readonly route: ActivatedRoute,
     private readonly stockManagementService: StockManagementService,
     private readonly loadingBarService: LoadingBarService,
-    private readonly receiveStockModalService: ReceiveStockModalService,
+    private readonly permissionService: PermissionService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     this.route.queryParams.subscribe((params) => {
       this.updateQueryParams(params);
     });
@@ -318,33 +317,8 @@ export class PartTransactionComponent implements OnInit {
     console.error('Cannot load stock movement');
   }
 
-  openReceiveStockModal(): void {
-    this.receiveStockModalService.open({
-      title: 'รับสินค้าเข้าคลัง',
-    });
-  }
-
-  async onReceiveStock(event: {
-    productId: string;
-    body: ICreateStockReceiveRequest;
-  }): Promise<void> {
-    try {
-      const res = await this.stockManagementService.createStockReceive(
-        event.productId,
-        event.body,
-      );
-      if (res.resultCode === RESPONSE.SUCCESS) {
-        this.receiveStockModalService.close();
-        this.getMovementSummary();
-        this.getMovementList();
-      } else {
-        this.handleFailResponse();
-      }
-    } catch (error) {
-      console.error(error);
-      this.handleFailResponse();
-    } finally {
-    }
+  navigateToPurchaseOrders(): void {
+    void this.router.navigate(['portal/stock/purchase-orders']);
   }
 
   private readPositiveNumber(value: unknown, fallback: number): number {

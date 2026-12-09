@@ -1,9 +1,10 @@
-import { Component, model, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../../../shared/services/product.service';
 import { RESPONSE } from '../../../shared/enum/response.enum';
 import { Subscription } from 'rxjs';
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 import {
   IProductDetail,
   IProductMovement,
@@ -46,9 +47,11 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private productService: ProductService,
     private modalCommonService: ModalCommonService,
+    private permissionService: PermissionService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     this.loadProduct();
   }
 
@@ -98,19 +101,52 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     const main = images.find((i: any) => i.isPrimary);
     this.mainImageUrl = main?.url || images[0]?.url || '';
 
-    this.galleryImages = images.filter((i: any) => !i.isPrimary);
+    // Every image is a thumbnail (primary first) so the user can always go back to it.
+    this.galleryImages = images.length > 1
+      ? [...images].sort((a: any, b: any) => Number(!!b.isPrimary) - Number(!!a.isPrimary))
+      : [];
 
     this.specEntries = [
-      { label: 'หน่วย: ', value: this.product.spec?.unit },
-      { label: 'น้ำหนัก: ', value: this.product.spec?.weight },
-      { label: 'กว้าง: ', value: this.product.spec?.width },
-      { label: 'สูง: ', value: this.product.spec?.height },
-      { label: 'ลึก: ', value: this.product.spec?.depth },
-    ].filter((s) => s.value !== undefined && s.value !== null);
+      { label: 'หน่วย', value: this.product.spec?.unit },
+      { label: 'น้ำหนัก', value: this.product.spec?.weight },
+      { label: 'กว้าง', value: this.product.spec?.width },
+      { label: 'สูง', value: this.product.spec?.height },
+      { label: 'ลึก', value: this.product.spec?.depth },
+    ].filter((s) => s.value !== undefined && s.value !== null && s.value !== '');
   }
 
   get isLowStock(): boolean {
     return (this.stockInfo?.available ?? 0) <= (this.stockInfo?.minStock ?? 0);
+  }
+
+  /** Display only: out (nothing available), low (at or below min stock) or ok. */
+  get stockState(): 'out' | 'low' | 'ok' {
+    if ((this.stockInfo?.available ?? 0) <= 0) return 'out';
+    return this.isLowStock ? 'low' : 'ok';
+  }
+
+  get stockStateLabel(): string {
+    return { out: 'หมดสต๊อก', low: 'ใกล้หมด', ok: 'พร้อมขาย' }[this.stockState];
+  }
+
+  get stockUnit(): string {
+    return this.product?.spec?.unit || 'ชิ้น';
+  }
+
+  /** Share of the quantity on hand, for the stock bar. */
+  stockShare(value: number | undefined): number {
+    const total = this.stockInfo?.quantity ?? 0;
+    if (total <= 0 || !value) return 0;
+    return Math.min(100, Math.max(0, (value / total) * 100));
+  }
+
+  /** Same reorder path as the stock notifications page. */
+  get canReorder(): boolean {
+    return this.permissionService.isViewPurchaseOrders && Boolean(this.product?.id);
+  }
+
+  get hasMainDetails(): boolean {
+    return Boolean(this.product?.description || this.product?.vehicles?.length);
   }
 
   get margin(): number {
@@ -148,6 +184,20 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
     return 'adjust';
   }
 
+  /** Display only: badge tone for a movement direction. */
+  movementBadge(type: IProductMovement['type']): string {
+    return { in: 'badge-success', out: 'badge-danger', reserve: 'badge-info', adjust: 'badge-warning' }[this.movementTone(type)];
+  }
+
+  statusLabel(status: string | undefined): string {
+    return ({ active: 'เปิดขาย', inactive: 'ปิดใช้งาน', out_of_stock: 'สินค้าหมด', discontinued: 'เลิกจำหน่าย' } as Record<string, string>)[status ?? ''] ?? (status || '-');
+  }
+
+  /** Display only: badge tone for the product status. */
+  statusBadge(status: string | undefined): string {
+    return status === 'active' ? 'badge-success' : status === 'out_of_stock' ? 'badge-warning' : status === 'discontinued' ? 'badge-danger' : 'badge-neutral';
+  }
+
   movementIcon(type: IProductMovement['type']): string {
     const icons: Record<IProductMovement['type'], string> = {
       RECEIVE: '↓',
@@ -173,6 +223,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy {
 
   preview(url: string) {
     this.mainImageUrl = url;
+  }
+
+  reorder() {
+    if (!this.canReorder) return;
+    this.router.navigate(['/portal/stock/purchase-orders'], {
+      queryParams: { productId: this.product.id, sku: this.product.sku },
+    });
   }
 
   goEdit() {

@@ -9,6 +9,7 @@ import { FileManagementService } from '../../../shared/services/file-management.
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
 import { Subscription } from 'rxjs/internal/Subscription';
 import { ProductService } from '../../../shared/services/product.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-product-create',
@@ -24,6 +25,7 @@ export class ProductCreateComponent implements OnInit {
   brands: IProductBrand[] = [];
 
   constructor(
+    private readonly permissionService: PermissionService,
     private catalogService: CatalogService,
     private productService: ProductService,
     private fileService: FileManagementService,
@@ -32,28 +34,8 @@ export class ProductCreateComponent implements OnInit {
   ) { }
 
   async ngOnInit(): Promise<void> {
-    await this.initializePermissions();
-  }
-
-  private async initializePermissions() {
-    this.loadCategories();
-    // try {
-    //   this.permissions = await this.permissionService.permissions();
-    //   this.isViewDetailReport = this.permissionService.isViewDetailReport;
-    // this.isDeleteUser=this.permissionService.isDeleteUser;
-    // this.isUpdateUser=this.permissionService.isUpdateUser;
-    // this.isResetPasswordUser=this.permissionService.isResetPasswordUser;
-    //   if (!this.isViewDetailReport) {
-    //     this.router.navigate(['/not-found']);
-    //   } else {
-    //     this.route.queryParams.subscribe(params => this.updateQueryParams(params));
-    //   }
-    // } catch (error) {
-    //   const errorObject = error as { message: string };
-    //   if (errorObject.message !== '504') {
-    //     this.handleCommonError();
-    //   }
-    // }
+    if (!(await this.permissionService.loadPage())) return;
+    void this.loadCategories();
   }
 
   async loadCategories() {

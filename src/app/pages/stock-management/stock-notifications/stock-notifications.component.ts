@@ -13,6 +13,7 @@ import { RESPONSE } from '../../../shared/enum/response.enum';
 import { EStockStatus } from '../../../shared/enum/stock.enum';
 import { IStockListItem } from '../../../shared/interface/stock-management.interface';
 import { StockManagementService } from '../../../shared/services/stock-management.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 type StockNotificationFilter = 'ALL' | 'LOW_STOCK' | 'OUT_OF_STOCK';
 type StockNotificationLevel = 'critical' | 'warning';
@@ -59,11 +60,13 @@ export class StockNotificationsComponent implements OnInit {
   readonly stockPageSize = 100;
 
   constructor(
+    private readonly permissionService: PermissionService,
     private readonly router: Router,
     private readonly stockManagementService: StockManagementService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     void this.loadNotifications();
   }
 
@@ -120,10 +123,9 @@ export class StockNotificationsComponent implements OnInit {
   }
 
   reorder(notification: IStockNotification): void {
-    const productIdentifier = notification.sku || notification.productId;
-    if (!productIdentifier) return;
-    void this.router.navigate(['/portal/product/detail', productIdentifier], {
-      queryParams: { action: 'reorder', source: 'stock-notifications' },
+    if (!notification.productId) return;
+    void this.router.navigate(['/portal/stock/purchase-orders'], {
+      queryParams: { productId: notification.productId, sku: notification.sku },
     });
   }
 
@@ -138,10 +140,11 @@ export class StockNotificationsComponent implements OnInit {
     }[type];
   }
 
+  /** Semantic badge tone for the notification type. */
   typeClass(type: IStockNotification['type']): string {
     return {
-      LOW_STOCK: 'low-stock',
-      OUT_OF_STOCK: 'out-of-stock',
+      LOW_STOCK: 'badge-warning',
+      OUT_OF_STOCK: 'badge-danger',
     }[type];
   }
 

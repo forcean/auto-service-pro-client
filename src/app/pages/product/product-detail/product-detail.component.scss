@@ -1,440 +1,169 @@
-@tailwind components;
-
-.product-detail {
-  @apply max-w-7xl mx-auto px-8 py-10 space-y-10 min-h-screen;
+// Product detail. Plain CSS on design tokens (component budget 4 kB).
+:host {
+  display: block;
 }
 
-/* ================= HEADER ================= */
+// Media column ---------------------------------------------------------------
+.pd-media {
+  padding: 1rem;
+  border-bottom: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-surface-muted));
 
-.header-card {
-  @apply bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-8 flex justify-between shadow-2xl border border-slate-700/40;
-}
-
-.header-left {
-  @apply space-y-3;
-}
-
-.back-link {
-  @apply inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition;
-}
-
-.title-row {
-  @apply flex items-center gap-4 flex-wrap;
-}
-
-.product-name {
-  @apply text-3xl font-semibold text-white;
-}
-
-.status-badge {
-  @apply px-3 py-1 rounded-full text-xs font-semibold border;
-
-  &.active {
-    @apply bg-emerald-500/20 text-emerald-300 border-emerald-400/40;
-  }
-
-  &.inactive {
-    @apply bg-slate-600/40 text-slate-300 border-slate-500/40;
-  }
-
-  &.draft {
-    @apply bg-yellow-500/20 text-yellow-300 border-yellow-400/40;
+  @media (min-width: 1024px) {
+    padding: 1.25rem;
+    border-right: 1px solid rgb(var(--color-border));
+    border-bottom: 0;
   }
 }
 
-.product-sku {
-  @apply flex items-center gap-3 text-xs text-slate-400;
-
-  .sku-label {
-    @apply uppercase tracking-wider;
-  }
-
-  .sku-value {
-    @apply text-white font-medium;
-  }
-}
-
-.copy-sku-btn {
-  @apply w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-700 transition;
-}
-
-.product-meta {
-  @apply text-sm text-slate-400 flex gap-2;
-
-  .dot {
-    @apply text-slate-500;
-  }
-}
-
-.icon-action {
-  @apply w-11 h-11 flex items-center justify-center rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white transition;
-}
-
-/* ================= GRID ================= */
-
-.main-grid {
-  @apply grid grid-cols-1 lg:grid-cols-5 gap-10;
-}
-
-.left-col {
-  @apply lg:col-span-3 space-y-6;
-}
-
-.right-col {
-  @apply lg:col-span-2 space-y-6;
-}
-
-/* ================= IMAGE ================= */
-
-.image-card {
-  @apply bg-white rounded-2xl p-4 shadow-lg border border-slate-200;
-
-  img {
-    @apply w-full h-[360px] object-cover rounded-xl;
-  }
-}
-
-/* ================= CARD ================= */
-
-.card {
-  @apply bg-white rounded-2xl p-6 shadow-lg border border-slate-200;
-
-  h3 {
-    @apply text-lg font-semibold text-slate-800 mb-3;
-  }
-
-  p {
-    @apply text-sm text-slate-600 leading-relaxed;
-  }
-}
-
-/* ================= PRICE ================= */
-
-.price-highlight {
-  @apply bg-white rounded-2xl p-7 shadow-2xl border border-blue-100 relative overflow-hidden;
-}
-
-.price-highlight::before {
-  content: "";
-  @apply absolute left-0 top-0 bottom-0 w-1 bg-blue-600;
-}
-
-.price-main {
-  @apply text-5xl font-bold text-blue-600;
-
-  span {
-    @apply block text-sm text-slate-500 mt-2 font-medium;
-  }
-}
-
-.price-divider {
-  @apply my-6 border-t border-slate-200;
-}
-
-.price-sub-grid {
-  @apply grid grid-cols-2 gap-6;
-
-  label {
-    @apply text-xs text-slate-400 uppercase tracking-wide;
-  }
-
-  .value {
-    @apply text-lg font-semibold mt-1;
-  }
-
-  .wholesale {
-    @apply text-emerald-600;
-  }
-
-  .cost {
-    @apply text-slate-700;
-  }
-}
-
-/* ================= SPEC ================= */
-
-.spec-card {
-  @apply shadow-lg;
-}
-
-.spec-grid {
-  @apply grid grid-cols-2 gap-4;
-}
-
-.spec-item {
-  @apply bg-slate-50 p-4 rounded-xl border border-slate-200;
-}
-
-.spec-label {
-  @apply text-xs text-slate-500;
-}
-
-.spec-value {
-  @apply text-sm font-medium text-slate-800;
-}
-
-/* ================= GALLERY ================= */
-
-.gallery {
-  @apply flex gap-4 overflow-x-auto;
-
-  img {
-    @apply w-24 h-24 rounded-xl object-cover border border-slate-200 hover:scale-105 transition cursor-pointer;
-  }
-}
-
-/* ================= VEHICLE ================= */
-
-.vehicle-section {
-  @apply bg-white rounded-2xl p-8 shadow-xl border border-slate-200 space-y-8;
-}
-
-.vehicle-header-main {
-  @apply flex justify-between items-center;
-
-  h3 {
-    @apply text-xl font-semibold text-slate-800;
-  }
-
-  p {
-    @apply text-sm text-slate-400 mt-1;
-  }
-}
-
-.vehicle-count {
-  @apply bg-blue-50 text-blue-700 text-sm px-4 py-2 rounded-lg font-medium;
-}
-
-.vehicle-grid {
-  @apply grid grid-cols-1 md:grid-cols-2 gap-6;
-}
-
-.vehicle-card {
-  @apply bg-white p-6 rounded-2xl border border-slate-200 transition-all duration-200 hover:shadow-md;
-
-  min-height: 220px;
-}
-
-
-.vehicle-title {
-  @apply mb-4;
-}
-
-.vehicle-top {
-  @apply flex justify-between items-start;
-}
-
-.vehicle-name {
-  @apply text-base font-semibold text-slate-800;
-}
-
-.vehicle-year {
-  @apply text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-medium;
-}
-
-.vehicle-divider {
-  @apply my-4 border-t border-slate-100;
-}
-
-/* uniform section */
-.vehicle-section-block {
-  @apply space-y-3 mt-4;
-}
-
-.block-label {
-  @apply flex items-center gap-2 text-xs uppercase tracking-wide text-slate-400 font-semibold;
-}
-
-.engine-tags {
-  @apply flex flex-wrap gap-2;
-
-  span {
-    @apply bg-blue-50 text-blue-600 text-xs px-3 py-1 rounded-full font-medium;
-  }
-}
-
-.remark-text {
-  @apply text-sm text-slate-600 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200;
-}
-
-.stock-card {
-  @apply bg-white rounded-2xl p-6 shadow-lg border border-slate-200;
-
-  h3 {
-    @apply text-lg font-semibold text-slate-800 mb-4;
-  }
-}
-
-.stock-grid {
-  @apply grid grid-cols-2 gap-6;
-
-  label {
-    @apply text-xs text-slate-400 uppercase tracking-wide;
-  }
-}
-
-.stock-number {
-  @apply text-3xl font-bold text-slate-800 mt-1;
-
-  &.low {
-    @apply text-red-600;
-  }
-}
-
-.low-stock-badge {
-  @apply px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-300 border border-red-400/40;
-}
-
-/* ================= RECENT MOVEMENTS ================= */
-
-.movement-card {
-  @apply overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg;
-}
-
-.movement-header {
-  @apply flex flex-col gap-5 border-b border-slate-100 px-6 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8;
-  background: linear-gradient(115deg, #ffffff 0%, #f8fafc 100%);
-}
-
-.movement-eyebrow {
-  @apply mb-1 text-[11px] font-bold tracking-[0.16em] text-slate-400;
-}
-
-.movement-header h3 {
-  @apply m-0 text-xl font-semibold text-slate-800;
-}
-
-.movement-description {
-  @apply mt-1 text-sm text-slate-500;
-}
-
-.movement-count {
-  @apply flex shrink-0 items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 shadow-sm sm:self-auto;
-}
-
-.movement-count strong {
-  @apply text-base font-bold text-slate-800;
-}
-
-.movement-list {
-  @apply px-5 py-3 sm:px-8 sm:py-4;
-}
-
-.movement-item {
-  @apply relative grid grid-cols-[42px_minmax(0,1fr)] gap-2 py-3 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-3;
-}
-
-.movement-item:not(:last-child) .movement-marker::after {
-  content: '';
-  position: absolute;
-  top: 38px;
-  bottom: -16px;
-  left: 20px;
-  width: 1px;
-  background: #e2e8f0;
+.pd-media-frame {
+  aspect-ratio: 16 / 9; // short on phones so price and stock stay near the top
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-surface));
 
   @media (min-width: 640px) {
-    left: 25px;
+    aspect-ratio: 4 / 3;
   }
 }
 
-.movement-marker {
-  @apply relative flex justify-center;
-}
+.pd-thumb {
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border: 2px solid rgb(var(--color-border));
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-surface));
+  transition: border-color 0.15s;
 
-.movement-icon {
-  @apply relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border text-base font-bold shadow-sm sm:h-12 sm:w-12;
-  background: #f8fafc;
-}
-
-.movement-content {
-  @apply min-w-0 rounded-xl border border-transparent px-3 py-2.5 transition duration-200 sm:px-4;
-}
-
-.movement-item:hover .movement-content {
-  @apply border-slate-200 bg-slate-50;
-}
-
-.movement-topline {
-  @apply flex items-start justify-between gap-3;
-}
-
-.movement-title-group {
-  @apply flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2;
-}
-
-.movement-badge {
-  @apply w-fit rounded-md px-2 py-0.5 text-xs font-bold;
-}
-
-.movement-date {
-  @apply text-xs font-medium text-slate-400;
-}
-
-.movement-quantity {
-  @apply shrink-0 text-lg font-bold tabular-nums;
-}
-
-.movement-quantity small {
-  @apply ml-1 text-xs font-medium text-slate-400;
-}
-
-.movement-meta {
-  @apply mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500;
-}
-
-.movement-reference strong {
-  @apply font-semibold text-slate-700;
-}
-
-.movement-balance {
-  @apply rounded-md bg-slate-100 px-2 py-1 font-medium text-slate-600;
-}
-
-.movement-balance b {
-  @apply mx-0.5 text-slate-400;
-}
-
-.movement-in {
-  .movement-icon,
-  .movement-badge {
-    @apply border-emerald-200 bg-emerald-50 text-emerald-700;
+  &:hover {
+    border-color: rgb(var(--color-border-strong));
   }
 
-  .movement-quantity {
-    @apply text-emerald-600;
+  &:focus-visible {
+    outline: 2px solid rgb(var(--color-focus-ring));
+    outline-offset: 2px;
   }
 }
 
-.movement-out {
-  .movement-icon,
-  .movement-badge {
-    @apply border-rose-200 bg-rose-50 text-rose-700;
-  }
+.pd-thumb-active,
+.pd-thumb-active:hover {
+  border-color: rgb(var(--color-primary));
+}
 
-  .movement-quantity {
-    @apply text-rose-600;
+// Headline numbers -------------------------------------------------------------
+.pd-kpi {
+  padding: 1rem;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-card);
+  background: rgb(var(--color-surface));
+}
+
+.pd-kpi-price {
+  border-color: rgb(var(--color-primary) / 0.35);
+  background: rgb(var(--color-primary-soft) / 0.55);
+}
+
+.pd-kpi-ok {
+  border-color: rgb(var(--color-success) / 0.3);
+}
+
+.pd-kpi-low {
+  border-color: rgb(var(--color-warning) / 0.45);
+  background: rgb(var(--color-warning-soft) / 0.5);
+}
+
+.pd-kpi-out {
+  border-color: rgb(var(--color-danger) / 0.45);
+  background: rgb(var(--color-danger-soft) / 0.5);
+}
+
+.pd-kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(var(--color-text-secondary));
+}
+
+.pd-kpi-value {
+  margin-top: 0.25rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 1280px) {
+    font-size: 2.375rem;
   }
 }
 
-.movement-reserve {
-  .movement-icon,
-  .movement-badge {
-    @apply border-sky-200 bg-sky-50 text-sky-700;
-  }
+.pd-kpi-ok .pd-stock-value { color: rgb(var(--color-success)); }
+.pd-kpi-low .pd-stock-value { color: rgb(var(--color-warning)); }
+.pd-kpi-out .pd-stock-value { color: rgb(var(--color-danger)); }
 
-  .movement-quantity {
-    @apply text-sky-600;
-  }
+// Stock bar: available + reserved as a share of the quantity on hand.
+.pd-bar {
+  display: flex;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(var(--color-surface-muted));
 }
 
-.movement-adjust {
-  .movement-icon,
-  .movement-badge {
-    @apply border-amber-200 bg-amber-50 text-amber-700;
-  }
+.pd-bar-available {
+  background: currentColor;
+}
 
-  .movement-quantity {
-    @apply text-amber-600;
-  }
+.pd-kpi-ok .pd-bar { color: rgb(var(--color-success)); }
+.pd-kpi-low .pd-bar { color: rgb(var(--color-warning)); }
+.pd-kpi-out .pd-bar { color: rgb(var(--color-danger)); }
+
+.pd-bar-reserved {
+  background: rgb(var(--color-info));
+}
+
+// Low / out of stock notice ----------------------------------------------------
+.pd-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: var(--radius-control);
+}
+
+.pd-alert-warning {
+  border-color: rgb(var(--color-warning) / 0.4);
+  background: rgb(var(--color-warning-soft));
+  color: rgb(var(--color-warning));
+}
+
+.pd-alert-danger {
+  border-color: rgb(var(--color-danger) / 0.4);
+  background: rgb(var(--color-danger-soft));
+  color: rgb(var(--color-danger));
+}
+
+// Small pieces -------------------------------------------------------------------
+.pd-section-icon,
+.pd-move-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-control);
+}
+
+.pd-section-icon {
+  background: rgb(var(--color-surface-muted));
+  color: rgb(var(--color-text-secondary));
+}
+
+.pd-move-icon {
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
 }

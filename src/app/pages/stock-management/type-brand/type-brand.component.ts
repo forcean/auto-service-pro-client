@@ -21,6 +21,7 @@ import {
   IProductCategoryPayload,
 } from '../../../shared/interface/catalog.interface';
 import { CatalogService } from '../../../shared/services/catalog.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 type CatalogTab = 'categories' | 'brands';
 
@@ -62,9 +63,10 @@ export class TypeBrandComponent implements OnInit {
   categoryForm: IProductCategoryPayload = this.emptyCategoryForm();
   brandForm: IProductBrandPayload = this.emptyBrandForm();
 
-  constructor(private readonly catalogService: CatalogService) {}
+  constructor(private readonly permissionService: PermissionService, private readonly catalogService: CatalogService) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     void this.loadCatalog();
   }
 

@@ -1,115 +1,78 @@
-<section class="product-page">
-  <div class="container">
-
-    <div class="layout">
-      <aside class="filter-panel">
-        <app-product-filter
-          class="sticky-filter"
-          [loading]="isLoading"
-          [initialFilters]="filters"
-          [initialCategorySlug]="categorySlug"
-          [initialBrandCode]="brandCode"
-          (onSearchChange)="onFilterChange($event)">
-        </app-product-filter>
-      </aside>
-
-      <main class="content-area">
-
-        <div class="page-header">
-
-          <div class="header-left">
-            <h2 class="page-title">
-              รายการอะไหล่
-            </h2>
-            <p class="page-subtitle">
-              <span *ngIf="!isLoading">{{ totalRecord | number }} รายการทั้งหมด</span>
-              <span *ngIf="isLoading">กำลังโหลดรายการสินค้า...</span>
-            </p>
-          </div>
-
-          <div class="header-right">
-
-            <div class="sort-wrapper" [formGroup]="form">
-              <label class="sort-label">เรียงตาม</label>
-
-              <custom-select
-                formControlName="sortBy"
-                placeholder="เลือกการเรียงลำดับ">
-
-                <custom-option value="latest">ล่าสุด</custom-option>
-                <custom-option value="name_asc">ชื่อ A → Z</custom-option>
-                <custom-option value="name_desc">ชื่อ Z → A</custom-option>
-                <custom-option value="brand_asc">แบรนด์ A → Z</custom-option>
-                <custom-option value="stock_desc">สต็อกมาก →
-                  น้อย</custom-option>
-
-              </custom-select>
-            </div>
-
-            <button
-              type="button"
-              class="primary-btn"
-              (click)="onAddProduct()">
-
-              <span class="btn-icon">+</span>
-              เพิ่มสินค้า
-
-            </button>
-
-          </div>
-
-        </div>
-
-        <div *ngIf="isLoading" class="loading-state">
-          <div class="loading-spinner"></div>
-          <span>กำลังโหลดสินค้า</span>
-        </div>
-
-        <div *ngIf="!isLoading && errorMessage" class="error-state">
-          <p>{{ errorMessage }}</p>
-          <button type="button" class="retry-btn" (click)="retry()">ลองใหม่</button>
-        </div>
-
-        <div
-          *ngIf="!isLoading && !errorMessage && productList.products.length > 0"
-          class="product-grid">
-
-          <app-product-card
-            *ngFor="let product of productList.products; trackBy: trackByProduct"
-            [product]="product"
-            (clicked)="onClick($event)">
-          </app-product-card>
-
-        </div>
-
-        <div
-          *ngIf="!isLoading && !errorMessage && productList.products.length === 0"
-          class="empty-state">
-          <div class="empty-icon">⌕</div>
-          <p>ไม่พบสินค้าที่ตรงกับเงื่อนไข</p>
-          <small>ลองเปลี่ยนคำค้นหาหรือปรับตัวกรอง แล้วค้นหาอีกครั้ง</small>
-        </div>
-
-        <div class="pagination-wrapper">
-          <app-pagination
-            aligns="end"
-            [paginationOption]="paginationOption"
-            [currentPage]="pageIndex"
-            [recordPerPage]="pageSize"
-            (changePage)="onPageChange($event)"
-            [totalRecord]="totalRecord">
-          </app-pagination>
-        </div>
-
-      </main>
-
+<div class="ds-page">
+  <app-page-header title="รายการอะไหล่" [subtitle]="isLoading ? 'กำลังโหลดรายการสินค้า…' : (totalRecord | number) + ' รายการทั้งหมด'">
+    <div actions class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end" [formGroup]="form">
+      <div class="field sm:w-52">
+        <span class="label" id="pl-sort">เรียงตาม</span>
+        <custom-select formControlName="sortBy" placeholder="เลือกการเรียงลำดับ" aria-labelledby="pl-sort">
+          <custom-option value="latest">ล่าสุด</custom-option>
+          <custom-option value="name_asc">ชื่อ A → Z</custom-option>
+          <custom-option value="name_desc">ชื่อ Z → A</custom-option>
+          <custom-option value="brand_asc">แบรนด์ A → Z</custom-option>
+          <custom-option value="stock_desc">สต็อกมาก → น้อย</custom-option>
+        </custom-select>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="onAddProduct()">
+        <lucide-icon name="plus" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+        เพิ่มสินค้า
+      </button>
     </div>
+  </app-page-header>
+
+  <div class="pl-layout">
+    <aside class="relative z-20" aria-label="ตัวกรองสินค้า">
+      <app-product-filter
+        class="pl-filter"
+        [loading]="isLoading"
+        [initialFilters]="filters"
+        [initialCategorySlug]="categorySlug"
+        [initialBrandCode]="brandCode"
+        (onSearchChange)="onFilterChange($event)"
+      >
+      </app-product-filter>
+    </aside>
+
+    <section class="min-w-0" aria-label="รายการสินค้า" [attr.aria-busy]="isLoading">
+      <div *ngIf="isLoading" class="pl-grid" aria-hidden="true">
+        <div *ngFor="let i of [1, 2, 3, 4, 5, 6]" class="card overflow-hidden">
+          <div class="ds-skeleton h-36 rounded-none"></div>
+          <div class="space-y-2 p-4">
+            <div class="ds-skeleton h-4 w-4/5"></div>
+            <div class="ds-skeleton h-3 w-1/2"></div>
+            <div class="ds-skeleton h-5 w-1/3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoading && errorMessage" class="card card-body flex flex-col items-center gap-3 py-12 text-center" role="alert">
+        <lucide-icon name="circle-alert" class="h-8 w-8 text-danger" aria-hidden="true"></lucide-icon>
+        <p class="text-sm text-danger">{{ errorMessage }}</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="retry()">ลองใหม่</button>
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && productList.products.length > 0" class="pl-grid">
+        <app-product-card
+          *ngFor="let product of productList.products; trackBy: trackByProduct"
+          [product]="product"
+          (clicked)="onClick($event)"
+        >
+        </app-product-card>
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && productList.products.length === 0" class="card">
+        <app-empty-state title="ไม่พบสินค้าที่ตรงกับเงื่อนไข" description="ลองเปลี่ยนคำค้นหาหรือปรับตัวกรอง แล้วค้นหาอีกครั้ง"></app-empty-state>
+      </div>
+
+      <div class="mt-6">
+        <app-pagination
+          aligns="end"
+          [paginationOption]="paginationOption"
+          [currentPage]="pageIndex"
+          [recordPerPage]="pageSize"
+          (changePage)="onPageChange($event)"
+          [totalRecord]="totalRecord"
+        >
+        </app-pagination>
+      </div>
+    </section>
   </div>
-  <button
-    class="fab-add"
-    (click)="onAddProduct()">
-
-    +
-
-  </button>
-</section>
+</div>

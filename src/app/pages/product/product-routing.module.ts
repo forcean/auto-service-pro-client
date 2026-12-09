@@ -9,18 +9,22 @@ const routes: Routes = [
   {
     path: 'list',
     component: ProductListComponent,
+    data: { permission: 'view:list-products' },
   },
   {
     path: 'create',
     component: ProductCreateComponent,
+    data: { permission: 'create:product' },
   },
   {
     path: 'update/:id',
-    component: ProductUpdateComponent
+    component: ProductUpdateComponent,
+    data: { permission: 'update:product' },
   },
   {
     path: 'detail/:id',
-    component: ProductDetailComponent
+    component: ProductDetailComponent,
+    data: { permission: 'view:product-detail' },
   }
 ]
 

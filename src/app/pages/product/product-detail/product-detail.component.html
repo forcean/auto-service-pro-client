@@ -1,275 +1,211 @@
-<div *ngIf="product as p" class="product-detail">
+<div *ngIf="product as p" class="ds-page">
+  <app-page-header [title]="product.name">
+    <button eyebrow type="button" class="btn btn-link btn-sm mb-1 -ml-1 px-1" (click)="goBack()">
+      <lucide-icon name="chevron-left" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+      ย้อนกลับ
+    </button>
+    <button actions type="button" class="btn btn-secondary" (click)="goEdit()">
+      <lucide-icon name="pencil" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+      แก้ไขสินค้า
+    </button>
+  </app-page-header>
 
-  <!-- HEADER -->
-  <div class="header-card">
-    <div class="header-left">
-
-      <button class="back-link" (click)="goBack()">
-        <lucide-icon name="chevron-left"></lucide-icon>
-        ย้อนกลับ
-      </button>
-
-      <div class="title-row">
-        <h1 class="product-name">
-          {{ product.name }}
-        </h1>
-
-        <span class="status-badge" [ngClass]="product.status">
-          {{ product.status | uppercase }}
-        </span>
-
-        <span *ngIf="isLowStock"
-          class="low-stock-badge">
-          LOW STOCK
-        </span>
-
+  <!-- Summary: the two things staff check first, the price and whether it is in stock. -->
+  <section class="card -mt-2 overflow-hidden" aria-label="สรุปสินค้า">
+    <div class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <!-- Media -->
+      <div class="pd-media">
+        <div class="pd-media-frame">
+          <img *ngIf="mainImageUrl; else noImage" [src]="mainImageUrl" [alt]="product.name" class="h-full w-full object-contain" />
+          <ng-template #noImage>
+            <div class="flex h-full flex-col items-center justify-center gap-2 text-content-muted">
+              <lucide-icon name="image" class="h-8 w-8" aria-hidden="true"></lucide-icon>
+              <span class="text-xs">ยังไม่มีรูปสินค้า</span>
+            </div>
+          </ng-template>
+        </div>
+        <div *ngIf="galleryImages.length" class="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="รูปสินค้า">
+          <button
+            *ngFor="let img of galleryImages; let i = index"
+            type="button"
+            class="pd-thumb"
+            [class.pd-thumb-active]="img.url === mainImageUrl"
+            [attr.aria-pressed]="img.url === mainImageUrl"
+            [attr.aria-label]="'แสดงรูปที่ ' + (i + 1)"
+            (click)="preview(img.url)"
+          >
+            <img [src]="img.url" alt="" class="h-full w-full object-cover" />
+          </button>
+        </div>
       </div>
 
-      <div class="product-sku">
-        <span class="sku-label">SKU</span>
-        <span class="sku-value">{{ product.sku }}</span>
+      <!-- Identity, price, stock -->
+      <div class="flex min-w-0 flex-col gap-5 p-5 sm:p-6">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge" [ngClass]="statusBadge(product.status)">{{ statusLabel(product.status) }}</span>
+            <span class="inline-flex items-center gap-1 rounded-control border border-line bg-surface-muted py-0.5 pl-2.5 pr-1 text-sm">
+              <span class="text-xs text-content-muted">SKU</span>
+              <span class="font-mono font-semibold text-content">{{ product.sku }}</span>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm !h-7 !w-7" (click)="copySku()" [attr.aria-label]="isSkuCopied ? 'คัดลอก SKU แล้ว' : 'คัดลอก SKU'">
+                <lucide-icon [name]="isSkuCopied ? 'check' : 'copy'" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+              </button>
+            </span>
+            <span class="sr-only" aria-live="polite">{{ isSkuCopied ? 'คัดลอก SKU แล้ว' : '' }}</span>
+          </div>
+          <p class="flex flex-wrap items-center gap-x-2 text-sm text-content-secondary">
+            <lucide-icon name="tag" class="h-4 w-4 text-content-muted" aria-hidden="true"></lucide-icon>
+            <span>{{ product.brandName || '-' }}</span>
+            <span class="text-content-muted" aria-hidden="true">•</span>
+            <span>{{ product.categoryName || '-' }}</span>
+          </p>
+        </div>
 
-        <button
-          class="copy-sku-btn"
-          (click)="copySku()">
-          <lucide-icon
-            [name]="isSkuCopied ? 'check' : 'copy'">
-          </lucide-icon>
-        </button>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <!-- Price: the headline number -->
+          <div class="pd-kpi pd-kpi-price">
+            <p class="pd-kpi-label">ราคาขายปลีก</p>
+            <p class="pd-kpi-value text-primary-emphasis">
+              <ng-container *ngIf="product.prices?.retail != null; else noPrice">฿{{ product.prices!.retail | number: '1.0-2' }}</ng-container>
+              <ng-template #noPrice><span class="text-content-muted">—</span></ng-template>
+            </p>
+            <p *ngIf="product.prices?.wholesale" class="mt-1 text-sm text-content-secondary">
+              ราคาส่ง <strong class="font-semibold tabular-nums text-content">฿{{ product.prices!.wholesale | number: '1.0-2' }}</strong>
+            </p>
+          </div>
+
+          <!-- Stock: available now, with what makes up the quantity on hand -->
+          <div class="pd-kpi" [ngClass]="'pd-kpi-' + stockState">
+            <div class="flex items-center justify-between gap-2">
+              <p class="pd-kpi-label">พร้อมขาย</p>
+              <span class="badge" [ngClass]="stockState === 'ok' ? 'badge-success' : stockState === 'low' ? 'badge-warning' : 'badge-danger'">{{ stockStateLabel }}</span>
+            </div>
+            <p class="pd-kpi-value pd-stock-value">
+              {{ stockInfo.available ?? 0 | number }}
+              <span class="text-base font-medium text-content-muted">{{ stockUnit }}</span>
+            </p>
+            <div class="pd-bar mt-2" role="img" [attr.aria-label]="'ในคลัง ' + stockInfo.quantity + ', พร้อมขาย ' + (stockInfo.available ?? 0) + ', ถูกจอง ' + stockInfo.reserved">
+              <span class="pd-bar-available" [style.width.%]="stockShare(stockInfo.available)"></span>
+              <span class="pd-bar-reserved" [style.width.%]="stockShare(stockInfo.reserved)"></span>
+            </div>
+            <dl class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-content-muted">
+              <div class="flex gap-1"><dt>ในคลัง</dt><dd class="font-semibold tabular-nums text-content-secondary">{{ stockInfo.quantity | number }}</dd></div>
+              <div class="flex items-center gap-1"><span class="ds-dot bg-info" aria-hidden="true"></span><dt>ถูกจอง</dt><dd class="font-semibold tabular-nums text-content-secondary">{{ stockInfo.reserved | number }}</dd></div>
+              <div class="flex gap-1"><dt>ขั้นต่ำ</dt><dd class="font-semibold tabular-nums text-content-secondary">{{ stockInfo.minStock | number }}</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Low / out of stock: say so and offer the next step -->
+        <div *ngIf="stockState !== 'ok'" class="pd-alert" [ngClass]="stockState === 'out' ? 'pd-alert-danger' : 'pd-alert-warning'" role="status">
+          <lucide-icon name="triangle-alert" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true"></lucide-icon>
+          <div class="min-w-0 flex-1 basis-48 text-sm">
+            <p class="font-semibold">{{ stockState === 'out' ? 'สินค้าหมด ไม่มีของพร้อมขาย' : 'สต๊อกถึงจุดขั้นต่ำแล้ว' }}</p>
+            <p class="opacity-90">พร้อมขาย {{ stockInfo.available ?? 0 | number }} {{ stockUnit }} · ขั้นต่ำ {{ stockInfo.minStock | number }} {{ stockUnit }}</p>
+          </div>
+          <button *ngIf="canReorder" type="button" class="btn btn-secondary btn-sm shrink-0" (click)="reorder()">
+            <lucide-icon name="shopping-cart" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+            สั่งซื้อเพิ่ม
+          </button>
+        </div>
+
+        <!-- Internal pricing: backend hides cost from roles that may not see it -->
+        <dl *ngIf="product.prices?.cost" class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4 text-sm">
+          <div class="flex items-baseline gap-1.5">
+            <dt class="text-content-muted">ต้นทุน</dt>
+            <dd class="font-semibold tabular-nums text-content">฿{{ product.prices!.cost | number: '1.0-2' }}</dd>
+          </div>
+          <div *ngIf="margin" class="flex items-baseline gap-1.5">
+            <dt class="text-content-muted">กำไรต่อชิ้น</dt>
+            <dd class="font-semibold tabular-nums" [ngClass]="margin > 0 ? 'text-success' : 'text-danger'">{{ margin }}%</dd>
+          </div>
+        </dl>
       </div>
+    </div>
+  </section>
 
-      <div class="product-meta">
-        <span>{{ product.brandName }}</span>
-        <span class="dot">•</span>
-        <span>{{ product.categoryName }}</span>
-      </div>
+  <!-- Details: secondary, quieter cards -->
+  <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+    <div *ngIf="hasMainDetails" class="space-y-5 xl:col-span-2">
+      <section *ngIf="product.vehicles?.length" class="card" aria-labelledby="pd-vehicles-title">
+        <header class="flex items-center gap-3 border-b border-line px-5 py-4">
+          <span class="pd-section-icon" aria-hidden="true"><lucide-icon name="car-front" class="h-4 w-4"></lucide-icon></span>
+          <div class="min-w-0 flex-1">
+            <h2 id="pd-vehicles-title" class="ds-section-title">รถที่รองรับ</h2>
+            <p class="text-xs text-content-muted">ตรวจรุ่นและปีรถก่อนเบิกใช้</p>
+          </div>
+          <span class="badge badge-neutral tabular-nums">{{ product.vehicles.length }} รุ่น</span>
+        </header>
+        <ul class="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
+          <li *ngFor="let v of product.vehicles" class="rounded-control border border-line p-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <p class="font-semibold text-content">{{ v.brand }} {{ v.model }}</p>
+              <span class="shrink-0 text-sm font-medium tabular-nums text-content-secondary">{{ v.yearFrom }}–{{ v.yearTo }}</span>
+            </div>
+            <div *ngIf="v.engines?.length" class="mt-2 flex flex-wrap gap-1.5">
+              <span *ngFor="let e of v.engines" class="badge badge-neutral font-mono">
+                {{ e.code }}<ng-container *ngIf="e.fuel"> · {{ e.fuel }}</ng-container>
+              </span>
+            </div>
+            <p *ngIf="v.remark" class="mt-2 flex gap-1.5 text-xs text-content-muted">
+              <lucide-icon name="info" class="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+              {{ v.remark }}
+            </p>
+          </li>
+        </ul>
+      </section>
 
+      <section *ngIf="product.description" class="card" aria-labelledby="pd-desc-title">
+        <header class="flex items-center gap-3 border-b border-line px-5 py-4">
+          <span class="pd-section-icon" aria-hidden="true"><lucide-icon name="file-text" class="h-4 w-4"></lucide-icon></span>
+          <h2 id="pd-desc-title" class="ds-section-title">รายละเอียดสินค้า</h2>
+        </header>
+        <p class="whitespace-pre-line px-5 py-4 text-sm leading-relaxed text-content-secondary">{{ product.description }}</p>
+      </section>
     </div>
 
-    <div class="header-right">
-      <button class="icon-action" (click)="goEdit()">
-        <lucide-icon name="pencil"></lucide-icon>
-      </button>
+    <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2" [ngClass]="hasMainDetails ? 'xl:grid-cols-1' : 'xl:col-span-3'">
+      <section *ngIf="specEntries.length" class="card" aria-labelledby="pd-spec-title">
+        <header class="flex items-center gap-3 border-b border-line px-5 py-4">
+          <span class="pd-section-icon" aria-hidden="true"><lucide-icon name="package" class="h-4 w-4"></lucide-icon></span>
+          <h2 id="pd-spec-title" class="ds-section-title">ข้อมูลจำเพาะ</h2>
+        </header>
+        <dl class="divide-y divide-line px-5">
+          <div *ngFor="let s of specEntries" class="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+            <dt class="text-content-muted">{{ s.label }}</dt>
+            <dd class="break-words text-right font-medium text-content">{{ s.value }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="pd-movement-title">
+        <header class="flex items-center gap-3 border-b border-line px-5 py-4">
+          <span class="pd-section-icon" aria-hidden="true"><lucide-icon name="history" class="h-4 w-4"></lucide-icon></span>
+          <div class="min-w-0 flex-1">
+            <h2 id="pd-movement-title" class="ds-section-title">ความเคลื่อนไหวล่าสุด</h2>
+            <p class="text-xs text-content-muted">การรับเข้า เบิกออก และจองล่าสุด</p>
+          </div>
+        </header>
+        <p *ngIf="!recentMovements.length" class="px-5 py-6 text-center text-sm text-content-muted">ยังไม่มีความเคลื่อนไหวของสินค้านี้</p>
+        <ol *ngIf="recentMovements.length" class="divide-y divide-line">
+          <li *ngFor="let m of recentMovements; trackBy: trackByMovement" class="flex items-center gap-3 px-5 py-3">
+            <span class="pd-move-icon" [ngClass]="movementBadge(m.type)" aria-hidden="true">{{ movementIcon(m.type) }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-content">{{ movementLabel(m.type) }}</p>
+              <p class="truncate text-xs text-content-muted">
+                <time>{{ m.createdDt | date: 'dd/MM/yy HH:mm' }}</time>
+                <ng-container *ngIf="m.reference"> · <span class="font-mono">{{ m.reference }}</span></ng-container>
+              </p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p class="font-semibold tabular-nums" [ngClass]="movementChange(m) > 0 ? 'text-success' : movementChange(m) < 0 ? 'text-danger' : 'text-content'">
+                <span *ngIf="movementChange(m) > 0">+</span>{{ (movementChange(m) || m.quantity) | number }}
+              </p>
+              <p class="text-xs tabular-nums text-content-muted">{{ m.beforeQty | number }} → {{ m.afterQty | number }}</p>
+            </div>
+          </li>
+        </ol>
+      </section>
     </div>
   </div>
-
-  <!-- MAIN GRID -->
-  <section class="main-grid">
-
-    <!-- LEFT -->
-    <div class="left-col">
-
-      <div class="image-card">
-        <img [src]="mainImageUrl" />
-      </div>
-
-      <div *ngIf="product.description" class="card">
-        <h3>รายละเอียดสินค้า</h3>
-        <p>{{ product.description }}</p>
-      </div>
-
-      <div *ngIf="galleryImages.length" class="card">
-        <h3>แกลเลอรี่</h3>
-
-        <div class="gallery">
-          <img
-            *ngFor="let img of galleryImages"
-            [src]="img.url"
-            (click)="preview(img.url)" />
-        </div>
-      </div>
-
-    </div>
-
-    <!-- RIGHT -->
-    <div class="right-col">
-
-      <!-- PRICE HERO -->
-      <div class="price-highlight">
-
-        <div class="price-main">
-          ฿ {{ product.prices?.retail | number:'1.0-2' }}
-          <span>ราคาปลีก</span>
-        </div>
-
-        <div class="price-divider"></div>
-
-        <div class="price-sub-grid">
-
-          <div *ngIf="product.prices?.wholesale">
-            <label>ราคาส่ง</label>
-            <div class="value wholesale">
-              ฿ {{ product.prices?.wholesale | number:'1.0-2' }}
-            </div>
-          </div>
-
-          <div *ngIf="product.prices?.cost">
-            <label>ต้นทุน</label>
-            <div class="value cost">
-              ฿ {{ product.prices?.cost | number:'1.0-2' }}
-            </div>
-          </div>
-
-          <div *ngIf="margin">
-            <label>กำไร</label>
-            <div class="value text-purple-600">
-              {{ margin }} %
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="stock-card">
-        <h3>สต๊อกสินค้า</h3>
-
-        <div class="stock-grid">
-          <div>
-            <label>Available</label>
-            <div class="stock-number" [class.low]="isLowStock">
-              {{ stockInfo.available }}
-            </div>
-          </div>
-
-          <div>
-            <label>Quantity</label>
-            <div>{{ stockInfo.quantity }}</div>
-          </div>
-
-          <div>
-            <label>Reserved</label>
-            <div>{{ stockInfo.reserved }}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SPEC -->
-      <div *ngIf="product.spec" class="card spec-card">
-        <h3>ข้อมูลจำเพาะ</h3>
-
-        <div class="spec-grid">
-          <div *ngFor="let s of specEntries" class="spec-item">
-            <span class="spec-label">{{ s.label }}</span>
-            <span class="spec-value">{{ s.value }}</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- VEHICLE -->
-  <section *ngIf="product.vehicles?.length" class="vehicle-section">
-
-    <div class="vehicle-header-main">
-      <div>
-        <h3>รถที่รองรับ</h3>
-        <p>Compatible Vehicle Fitment</p>
-      </div>
-
-      <div class="vehicle-count">
-        {{ product.vehicles.length }} รุ่น
-      </div>
-    </div>
-
-    <div class="vehicle-grid">
-
-      <div *ngFor="let v of product.vehicles" class="vehicle-card">
-
-        <div class="vehicle-top">
-          <div>
-            <div class="vehicle-name">
-              {{ v.brand }} {{ v.model }}
-            </div>
-          </div>
-
-          <div class="vehicle-year">
-            {{ v.yearFrom }} – {{ v.yearTo }}
-          </div>
-        </div>
-
-        <div class="vehicle-divider"></div>
-
-        <!-- ENGINE -->
-        <div *ngIf="v.engines?.length" class="vehicle-section-block">
-          <div class="block-label">
-            <lucide-icon name="settings"></lucide-icon>
-            Engine
-          </div>
-
-          <div class="engine-tags">
-            <span *ngFor="let e of v.engines">
-              {{ e.code }}<ng-container *ngIf="e.fuel"> · {{ e.fuel }}</ng-container>
-            </span>
-          </div>
-        </div>
-
-        <!-- REMARK -->
-        <div *ngIf="v.remark" class="vehicle-section-block">
-          <div class="block-label">
-            <lucide-icon name="info"></lucide-icon>
-            หมายเหตุ
-          </div>
-
-          <div class="remark-text">
-            {{ v.remark }}
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <section *ngIf="recentMovements.length" class="movement-card">
-    <div class="movement-header">
-      <div>
-        <p class="movement-eyebrow">INVENTORY ACTIVITY</p>
-        <h3>ความเคลื่อนไหวล่าสุด</h3>
-        <p class="movement-description">รายการเปลี่ยนแปลงสต๊อกล่าสุดของสินค้านี้</p>
-      </div>
-
-      <div class="movement-count">
-        <strong>{{ recentMovements.length }}</strong>
-        <span>รายการล่าสุด</span>
-      </div>
-    </div>
-
-    <div class="movement-list">
-      <article
-        *ngFor="let m of recentMovements; trackBy: trackByMovement"
-        class="movement-item"
-        [ngClass]="'movement-' + movementTone(m.type)">
-
-        <div class="movement-marker" aria-hidden="true">
-          <span class="movement-icon">{{ movementIcon(m.type) }}</span>
-        </div>
-
-        <div class="movement-content">
-          <div class="movement-topline">
-            <div class="movement-title-group">
-              <span class="movement-badge">{{ movementLabel(m.type) }}</span>
-              <time class="movement-date">{{ m.createdDt | date:'dd/MM/yyyy HH:mm' }}</time>
-            </div>
-
-            <div class="movement-quantity">
-              <span *ngIf="movementChange(m) > 0">+</span>{{ (movementChange(m) || m.quantity) | number }}
-              <small>ชิ้น</small>
-            </div>
-          </div>
-
-          <div class="movement-meta">
-            <span *ngIf="m.reference" class="movement-reference">อ้างอิง <strong>{{ m.reference }}</strong></span>
-            <span class="movement-balance">
-              คงเหลือ {{ m.beforeQty | number }} <b>→</b> {{ m.afterQty | number }}
-            </span>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
 </div>

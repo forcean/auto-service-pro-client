@@ -12,6 +12,7 @@ import { RESPONSE } from '../../../shared/enum/response.enum';
 import { Subscription } from 'rxjs';
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
 import { PaginationModel } from '../../../shared/interface/pagination.model';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 
 @Component({
@@ -46,6 +47,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
   brandCode?: string;
 
   constructor(
+    private readonly permissionService: PermissionService,
     private router: Router,
     private productService: ProductService,
     private modalCommonService: ModalCommonService,
@@ -53,7 +55,7 @@ export class ProductListComponent implements OnInit, OnDestroy {
     private fb: FormBuilder
   ) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.form = this.fb.group({
       sortBy: ['latest']
     });
@@ -64,31 +66,15 @@ export class ProductListComponent implements OnInit, OnDestroy {
       this.updateUrlFromState();
     });
 
-    this.initializePermissions();
+    if (!(await this.permissionService.loadPage())) return;
+    this.watchQueryParams();
   }
 
-  private initializePermissions(): void {
+  private watchQueryParams(): void {
     this.routeSubscription = this.route.queryParams.subscribe((params) => {
       this.applyStateFromUrl(params);
       this.loadProducts();
     });
-    // try {
-    //   this.permissions = await this.permissionService.permissions();
-    //   this.isViewDetailReport = this.permissionService.isViewDetailReport;
-    // this.isDeleteUser=this.permissionService.isDeleteUser;
-    // this.isUpdateUser=this.permissionService.isUpdateUser;
-    // this.isResetPasswordUser=this.permissionService.isResetPasswordUser;
-    //   if (!this.isViewDetailReport) {
-    //     this.router.navigate(['/not-found']);
-    //   } else {
-    //     this.route.queryParams.subscribe(params => this.updateQueryParams(params));
-    //   }
-    // } catch (error) {
-    //   const errorObject = error as { message: string };
-    //   if (errorObject.message !== '504') {
-    //     this.handleCommonError();
-    //   }
-    // }
   }
 
   onFilterChange(filterState: IProductFilterState): void {

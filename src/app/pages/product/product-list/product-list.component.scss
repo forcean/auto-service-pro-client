@@ -1,215 +1,38 @@
-@tailwind components;
-@import '../../../../assets/styles/variables';
-@import '../../../../assets/styles/color';
-
-.product-page {
-  @apply w-full min-h-screen;
-  background-color: #f8fafc;
+:host {
+  display: block;
 }
 
-.container {
-  @apply max-w-7xl mx-auto px-4 sm:px-6 py-6;
-}
-
-.layout {
-  @apply grid gap-6;
-  grid-template-columns: 1fr;
+.pl-layout {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
 
   @media (min-width: 1024px) {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    align-items: start;
   }
 }
 
-.filter-panel {
-  @apply w-full;
-}
+.pl-filter {
+  display: block;
 
-.sticky-filter {
-  position: sticky;
-  top: 24px;
-}
-
-@media (max-width: 1024px) {
-  .sticky-filter {
-    position: relative;
-    top: 0;
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 1.5rem;
   }
 }
 
-
-.content-area {
-  @apply w-full;
-}
-
-.page-header {
-  @apply flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6;
-}
-
-.header-left {
-  @apply flex flex-col;
-}
-
-.page-title {
-  @apply text-lg sm:text-xl font-semibold text-gray-800;
-}
-
-.page-subtitle {
-  @apply text-sm text-gray-500 mt-1;
-}
-
-.header-actions {
-  @apply flex items-center gap-3;
-}
-
-.sort-label {
-  @apply text-xs font-medium text-gray-500;
-}
-
-.sort-select {
-  @apply border border-gray-300 rounded-xl px-3 py-2 text-sm bg-white transition-all;
-  min-width: 180px;
-
-  &:focus {
-    outline: none;
-    border-color: $color-primary;
-    box-shadow: 0 0 0 3px rgba(184, 244, 22, 0.15);
-  }
-}
-
-.product-grid {
-  @apply grid gap-5;
-  grid-template-columns: repeat(2, 1fr);
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.pl-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
   @media (min-width: 768px) {
-    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  @media (min-width: 1280px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.empty-state {
-  @apply text-center text-gray-500 text-sm py-16 px-6 bg-white rounded-2xl border border-gray-200;
-}
-
-.empty-icon {
-  @apply mx-auto mb-3 flex items-center justify-center w-12 h-12 rounded-full bg-gray-100 text-2xl text-gray-400;
-}
-
-.empty-state p {
-  @apply font-medium text-gray-700;
-}
-
-.empty-state small {
-  @apply block mt-1 text-gray-400;
-}
-
-.loading-state,
-.error-state {
-  @apply flex flex-col items-center justify-center gap-3 min-h-64 rounded-2xl border border-gray-200 bg-white text-sm text-gray-500;
-}
-
-.loading-spinner {
-  @apply w-8 h-8 rounded-full border-4 border-gray-200 border-t-gray-800;
-  animation: product-spin 0.8s linear infinite;
-}
-
-.error-state p {
-  @apply text-red-500;
-}
-
-.retry-btn {
-  @apply rounded-xl bg-gray-900 px-4 py-2 text-white text-sm;
-}
-
-@keyframes product-spin {
-  to { transform: rotate(360deg); }
-}
-
-.pagination-wrapper {
-  @apply mt-10 flex justify-end;
-}
-
-@media (max-width: 640px) {
-  .page-header {
-    @apply flex-col items-start;
-  }
-
-  .header-actions {
-    @apply w-full justify-between;
-  }
-
-  .sort-select {
-    width: 100%;
-  }
-
-  .pagination-wrapper {
-    @apply justify-center;
-  }
-}
-
-
-.header-right {
-  @apply flex items-center gap-4;
-}
-
-.sort-wrapper {
-  @apply flex items-center gap-2;
-}
-
-.primary-btn {
-  @apply flex items-center gap-2 px-5 py-2.5;
-  @apply rounded-2xl font-medium text-sm;
-  @apply bg-gray-900 text-white;
-  @apply transition-all duration-200;
-  @apply shadow-sm;
-
-  white-space: nowrap;
-
-  &:hover {
-    @apply bg-gray-800 shadow-md;
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-}
-
-.btn-icon {
-  @apply text-lg leading-none;
-}
-
-.fab-add {
-  @apply fixed bottom-6 right-6;
-  @apply w-14 h-14 rounded-full;
-  @apply bg-gray-900 text-white text-2xl;
-  @apply flex items-center justify-center;
-  @apply shadow-xl transition-all duration-200;
-
-  display: none;
-
-  &:hover {
-    transform: scale(1.05);
-  }
-}
-
-@media (max-width: 768px) {
-
-  .header-right {
-    @apply flex-col items-stretch gap-3 w-full;
-  }
-
-  .primary-btn {
-    display: none;
-  }
-
-  .fab-add {
-    display: flex;
+  @media (min-width: 1680px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

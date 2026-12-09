@@ -1,74 +1,90 @@
-<section class="catalog-page">
-  <header class="catalog-hero">
-    <div class="hero-copy">
-      <span class="hero-icon" aria-hidden="true"><lucide-angular [img]="IconFolderTree" [size]="25"></lucide-angular></span>
-      <div>
-        <p class="eyebrow">Product catalog</p>
-        <h1>ประเภทและแบรนด์สินค้า</h1>
-        <p>จัดโครงสร้างอะไหล่สำหรับประเมินราคา เช่น งาน Overhaul เครื่องยนต์ และกำหนดแบรนด์ที่ใช้กับสินค้า</p>
-      </div>
-    </div>
-    <button type="button" class="refresh-button" (click)="loadCatalog()" [disabled]="isLoading" aria-label="รีเฟรชข้อมูล">
-      <lucide-angular [img]="IconRefresh" [size]="16"></lucide-angular>
+<section class="ds-page">
+  <app-page-header title="ประเภทและแบรนด์สินค้า" subtitle="จัดโครงสร้างอะไหล่สำหรับประเมินราคา เช่น งาน Overhaul เครื่องยนต์ และกำหนดแบรนด์ที่ใช้กับสินค้า">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">Product catalog</p>
+    <button actions type="button" class="btn btn-secondary" (click)="loadCatalog()" [disabled]="isLoading">
+      <lucide-angular [img]="IconRefresh" [class.animate-spin]="isLoading" aria-hidden="true"></lucide-angular>
       <span>รีเฟรช</span>
     </button>
-  </header>
+  </app-page-header>
 
-  <section class="summary-grid" aria-label="สรุปข้อมูลแค็ตตาล็อก">
-    <article class="summary-card categories"><span class="summary-icon"><lucide-angular [img]="IconFolderTree" [size]="18"></lucide-angular></span><div><small>หมวดหมู่ทั้งหมด</small><strong>{{ categoryCount | number }}</strong><p>{{ activeCategoryCount | number }} หมวดที่เปิดใช้งาน</p></div></article>
-    <article class="summary-card brands"><span class="summary-icon"><lucide-angular [img]="IconTags" [size]="18"></lucide-angular></span><div><small>แบรนด์สินค้า</small><strong>{{ brands.length | number }}</strong><p>{{ activeBrandCount | number }} แบรนด์ที่เปิดใช้งาน</p></div></article>
-    <article class="summary-card note"><span class="summary-icon"><lucide-angular [img]="IconBox" [size]="18"></lucide-angular></span><div><small>ใช้ในการประเมินราคา</small><strong>Preset</strong><p>เลือกหมวดเพื่อกำหนดรายการอะไหล่</p></div></article>
+  <section class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="สรุปข้อมูลแค็ตตาล็อก">
+    <article class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label">หมวดหมู่ทั้งหมด</p>
+        <p class="ds-stat-value">{{ categoryCount | number }}</p>
+        <p class="text-xs text-content-muted">{{ activeCategoryCount | number }} หมวดที่เปิดใช้งาน</p>
+      </div>
+      <span class="ds-stat-icon bg-info-soft text-info" aria-hidden="true"><lucide-angular [img]="IconFolderTree"></lucide-angular></span>
+    </article>
+    <article class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label">แบรนด์สินค้า</p>
+        <p class="ds-stat-value">{{ brands.length | number }}</p>
+        <p class="text-xs text-content-muted">{{ activeBrandCount | number }} แบรนด์ที่เปิดใช้งาน</p>
+      </div>
+      <span class="ds-stat-icon bg-primary-soft text-primary-emphasis" aria-hidden="true"><lucide-angular [img]="IconTags"></lucide-angular></span>
+    </article>
+    <article class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label">ใช้ในการประเมินราคา</p>
+        <p class="ds-stat-value">Preset</p>
+        <p class="text-xs text-content-muted">เลือกหมวดเพื่อกำหนดรายการอะไหล่</p>
+      </div>
+      <span class="ds-stat-icon bg-success-soft text-success" aria-hidden="true"><lucide-angular [img]="IconBox"></lucide-angular></span>
+    </article>
   </section>
 
-  <div class="feedback success" *ngIf="successMessage" role="status">
+  <div class="tb-feedback border-success/30 bg-success-soft text-success" *ngIf="successMessage" role="status">
     <span>{{ successMessage }}</span>
-    <button type="button" (click)="successMessage = ''" aria-label="ปิดข้อความ"><lucide-angular [img]="IconClose" [size]="15"></lucide-angular></button>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon text-current" (click)="successMessage = ''" aria-label="ปิดข้อความ"><lucide-angular [img]="IconClose" aria-hidden="true"></lucide-angular></button>
   </div>
-  <div class="feedback error" *ngIf="errorMessage" role="alert">
+  <div class="tb-feedback border-danger/30 bg-danger-soft text-danger" *ngIf="errorMessage" role="alert">
     <span>{{ errorMessage }}</span>
-    <button type="button" (click)="errorMessage = ''" aria-label="ปิดข้อความ"><lucide-angular [img]="IconClose" [size]="15"></lucide-angular></button>
+    <button type="button" class="btn btn-ghost btn-sm btn-icon text-current" (click)="errorMessage = ''" aria-label="ปิดข้อความ"><lucide-angular [img]="IconClose" aria-hidden="true"></lucide-angular></button>
   </div>
 
-  <nav class="catalog-tabs" aria-label="เลือกข้อมูลที่ต้องการจัดการ">
-    <button type="button" [class.active]="activeTab === 'categories'" (click)="setActiveTab('categories')">
-      <lucide-angular [img]="IconFolderTree" [size]="17"></lucide-angular>
+  <nav class="flex w-full gap-1 overflow-x-auto rounded-control border border-line bg-surface-muted p-1 sm:w-fit" aria-label="เลือกข้อมูลที่ต้องการจัดการ">
+    <button type="button" class="tb-tab" [class.tb-tab-active]="activeTab === 'categories'" [attr.aria-current]="activeTab === 'categories' ? 'page' : null" (click)="setActiveTab('categories')">
+      <lucide-angular [img]="IconFolderTree" class="flex h-4 w-4" aria-hidden="true"></lucide-angular>
       ประเภท / หมวดหมู่
-      <span>{{ categoryCount }}</span>
+      <span class="badge badge-neutral px-1.5 py-0 tabular-nums">{{ categoryCount }}</span>
     </button>
-    <button type="button" [class.active]="activeTab === 'brands'" (click)="setActiveTab('brands')">
-      <lucide-angular [img]="IconTags" [size]="17"></lucide-angular>
+    <button type="button" class="tb-tab" [class.tb-tab-active]="activeTab === 'brands'" [attr.aria-current]="activeTab === 'brands' ? 'page' : null" (click)="setActiveTab('brands')">
+      <lucide-angular [img]="IconTags" class="flex h-4 w-4" aria-hidden="true"></lucide-angular>
       แบรนด์สินค้า
-      <span>{{ brands.length }}</span>
+      <span class="badge badge-neutral px-1.5 py-0 tabular-nums">{{ brands.length }}</span>
     </button>
   </nav>
 
-  <div class="catalog-layout" *ngIf="activeTab === 'categories'">
-    <section class="workspace-card category-workspace">
-      <header class="workspace-header">
+  <!-- Categories -->
+  <div class="tb-layout" *ngIf="activeTab === 'categories'">
+    <section class="card card-body" aria-labelledby="tb-cat-title">
+      <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2>โครงสร้างหมวดหมู่</h2>
-          <p>สร้างหมวดหลักและหมวดย่อย แล้วใช้ปุ่มขึ้น/ลงเพื่อเรียงลำดับภายในระดับเดียวกัน</p>
+          <h2 id="tb-cat-title" class="ds-section-title">โครงสร้างหมวดหมู่</h2>
+          <p class="mt-0.5 max-w-xl text-xs text-content-muted">สร้างหมวดหลักและหมวดย่อย แล้วใช้ปุ่มขึ้น/ลงเพื่อเรียงลำดับภายในระดับเดียวกัน</p>
         </div>
-        <button type="button" class="primary-button" (click)="openCategoryEditor()">
-          <lucide-angular [img]="IconPlus" [size]="16"></lucide-angular>
+        <button type="button" class="btn btn-primary" (click)="openCategoryEditor()">
+          <lucide-angular [img]="IconPlus" aria-hidden="true"></lucide-angular>
           เพิ่มหมวดหลัก
         </button>
       </header>
 
-      <label class="search-field">
-        <span class="sr-only">ค้นหาหมวดหมู่</span>
-        <lucide-angular [img]="IconTags" [size]="16"></lucide-angular>
-        <input type="search" [(ngModel)]="categoryKeyword" placeholder="ค้นหาชื่อหมวดหมู่ หรือรหัส" />
-      </label>
-
-      <div *ngIf="isLoading" class="loading-state">กำลังโหลดหมวดหมู่…</div>
-      <div *ngIf="!isLoading && !visibleCategories.length" class="empty-state">
-        <lucide-angular [img]="IconFolderTree" [size]="28"></lucide-angular>
-        <p>ยังไม่มีหมวดหมู่ที่ตรงกับเงื่อนไข</p>
-        <button type="button" (click)="openCategoryEditor()">เพิ่มหมวดแรก</button>
+      <div class="ds-search mt-4">
+        <lucide-icon name="search" aria-hidden="true"></lucide-icon>
+        <input type="search" class="input" [(ngModel)]="categoryKeyword" aria-label="ค้นหาหมวดหมู่" placeholder="ค้นหาชื่อหมวดหมู่ หรือรหัส" />
       </div>
 
-      <div *ngIf="!isLoading && visibleCategories.length" class="category-tree">
+      <div *ngIf="isLoading" class="mt-4 flex flex-col gap-2" role="status" aria-busy="true" aria-label="กำลังโหลดหมวดหมู่">
+        <div *ngFor="let _ of [1, 2, 3]" class="ds-skeleton h-16"></div>
+      </div>
+      <div *ngIf="!isLoading && !visibleCategories.length" class="mt-4 rounded-card border border-dashed border-line-strong">
+        <app-empty-state [icon]="IconFolderTree" title="ยังไม่มีหมวดหมู่ที่ตรงกับเงื่อนไข" [compact]="true">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="openCategoryEditor()">เพิ่มหมวดแรก</button>
+        </app-empty-state>
+      </div>
+
+      <div *ngIf="!isLoading && visibleCategories.length" class="mt-3">
         <ng-container *ngFor="let category of visibleCategories; let index = index; trackBy: trackByCategory">
           <ng-container
             [ngTemplateOutlet]="categoryNode"
@@ -78,30 +94,32 @@
       </div>
 
       <ng-template #categoryNode let-category let-siblings="siblings" let-index="index">
-        <article class="category-node" [class.inactive]="!category.isActive">
-          <div class="tree-line" *ngIf="category.level"></div>
-          <span class="category-mark" [class.root]="!category.parentId"><lucide-angular [img]="category.parentId ? IconTag : IconFolderTree" [size]="16"></lucide-angular></span>
-          <div class="category-details">
-            <div class="category-title">
-              <h3>{{ category.name }}</h3>
-              <span class="code">{{ category.code }}</span>
-              <span class="status muted" *ngIf="!category.isActive">ปิดใช้งาน</span>
+        <article class="tb-node" [class.opacity-60]="!category.isActive">
+          <div class="tb-tree-line" *ngIf="category.level" aria-hidden="true"></div>
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-control" [ngClass]="category.parentId ? 'bg-warning-soft text-warning' : 'bg-info-soft text-info'" aria-hidden="true">
+            <lucide-angular [img]="category.parentId ? IconTag : IconFolderTree" class="flex h-4 w-4"></lucide-angular>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="break-words text-sm font-semibold text-content">{{ category.name }}</h3>
+              <span class="font-mono text-xs text-content-muted">{{ category.code }}</span>
+              <span class="badge badge-neutral" *ngIf="!category.isActive">ปิดใช้งาน</span>
             </div>
-            <div class="category-flags">
-              <span *ngIf="category.isSelectable">เลือกใช้กับสินค้า</span>
-              <span *ngIf="category.allowStock">ควบคุมสต็อก</span>
-              <span *ngIf="category.allowVehicleBinding">ผูกกับรุ่นรถ</span>
-              <span *ngIf="!category.isSelectable && !category.allowStock && !category.allowVehicleBinding">หมวดจัดกลุ่ม</span>
+            <div class="mt-1 flex flex-wrap gap-1">
+              <span class="badge badge-neutral text-2xs" *ngIf="category.isSelectable">เลือกใช้กับสินค้า</span>
+              <span class="badge badge-neutral text-2xs" *ngIf="category.allowStock">ควบคุมสต็อก</span>
+              <span class="badge badge-neutral text-2xs" *ngIf="category.allowVehicleBinding">ผูกกับรุ่นรถ</span>
+              <span class="badge badge-neutral text-2xs" *ngIf="!category.isSelectable && !category.allowStock && !category.allowVehicleBinding">หมวดจัดกลุ่ม</span>
             </div>
           </div>
-          <div class="node-actions">
-            <button type="button" (click)="moveCategory(siblings, index, -1)" [disabled]="index === 0 || isReordering || categoryKeyword.trim()" aria-label="เลื่อนขึ้น"><lucide-angular [img]="IconArrowUp" [size]="15"></lucide-angular></button>
-            <button type="button" (click)="moveCategory(siblings, index, 1)" [disabled]="index === siblings.length - 1 || isReordering || categoryKeyword.trim()" aria-label="เลื่อนลง"><lucide-angular [img]="IconArrowDown" [size]="15"></lucide-angular></button>
-            <button type="button" (click)="openCategoryEditor(category)" aria-label="เพิ่มหมวดย่อย"><lucide-angular [img]="IconPlus" [size]="15"></lucide-angular></button>
-            <button type="button" (click)="editCategory(category)" aria-label="แก้ไขหมวดหมู่"><lucide-angular [img]="IconPencil" [size]="15"></lucide-angular></button>
+          <div class="tb-node-actions">
+            <button type="button" class="btn btn-secondary btn-sm btn-icon" (click)="moveCategory(siblings, index, -1)" [disabled]="index === 0 || isReordering || categoryKeyword.trim()" aria-label="เลื่อนขึ้น"><lucide-angular [img]="IconArrowUp" aria-hidden="true"></lucide-angular></button>
+            <button type="button" class="btn btn-secondary btn-sm btn-icon" (click)="moveCategory(siblings, index, 1)" [disabled]="index === siblings.length - 1 || isReordering || categoryKeyword.trim()" aria-label="เลื่อนลง"><lucide-angular [img]="IconArrowDown" aria-hidden="true"></lucide-angular></button>
+            <button type="button" class="btn btn-secondary btn-sm btn-icon text-primary-emphasis" (click)="openCategoryEditor(category)" aria-label="เพิ่มหมวดย่อย"><lucide-angular [img]="IconPlus" aria-hidden="true"></lucide-angular></button>
+            <button type="button" class="btn btn-secondary btn-sm btn-icon" (click)="editCategory(category)" aria-label="แก้ไขหมวดหมู่"><lucide-angular [img]="IconPencil" aria-hidden="true"></lucide-angular></button>
           </div>
         </article>
-        <div class="category-children" *ngIf="category.children?.length">
+        <div class="tb-children" *ngIf="category.children?.length">
           <ng-container *ngFor="let child of category.children; let childIndex = index; trackBy: trackByCategory">
             <ng-container
               [ngTemplateOutlet]="categoryNode"
@@ -112,51 +130,106 @@
       </ng-template>
     </section>
 
-    <aside class="editor-card" *ngIf="showCategoryEditor; else categoryHint">
-      <header><div><p class="eyebrow">{{ editingCategory ? 'Edit category' : 'New category' }}</p><h2>{{ editingCategory ? 'แก้ไขหมวดหมู่' : 'เพิ่มหมวดหมู่' }}</h2></div><button type="button" (click)="closeCategoryEditor()" aria-label="ปิด"><lucide-angular [img]="IconClose" [size]="18"></lucide-angular></button></header>
-      <form (ngSubmit)="saveCategory()" #categoryEditorForm="ngForm">
-        <label>ชื่อหมวดหมู่<input name="categoryName" [(ngModel)]="categoryForm.name" required placeholder="เช่น Overhaul เครื่องยนต์" /></label>
-        <label>รหัสหมวดหมู่<input name="categoryCode" [(ngModel)]="categoryForm.code" required placeholder="เช่น ENG-OVH" autocapitalize="characters" /></label>
-        <label *ngIf="!editingCategory">อยู่ภายใต้<select name="parentId" [(ngModel)]="categoryForm.parentId"><option [ngValue]="null">— หมวดหลัก —</option><option *ngFor="let parent of parentOptions; trackBy: trackByCategory" [ngValue]="parent.id">{{ categoryPathLabel(parent) }}</option></select></label>
-        <p class="parent-note" *ngIf="editingCategory">อยู่ภายใต้: <strong>{{ categoryParentName(editingCategory) }}</strong></p>
-        <div class="toggle-list">
-          <label><input type="checkbox" name="isSelectable" [(ngModel)]="categoryForm.isSelectable" /><span><strong>เลือกใช้กับสินค้า</strong><small>ให้เลือกหมวดนี้ตอนสร้างสินค้า</small></span></label>
-          <label><input type="checkbox" name="allowStock" [(ngModel)]="categoryForm.allowStock" /><span><strong>ควบคุมสต็อก</strong><small>ใช้เป็นสินค้าอะไหล่ในคลัง</small></span></label>
-          <label><input type="checkbox" name="allowVehicleBinding" [(ngModel)]="categoryForm.allowVehicleBinding" /><span><strong>ผูกกับรุ่นรถ</strong><small>ระบุรุ่นรถที่ใช้งานร่วมกัน</small></span></label>
-          <label><input type="checkbox" name="isActive" [(ngModel)]="categoryForm.isActive" /><span><strong>เปิดใช้งาน</strong><small>แสดงเป็นตัวเลือกในฟอร์มสินค้า</small></span></label>
+    <aside class="card card-body tb-editor" *ngIf="showCategoryEditor; else categoryHint" aria-labelledby="tb-cat-editor-title">
+      <header class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p class="ds-eyebrow text-primary-emphasis">{{ editingCategory ? 'Edit category' : 'New category' }}</p>
+          <h2 id="tb-cat-editor-title" class="ds-section-title mt-0.5">{{ editingCategory ? 'แก้ไขหมวดหมู่' : 'เพิ่มหมวดหมู่' }}</h2>
         </div>
-        <div class="form-actions"><button type="button" class="secondary-button" (click)="closeCategoryEditor()">ยกเลิก</button><button type="submit" class="primary-button" [disabled]="isSavingCategory || categoryEditorForm.invalid"><lucide-angular [img]="IconSave" [size]="16"></lucide-angular>{{ isSavingCategory ? 'กำลังบันทึก…' : 'บันทึกหมวดหมู่' }}</button></div>
+        <button type="button" class="ds-dialog-close" (click)="closeCategoryEditor()" aria-label="ปิด"><lucide-angular [img]="IconClose" class="flex h-5 w-5" aria-hidden="true"></lucide-angular></button>
+      </header>
+      <form class="flex flex-col gap-3" (ngSubmit)="saveCategory()" #categoryEditorForm="ngForm">
+        <label class="field"><span class="label label-required">ชื่อหมวดหมู่</span><input class="input" name="categoryName" [(ngModel)]="categoryForm.name" required placeholder="เช่น Overhaul เครื่องยนต์" /></label>
+        <label class="field"><span class="label label-required">รหัสหมวดหมู่</span><input class="input uppercase placeholder:normal-case" name="categoryCode" [(ngModel)]="categoryForm.code" required placeholder="เช่น ENG-OVH" autocapitalize="characters" /></label>
+        <label class="field" *ngIf="!editingCategory"><span class="label">อยู่ภายใต้</span><select class="select" name="parentId" [(ngModel)]="categoryForm.parentId"><option [ngValue]="null">— หมวดหลัก —</option><option *ngFor="let parent of parentOptions; trackBy: trackByCategory" [ngValue]="parent.id">{{ categoryPathLabel(parent) }}</option></select></label>
+        <p class="rounded-control bg-surface-muted px-3 py-2 text-xs text-content-muted" *ngIf="editingCategory">อยู่ภายใต้: <strong class="text-content">{{ categoryParentName(editingCategory) }}</strong></p>
+        <fieldset class="tb-toggles">
+          <legend class="sr-only">ตัวเลือกหมวดหมู่</legend>
+          <label><input class="checkbox mt-0.5" type="checkbox" name="isSelectable" [(ngModel)]="categoryForm.isSelectable" /><span><strong>เลือกใช้กับสินค้า</strong><small>ให้เลือกหมวดนี้ตอนสร้างสินค้า</small></span></label>
+          <label><input class="checkbox mt-0.5" type="checkbox" name="allowStock" [(ngModel)]="categoryForm.allowStock" /><span><strong>ควบคุมสต็อก</strong><small>ใช้เป็นสินค้าอะไหล่ในคลัง</small></span></label>
+          <label><input class="checkbox mt-0.5" type="checkbox" name="allowVehicleBinding" [(ngModel)]="categoryForm.allowVehicleBinding" /><span><strong>ผูกกับรุ่นรถ</strong><small>ระบุรุ่นรถที่ใช้งานร่วมกัน</small></span></label>
+          <label><input class="checkbox mt-0.5" type="checkbox" name="isActive" [(ngModel)]="categoryForm.isActive" /><span><strong>เปิดใช้งาน</strong><small>แสดงเป็นตัวเลือกในฟอร์มสินค้า</small></span></label>
+        </fieldset>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" class="btn btn-secondary" (click)="closeCategoryEditor()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" [disabled]="isSavingCategory || categoryEditorForm.invalid"><lucide-angular [img]="IconSave" aria-hidden="true"></lucide-angular>{{ isSavingCategory ? 'กำลังบันทึก…' : 'บันทึกหมวดหมู่' }}</button>
+        </div>
       </form>
     </aside>
-    <ng-template #categoryHint><aside class="editor-card hint-card"><span><lucide-angular [img]="IconFolderTree" [size]="29"></lucide-angular></span><h2>วางโครงสร้างก่อนใช้งาน</h2><p>ตัวอย่าง: Overhaul เครื่องยนต์ → ชุดปะเก็น, ลูกสูบ, แบริ่ง</p><button type="button" class="primary-button" (click)="openCategoryEditor()"><lucide-angular [img]="IconPlus" [size]="16"></lucide-angular>เพิ่มหมวดหมู่</button></aside></ng-template>
+    <ng-template #categoryHint>
+      <aside class="card tb-editor">
+        <app-empty-state [icon]="IconFolderTree" title="วางโครงสร้างก่อนใช้งาน" description="ตัวอย่าง: Overhaul เครื่องยนต์ → ชุดปะเก็น, ลูกสูบ, แบริ่ง">
+          <button type="button" class="btn btn-primary btn-sm" (click)="openCategoryEditor()"><lucide-angular [img]="IconPlus" aria-hidden="true"></lucide-angular>เพิ่มหมวดหมู่</button>
+        </app-empty-state>
+      </aside>
+    </ng-template>
   </div>
 
-  <div class="catalog-layout" *ngIf="activeTab === 'brands'">
-    <section class="workspace-card brand-workspace">
-      <header class="workspace-header"><div><h2>แบรนด์สินค้า</h2><p>เก็บแบรนด์สำหรับใช้คู่กับประเภทสินค้าและสร้าง SKU</p></div><button type="button" class="primary-button" (click)="openBrandEditor()"><lucide-angular [img]="IconPlus" [size]="16"></lucide-angular>เพิ่มแบรนด์</button></header>
-      <label class="search-field"><span class="sr-only">ค้นหาแบรนด์</span><lucide-angular [img]="IconTags" [size]="16"></lucide-angular><input type="search" [(ngModel)]="brandKeyword" placeholder="ค้นหาชื่อแบรนด์ รหัส หรือประเทศ" /></label>
-      <div *ngIf="isLoading" class="loading-state">กำลังโหลดแบรนด์…</div>
-      <div *ngIf="!isLoading && !visibleBrands.length" class="empty-state"><lucide-angular [img]="IconTags" [size]="28"></lucide-angular><p>ยังไม่มีแบรนด์ที่ตรงกับเงื่อนไข</p><button type="button" (click)="openBrandEditor()">เพิ่มแบรนด์แรก</button></div>
-      <div *ngIf="!isLoading && visibleBrands.length" class="brand-grid">
-        <article class="brand-card" *ngFor="let brand of visibleBrands; trackBy: trackByBrand" [class.inactive]="brand.isActive === false">
-          <span class="brand-mark">{{ brandInitials(brand) }}</span>
-          <div class="brand-details"><div class="brand-title"><h3>{{ brand.name }}</h3><span class="status muted" *ngIf="brand.isActive === false">ปิดใช้งาน</span></div><p class="code">{{ brand.code }}</p><p class="brand-description">{{ brand.description || brand.country || 'ยังไม่มีรายละเอียด' }}</p><small *ngIf="brand.country">ประเทศ: {{ brand.country }}</small></div>
-          <button type="button" class="edit-brand" (click)="editBrand(brand)" [attr.aria-label]="'แก้ไข ' + brand.name"><lucide-angular [img]="IconPencil" [size]="15"></lucide-angular></button>
-        </article>
+  <!-- Brands -->
+  <div class="tb-layout" *ngIf="activeTab === 'brands'">
+    <section class="card card-body" aria-labelledby="tb-brand-title">
+      <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 id="tb-brand-title" class="ds-section-title">แบรนด์สินค้า</h2>
+          <p class="mt-0.5 text-xs text-content-muted">เก็บแบรนด์สำหรับใช้คู่กับประเภทสินค้าและสร้าง SKU</p>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="openBrandEditor()"><lucide-angular [img]="IconPlus" aria-hidden="true"></lucide-angular>เพิ่มแบรนด์</button>
+      </header>
+      <div class="ds-search mt-4">
+        <lucide-icon name="search" aria-hidden="true"></lucide-icon>
+        <input type="search" class="input" [(ngModel)]="brandKeyword" aria-label="ค้นหาแบรนด์" placeholder="ค้นหาชื่อแบรนด์ รหัส หรือประเทศ" />
       </div>
+      <div *ngIf="isLoading" class="mt-4 grid gap-2 md:grid-cols-2" role="status" aria-busy="true" aria-label="กำลังโหลดแบรนด์">
+        <div *ngFor="let _ of [1, 2, 3, 4]" class="ds-skeleton h-20"></div>
+      </div>
+      <div *ngIf="!isLoading && !visibleBrands.length" class="mt-4 rounded-card border border-dashed border-line-strong">
+        <app-empty-state [icon]="IconTags" title="ยังไม่มีแบรนด์ที่ตรงกับเงื่อนไข" [compact]="true">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="openBrandEditor()">เพิ่มแบรนด์แรก</button>
+        </app-empty-state>
+      </div>
+      <ul *ngIf="!isLoading && visibleBrands.length" class="mt-3 grid gap-2 md:grid-cols-2">
+        <li class="relative flex min-w-0 items-start gap-3 rounded-card border border-line p-3" *ngFor="let brand of visibleBrands; trackBy: trackByBrand" [class.opacity-60]="brand.isActive === false">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary-soft text-xs font-semibold text-primary-emphasis" aria-hidden="true">{{ brandInitials(brand) }}</span>
+          <div class="min-w-0 pr-9">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 class="break-words text-sm font-semibold text-content">{{ brand.name }}</h3>
+              <span class="badge badge-neutral" *ngIf="brand.isActive === false">ปิดใช้งาน</span>
+            </div>
+            <p class="font-mono text-xs text-content-muted">{{ brand.code }}</p>
+            <p class="mt-1 line-clamp-2 text-xs leading-5 text-content-secondary">{{ brand.description || brand.country || 'ยังไม่มีรายละเอียด' }}</p>
+            <small *ngIf="brand.country" class="mt-0.5 block text-2xs text-content-muted">ประเทศ: {{ brand.country }}</small>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm btn-icon absolute right-2.5 top-2.5" (click)="editBrand(brand)" [attr.aria-label]="'แก้ไข ' + brand.name"><lucide-angular [img]="IconPencil" aria-hidden="true"></lucide-angular></button>
+        </li>
+      </ul>
     </section>
 
-    <aside class="editor-card" *ngIf="showBrandEditor; else brandHint">
-      <header><div><p class="eyebrow">{{ editingBrand ? 'Edit brand' : 'New brand' }}</p><h2>{{ editingBrand ? 'แก้ไขแบรนด์' : 'เพิ่มแบรนด์' }}</h2></div><button type="button" (click)="closeBrandEditor()" aria-label="ปิด"><lucide-angular [img]="IconClose" [size]="18"></lucide-angular></button></header>
-      <form (ngSubmit)="saveBrand()" #brandEditorForm="ngForm">
-        <label>ชื่อแบรนด์<input name="brandName" [(ngModel)]="brandForm.name" required placeholder="เช่น Eibach" /></label>
-        <label>รหัสแบรนด์<input name="brandCode" [(ngModel)]="brandForm.code" required placeholder="เช่น EIB" autocapitalize="characters" /></label>
-        <label>ประเทศ<input name="brandCountry" [(ngModel)]="brandForm.country" placeholder="เช่น Germany" /></label>
-        <label>รายละเอียด<textarea name="brandDescription" [(ngModel)]="brandForm.description" rows="4" placeholder="จุดเด่น หรือรายละเอียดสำหรับทีมงาน"></textarea></label>
-        <div class="toggle-list single-toggle"><label><input type="checkbox" name="brandIsActive" [(ngModel)]="brandForm.isActive" /><span><strong>เปิดใช้งาน</strong><small>แสดงเป็นตัวเลือกในฟอร์มสินค้า</small></span></label></div>
-        <div class="form-actions"><button type="button" class="secondary-button" (click)="closeBrandEditor()">ยกเลิก</button><button type="submit" class="primary-button" [disabled]="isSavingBrand || brandEditorForm.invalid"><lucide-angular [img]="IconSave" [size]="16"></lucide-angular>{{ isSavingBrand ? 'กำลังบันทึก…' : 'บันทึกแบรนด์' }}</button></div>
+    <aside class="card card-body tb-editor" *ngIf="showBrandEditor; else brandHint" aria-labelledby="tb-brand-editor-title">
+      <header class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p class="ds-eyebrow text-primary-emphasis">{{ editingBrand ? 'Edit brand' : 'New brand' }}</p>
+          <h2 id="tb-brand-editor-title" class="ds-section-title mt-0.5">{{ editingBrand ? 'แก้ไขแบรนด์' : 'เพิ่มแบรนด์' }}</h2>
+        </div>
+        <button type="button" class="ds-dialog-close" (click)="closeBrandEditor()" aria-label="ปิด"><lucide-angular [img]="IconClose" class="flex h-5 w-5" aria-hidden="true"></lucide-angular></button>
+      </header>
+      <form class="flex flex-col gap-3" (ngSubmit)="saveBrand()" #brandEditorForm="ngForm">
+        <label class="field"><span class="label label-required">ชื่อแบรนด์</span><input class="input" name="brandName" [(ngModel)]="brandForm.name" required placeholder="เช่น Eibach" /></label>
+        <label class="field"><span class="label label-required">รหัสแบรนด์</span><input class="input uppercase placeholder:normal-case" name="brandCode" [(ngModel)]="brandForm.code" required placeholder="เช่น EIB" autocapitalize="characters" /></label>
+        <label class="field"><span class="label">ประเทศ</span><input class="input" name="brandCountry" [(ngModel)]="brandForm.country" placeholder="เช่น Germany" /></label>
+        <label class="field"><span class="label">รายละเอียด</span><textarea class="textarea resize-y" name="brandDescription" [(ngModel)]="brandForm.description" rows="4" placeholder="จุดเด่น หรือรายละเอียดสำหรับทีมงาน"></textarea></label>
+        <div class="tb-toggles"><label><input class="checkbox mt-0.5" type="checkbox" name="brandIsActive" [(ngModel)]="brandForm.isActive" /><span><strong>เปิดใช้งาน</strong><small>แสดงเป็นตัวเลือกในฟอร์มสินค้า</small></span></label></div>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" class="btn btn-secondary" (click)="closeBrandEditor()">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" [disabled]="isSavingBrand || brandEditorForm.invalid"><lucide-angular [img]="IconSave" aria-hidden="true"></lucide-angular>{{ isSavingBrand ? 'กำลังบันทึก…' : 'บันทึกแบรนด์' }}</button>
+        </div>
       </form>
     </aside>
-    <ng-template #brandHint><aside class="editor-card hint-card"><span><lucide-angular [img]="IconTags" [size]="29"></lucide-angular></span><h2>กำหนดแบรนด์มาตรฐาน</h2><p>รหัสแบรนด์จะใช้สร้าง SKU และช่วยให้ค้นหาสินค้าได้แม่นยำ</p><button type="button" class="primary-button" (click)="openBrandEditor()"><lucide-angular [img]="IconPlus" [size]="16"></lucide-angular>เพิ่มแบรนด์</button></aside></ng-template>
+    <ng-template #brandHint>
+      <aside class="card tb-editor">
+        <app-empty-state [icon]="IconTags" title="กำหนดแบรนด์มาตรฐาน" description="รหัสแบรนด์จะใช้สร้าง SKU และช่วยให้ค้นหาสินค้าได้แม่นยำ">
+          <button type="button" class="btn btn-primary btn-sm" (click)="openBrandEditor()"><lucide-angular [img]="IconPlus" aria-hidden="true"></lucide-angular>เพิ่มแบรนด์</button>
+        </app-empty-state>
+      </aside>
+    </ng-template>
   </div>
 </section>

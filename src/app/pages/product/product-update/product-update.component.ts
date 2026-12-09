@@ -10,6 +10,7 @@ import { ModalCommonService } from '../../../shared/components/modal-common/moda
 import { Subscription } from 'rxjs/internal/Subscription';
 import { ProductService } from '../../../shared/services/product.service';
 import { IProducts } from '../../../shared/interface/product-list.interface';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-product-update',
@@ -27,6 +28,7 @@ export class ProductUpdateComponent implements OnInit {
 
 
   constructor(
+    private readonly permissionService: PermissionService,
     private route: ActivatedRoute,
     private router: Router,
     private catalogService: CatalogService,
@@ -37,6 +39,7 @@ export class ProductUpdateComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.productId = this.route.snapshot.paramMap.get('id')!;
+    if (!(await this.permissionService.loadPage())) return;
 
     await this.loadCategories();
     await this.loadProductDetail();
@@ -95,27 +98,31 @@ export class ProductUpdateComponent implements OnInit {
   async onSubmit(payload: {
     form: IReqCreateProduct;
     images: IUploadImagePayload[];
-  }) {
+  }): Promise<void> {
     try {
-      // const uploadedImages = await this.uploadImages(payload.images);
+      // Existing images are retained until the file service is connected for
+      // real uploads. This prevents saving an update from accidentally
+      // replacing valid media with temporary browser-only file IDs.
+      const finalPayload: IReqUpdateProduct = {
+        ...payload.form,
+        ...(this.productDetail?.images?.length
+          ? { images: this.productDetail.images }
+          : {}),
+      };
 
-      // const finalPayload: IReqUpdateProduct = {
-      //   ...payload.form,
-      //   images: uploadedImages
-      // };
+      const response = await this.productService.updateProduct(
+        this.productId,
+        finalPayload,
+      );
 
-      // const res = await this.stockService.updateProduct(
-      //   this.productId,
-      //   finalPayload
-      // );
-
-      // if (res.resultCode === RESPONSE.SUCCESS) {
-      //   this.handleModalSuccess();
-      // } else {
-      //   this.handleFailResponse()
-      // }
+      if (response.resultCode === RESPONSE.SUCCESS) {
+        this.handleModalSuccess();
+      } else {
+        this.handleFailResponse();
+      }
     } catch (err) {
       console.error(err);
+      this.handleFailResponse();
     }
   }
 
@@ -136,7 +143,7 @@ export class ProductUpdateComponent implements OnInit {
   private handleModalSuccess() {
     this.modalCommonService.open({
       type: 'success',
-      title: 'สร้างแก้ไขผลิตภัณฑ์สำเร็จ',
+      title: 'แก้ไขผลิตภัณฑ์สำเร็จ',
       subtitle: 'คุณได้แก้ไขผลิตภัณฑ์เรียบร้อยแล้ว',
       buttonText: 'ยืนยัน'
     });
