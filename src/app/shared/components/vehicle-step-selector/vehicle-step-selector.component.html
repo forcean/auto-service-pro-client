@@ -23,7 +23,7 @@
       [isDisabled]="!brandCode"
       (change)="selectModel($event)"
     >
-      <custom-option *ngFor="let m of models" [value]="m.modelCode">
+      <custom-option *ngFor="let m of models" [value]="modelSelectionValue(m)">
         {{ m.model }}
         {{ m.generation ? ": " + m.generation : "" }}
       </custom-option>

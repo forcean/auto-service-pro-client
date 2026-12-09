@@ -1,0 +1,28 @@
+<div class="plate-fields" [class.vehicle-appearance]="appearance === 'vehicle'">
+  <input
+    class="input"
+    type="text"
+    [value]="front"
+    [disabled]="isDisabled"
+    aria-label="ทะเบียนรถส่วนหน้า"
+    placeholder="ส่วนหน้า เช่น 4ข"
+    autocomplete="off"
+    (input)="onFrontInput($any($event.target).value)"
+    (paste)="onPasteFullPlate($event)"
+    (blur)="markTouched()"
+  />
+  <span class="plate-separator" aria-hidden="true">-</span>
+  <input
+    class="input"
+    type="text"
+    inputmode="numeric"
+    [value]="back"
+    [disabled]="isDisabled"
+    aria-label="ทะเบียนรถส่วนหลัง"
+    placeholder="ส่วนหลัง เช่น 5678"
+    autocomplete="off"
+    (input)="onBackInput($any($event.target).value)"
+    (paste)="onPasteFullPlate($event)"
+    (blur)="markTouched()"
+  />
+</div>

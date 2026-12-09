@@ -1,14 +1,17 @@
 <div
-  class="custom-option cursor-pointer rounded-xl text-[0.92rem] font-medium transition-colors"
+  class="custom-option rounded-md text-sm font-medium transition-colors"
+  role="option"
+  [attr.aria-selected]="isSelected"
+  [attr.aria-disabled]="disabled || null"
   (click)="select()"
   [class.pointer-events-none]="disabled"
   [class.cursor-default]="disabled"
   [class.opacity-50]="disabled"
-  [class.bg-emerald-50]="isSelected"
-  [class.text-emerald-800]="isSelected">
+  [class.bg-primary-soft]="isSelected"
+  [class.text-primary-emphasis]="isSelected">
   <span
-    class="my-1 block rounded-lg px-2 py-1 transition-colors"
-    [class.hover:bg-slate-100]="!disabled && !isSelected"
+    class="my-0.5 block rounded-md px-2.5 py-1.5 transition-colors"
+    [class.hover:bg-surface-muted]="!disabled && !isSelected"
     [class.font-semibold]="isSelected">
     <ng-content></ng-content>
   </span>

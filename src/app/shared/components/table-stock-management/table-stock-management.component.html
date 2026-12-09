@@ -3,36 +3,17 @@
     <table *ngIf="!isLoading" class="table">
       <thead>
         <tr>
-          <th>ลำดับ</th>
+          <th scope="col">ลำดับ</th>
 
-          <ng-container *ngFor="let h of headers; let i = index">
-            <th
-              [ngClass]="{ sortable: h.isSort }"
-              (click)="h.isSort ? onSort(h.headerName) : null"
-            >
-              {{ h.i18nKey || h.headerName }}
-
-              <span *ngIf="h.isSort" class="inline-block ml-1">
-                <img
-                  *ngIf="sortField !== h.headerName"
-                  src="assets/img/icons/icon.sort.svg"
-                  class="sort-icon"
-                />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'asc'"
-                  src="assets/img/icons/icon.sort.up.svg"
-                  class="sort-icon"
-                />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'desc'"
-                  src="assets/img/icons/icon.sort.down.svg"
-                  class="sort-icon"
-                />
-              </span>
-            </th>
-          </ng-container>
+          <th
+            *ngFor="let h of headers"
+            appSortHeader
+            [label]="h.i18nKey || h.headerName"
+            [field]="h.headerName"
+            [sortable]="!!h.isSort"
+            [activeField]="sortField"
+            [direction]="sortDirection"
+            (sort)="onSort($event)"></th>
         </tr>
       </thead>
 
@@ -48,18 +29,7 @@
 
           <td>
             <span [class]="getDirectionClass(row.direction)">
-              <i *ngIf="row.direction === 'IN'" class="fa-solid fa-arrow-down">
-              </i>
-
-              <i *ngIf="row.direction === 'OUT'" class="fa-solid fa-arrow-up">
-              </i>
-
-              <i
-                *ngIf="row.direction === 'ADJUST'"
-                class="fa-solid fa-arrows-rotate"
-              >
-              </i>
-
+              <lucide-icon [img]="row.direction === 'IN' ? icons.in : row.direction === 'OUT' ? icons.out : icons.adjust" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
               {{ row.direction }}
             </span>
           </td>
@@ -85,30 +55,25 @@
             </span>
           </td>
 
-          <td>{{ row.afterQty }}</td>
+          <td class="tabular-nums">{{ row.afterQty }}</td>
           <td>{{ row.createdBy }}</td>
 
           <td>
             <div class="action-group">
               <button
                 type="button"
-                class="action-detail-button"
+                class="btn btn-ghost btn-icon btn-sm"
                 (click)="onViewDetail(row)"
                 [attr.aria-label]="'ดูรายละเอียดรายการ ' + row.sku"
-                title="ดูรายละเอียด"
-              >
-                <img
-                  src="assets/img/icons/icon.viewdetail.svg"
-                  class="action-icon"
-                  alt=""
-                />
+                title="ดูรายละเอียด">
+                <lucide-icon [img]="icons.view" aria-hidden="true"></lucide-icon>
               </button>
             </div>
           </td>
         </tr>
 
-        <tr *ngIf="config == undefined || config.data.length === 0">
-          <td colspan="10" class="text-center py-5">- ไม่พบข้อมูล -</td>
+        <tr *ngIf="config == undefined || config.data.length === 0" class="empty-row">
+          <td colspan="10"><app-empty-state title="ไม่พบรายการเคลื่อนไหวสต๊อก" [compact]="true"></app-empty-state></td>
         </tr>
       </tbody>
     </table>

@@ -8,13 +8,14 @@
   margin-top: 0.25rem;
   position: absolute;
   z-index: 1000;
-  background: white;
-  border: 1px solid #ccc;
+  background: rgb(var(--color-surface-elevated));
+  color: rgb(var(--color-text-primary));
+  border: 1px solid rgb(var(--color-border));
   border-radius: 10px;
   padding: .75rem;
   min-width: 10rem;
   max-width: 100%;
-  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-overlay);
   transform-origin: top left;
 }
 
@@ -30,18 +31,18 @@
 .container-mask-toggle {
   line-height: 1;
   padding: .375rem;
-  border: 1px solid #DEDEDE;
-  border-radius: 10px
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 10px;
 }
 
 .button-mask {
-  color: #253300;
+  color: rgb(var(--color-text-primary));
   border: none;
   border-radius: 10px;
   font-size: 0.916666rem;
   font-weight: 500;
-  background-color: #ffffff;
-  border: 1px solid #DEDEDE;
+  background-color: rgb(var(--color-surface));
+  border: 1px solid rgb(var(--color-border-strong));
   height: 1.75rem;
   display: flex;
   justify-content: center;

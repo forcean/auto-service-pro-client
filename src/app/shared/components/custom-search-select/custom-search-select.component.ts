@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { createPopper, Instance } from '@popperjs/core';
+import { ChevronDown, Search } from 'lucide-angular';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -44,6 +45,11 @@ export class CustomSearchSelectComponent implements ControlValueAccessor, AfterV
   @Output()clickOutside = new EventEmitter<string>();
 
   keyword = '';
+  private static nextId = 0;
+  private readonly uid = `css-${CustomSearchSelectComponent.nextId++}`;
+  readonly chevron = ChevronDown;
+  readonly searchIcon = Search;
+
   selectedValue: unknown = null;
   selectedLabel = '';
   isDropdownOpen = false;
@@ -176,7 +182,6 @@ export class CustomSearchSelectComponent implements ControlValueAccessor, AfterV
   selectItem(item: Record<string, unknown>): void {
     this.selectedValue = item[this.bindValue];
     this.selectedLabel = String(item[this.bindLabel] ?? '');
-    console.log(this.selectedValue);
     this.onChange(this.selectedValue);
     this.onTouched();
     this.change.emit(item);
@@ -198,6 +203,10 @@ export class CustomSearchSelectComponent implements ControlValueAccessor, AfterV
     this.onChange(null);
     this.onTouched();
     this.change.emit(null);
+  }
+
+  optionId(index: number): string {
+    return `${this.uid}-opt-${index}`;
   }
 
   resetSearch(): void {

@@ -5,6 +5,7 @@ import {
   OnChanges,
   Output,
 } from '@angular/core';
+import { Eye, Pencil, Trash2 } from 'lucide-angular';
 import moment from 'moment';
 import { PaginationModel } from '../../interface/pagination.model';
 import {
@@ -43,43 +44,38 @@ export class TableQuotationListComponent implements OnChanges {
   sortDirection: 'asc' | 'desc' = 'asc';
   paginationOption: number[] = [10, 15, 20, 30, 40, 50];
 
+  readonly icons = { view: Eye, edit: Pencil, remove: Trash2 };
+
   statusMap: {
-    [key in EQuotationStatus]: { label: string; color: string; bg: string };
+    [key in EQuotationStatus]: { label: string; tone: string };
   } = {
     [EQuotationStatus.DRAFT]: {
       label: 'ฉบับร่าง',
-      color: '#475569',
-      bg: '#f1f5f9',
+      tone: 'badge-neutral',
     },
     [EQuotationStatus.PENDING_APPROVAL]: {
       label: 'รอนุมัติ',
-      color: '#d97706',
-      bg: '#fef3c7',
+      tone: 'badge-warning',
     },
     [EQuotationStatus.WAITING_APPROVAL]: {
       label: 'รออนุมัติ',
-      color: '#d97706',
-      bg: '#fef3c7',
+      tone: 'badge-warning',
     },
     [EQuotationStatus.APPROVED]: {
       label: 'อนุมัติแล้ว',
-      color: '#16a34a',
-      bg: '#dcfce7',
+      tone: 'badge-success',
     },
     [EQuotationStatus.REJECTED]: {
       label: 'ไม่อนุมัติ',
-      color: '#dc2626',
-      bg: '#fee2e2',
+      tone: 'badge-danger',
     },
     [EQuotationStatus.EXPIRED]: {
       label: 'หมดอายุ',
-      color: '#9333ea',
-      bg: '#f3e8ff',
+      tone: 'border-purple-200 bg-purple-50 text-purple-700',
     },
     [EQuotationStatus.CANCELLED]: {
       label: 'ยกเลิก',
-      color: '#64748b',
-      bg: '#e2e8f0',
+      tone: 'badge-neutral',
     },
   };
 
@@ -117,9 +113,15 @@ export class TableQuotationListComponent implements OnChanges {
     return (
       this.statusMap[status] || {
         label: status,
-        color: '#64748b',
-        bg: '#f1f5f9',
+        tone: 'badge-neutral',
       }
+    );
+  }
+
+  canEditQuotation(quotation: IQuotationListItem): boolean {
+    return quotation.isLatest && (
+      quotation.status === EQuotationStatus.DRAFT ||
+      quotation.status === EQuotationStatus.PENDING_APPROVAL
     );
   }
 

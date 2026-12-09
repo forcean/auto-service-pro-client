@@ -1,0 +1,216 @@
+<div
+  class="fixed inset-0 z-[90] flex justify-end bg-overlay/65 backdrop-blur-sm"
+  role="dialog"
+    (keydown.escape)="close()"
+  aria-modal="true"
+  aria-label="ดูใบแจ้งหนี้"
+  (click)="close()"
+>
+  <section
+    class="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-none bg-background shadow-overlay sm:rounded-l-dialog"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="relative flex items-center gap-3 overflow-hidden border-b border-line bg-surface-elevated px-4 py-4 text-content sm:px-7">
+            <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-primary-soft text-primary-emphasis">
+        <lucide-icon name="receipt-text" class="h-5 w-5"></lucide-icon>
+      </div>
+      <div class="relative min-w-0 flex-1">
+        <p class="ds-eyebrow text-primary-emphasis">Invoice document</p>
+        <h2 class="mt-0.5 truncate text-base font-semibold sm:text-lg">ใบแจ้งหนี้ {{ documentNo }}</h2>
+      </div>
+      <span class="badge relative" [ngClass]="statusClass">
+        {{ statusLabel }}
+      </span>
+      <button
+        type="button"
+        (click)="close()"
+        class="ds-dialog-close shrink-0"
+        aria-label="ปิดใบแจ้งหนี้"
+      >
+        <lucide-icon name="x" class="h-5 w-5"></lucide-icon>
+      </button>
+    </header>
+
+    <div class="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-7 sm:py-6">
+      <ng-container *ngIf="invoice as document; else emptyInvoice">
+        <article class="mx-auto max-w-4xl overflow-hidden rounded-card border border-line bg-surface shadow-card sm:rounded-dialog">
+          <div class="h-1.5 bg-gradient-to-r from-primary via-accent to-info"></div>
+          <div class="p-3.5 sm:p-7">
+            <div class="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-start sm:justify-between">
+              <div class="flex items-center gap-3">
+                <div class="flex h-14 w-14 items-center justify-center rounded-card bg-primary text-2xl font-semibold text-primary-contrast shadow-card">A</div>
+                <div>
+                  <p class="text-xl font-semibold tracking-tight text-content">AutoServicePro</p>
+                  <p class="mt-0.5 text-xs font-medium text-content-muted">Automotive Workshop ERP</p>
+                </div>
+              </div>
+              <div class="sm:text-right">
+                <h3 class="text-2xl font-semibold tracking-[0.04em] text-content">INVOICE</h3>
+                <p class="mt-1 text-xs text-content-muted">ใบแจ้งหนี้ / ใบกำกับค่าบริการ</p>
+                <p class="mt-2 text-xs font-semibold text-content-muted">ออกเอกสาร {{ formatDate(document.createdAt) }}</p>
+              </div>
+            </div>
+
+            <div class="mt-6 grid gap-3 md:grid-cols-2">
+              <section class="rounded-card border border-line bg-surface-muted p-3.5 transition hover:border-success/35 hover:shadow-sm sm:p-4">
+                <div class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-success">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-success-soft"><lucide-icon name="user" class="h-4 w-4"></lucide-icon></span>
+                  ลูกค้า
+                </div>
+                <p class="font-semibold text-content">{{ document.billingParty?.name || '-' }}</p>
+                <p class="mt-1 text-sm text-content-secondary">{{ document.billingParty?.phone || '-' }}</p>
+                <p *ngIf="document.billingParty?.taxId" class="mt-2 text-xs text-content-muted">เลขประจำตัวผู้เสียภาษี {{ document.billingParty?.taxId }}</p>
+                <p *ngIf="document.billingParty?.address" class="mt-1 text-xs text-content-muted">{{ document.billingParty?.address }}</p>
+              </section>
+
+              <section class="rounded-card border border-line bg-surface-muted p-3.5 transition hover:border-info/35 hover:shadow-sm sm:p-4">
+                <div class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-info">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-info-soft"><lucide-icon name="car-front" class="h-4 w-4"></lucide-icon></span>
+                  รถและใบงาน
+                </div>
+                <p class="font-semibold text-content">
+                  {{ document.vehicleSnapshot?.licensePlate || '-' }}
+                  <span class="font-medium text-content-muted">{{ document.vehicleSnapshot?.province || '' }}</span>
+                </p>
+                <p class="mt-1 text-sm text-content-secondary">{{ vehicleDescription }}</p>
+                <p class="mt-2 text-xs text-content-muted">เลขที่ใบงาน <strong class="text-content-secondary">{{ documentWorkOrderNo }}</strong></p>
+              </section>
+            </div>
+
+            <div class="mt-6 overflow-hidden rounded-card border border-line">
+              <div class="flex items-center justify-between border-b border-line bg-surface-muted px-4 py-3.5">
+                <div>
+                  <h4 class="text-sm font-semibold text-content">รายการในใบแจ้งหนี้</h4>
+                  <p class="mt-0.5 text-xs text-content-muted">ค่าใช้จ่ายที่บันทึกในใบงานนี้</p>
+                </div>
+                <span class="rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-content-muted ring-1 ring-line">{{ document.items.length }} รายการ</span>
+              </div>
+              <div class="hidden overflow-x-auto md:block">
+                <table class="w-full min-w-[680px] text-sm">
+                  <thead class="bg-surface-muted text-left text-xs font-semibold uppercase tracking-wide text-content-secondary">
+                    <tr>
+                      <th class="w-12 px-4 py-3 text-center">#</th>
+                      <th class="px-4 py-3">รายการ</th>
+                      <th class="px-4 py-3 text-right">จำนวน</th>
+                      <th class="px-4 py-3 text-right">ราคา/หน่วย</th>
+                      <th class="px-4 py-3 text-right">จำนวนเงิน</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of document.items; let index = index" class="border-b border-line last:border-0 even:bg-surface-muted">
+                      <td class="px-4 py-3 text-center text-content-muted">{{ index + 1 }}</td>
+                      <td class="px-4 py-3">
+                        <div class="flex items-center gap-2.5">
+                          <span class="rounded-md px-2 py-1 text-2xs font-bold ring-1" [ngClass]="itemTypeClass(item)">{{ itemTypeLabel(item) }}</span>
+                          <div>
+                            <p class="font-bold text-content">{{ item.description }}</p>
+                            <p class="mt-0.5 text-xs text-content-muted">{{ item.sku || 'ไม่มี SKU' }}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3 text-right text-content-secondary">{{ item.quantity }}</td>
+                      <td class="px-4 py-3 text-right text-content-secondary">฿{{ formatCurrency(item.unitPrice) }}</td>
+                      <td class="px-4 py-3 text-right font-semibold text-content">฿{{ formatCurrency(item.totalAmount) }}</td>
+                    </tr>
+                    <tr *ngIf="document.items.length === 0">
+                      <td colspan="5" class="px-4 py-10 text-center text-content-muted">ไม่มีรายการในใบแจ้งหนี้</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="space-y-2 p-3 md:hidden">
+                <div *ngFor="let item of document.items; let index = index" class="rounded-xl border border-line bg-surface p-3 shadow-sm">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex min-w-0 items-start gap-2.5">
+                      <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-xs font-semibold text-content-muted">{{ index + 1 }}</span>
+                      <div class="min-w-0">
+                        <p class="break-words text-sm font-bold leading-5 text-content">{{ item.description }}</p>
+                        <p class="mt-1 truncate text-xs text-content-muted">{{ item.sku || 'ไม่มี SKU' }}</p>
+                      </div>
+                    </div>
+                    <span class="shrink-0 rounded-md px-2 py-1 text-2xs font-bold ring-1" [ngClass]="itemTypeClass(item)">{{ itemTypeLabel(item) }}</span>
+                  </div>
+                  <div class="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-2.5 text-xs">
+                    <div><p class="text-content-muted">จำนวน</p><p class="mt-0.5 font-bold text-content-secondary">{{ item.quantity }}</p></div>
+                    <div><p class="text-content-muted">ราคา/หน่วย</p><p class="mt-0.5 font-bold text-content-secondary">฿{{ formatCurrency(item.unitPrice) }}</p></div>
+                    <div class="text-right"><p class="text-content-muted">รวม</p><p class="mt-0.5 font-semibold text-content">฿{{ formatCurrency(item.totalAmount) }}</p></div>
+                  </div>
+                </div>
+                <div *ngIf="document.items.length === 0" class="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-content-muted">ไม่มีรายการในใบแจ้งหนี้</div>
+              </div>
+            </div>
+
+            <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_22rem] lg:items-start">
+              <div *ngIf="document.payments.length > 0" class="rounded-card border border-line bg-surface-muted p-4">
+                <div class="mb-3 flex items-center gap-2">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-success-soft text-success"><lucide-icon name="wallet" class="h-4 w-4"></lucide-icon></span>
+                  <div>
+                    <h4 class="text-sm font-semibold text-content">ประวัติรับชำระ</h4>
+                    <p class="text-xs text-content-muted">รายการชำระของใบแจ้งหนี้นี้</p>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <div *ngFor="let payment of document.payments" class="flex items-center justify-between gap-3 rounded-xl bg-surface px-3 py-2.5 ring-1 ring-line">
+                    <div class="min-w-0">
+                      <p class="truncate text-xs font-bold text-content-secondary">{{ payment.paymentNo }}</p>
+                      <p class="mt-0.5 text-xs text-content-muted">{{ paymentMethodLabel(payment.method) }} · {{ formatDate(payment.paidAt) }}</p>
+                    </div>
+                    <span class="shrink-0 text-sm font-semibold text-success">฿{{ formatCurrency(payment.amount) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-card border border-line bg-surface p-4 shadow-sm">
+                <h4 class="mb-3 text-sm font-semibold text-content">สรุปยอด</h4>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between gap-4 text-content-secondary"><span>ยอดรวมก่อนส่วนลด</span><strong>฿{{ formatCurrency(subtotal) }}</strong></div>
+                  <div class="flex justify-between gap-4 text-content-secondary"><span>ส่วนลด</span><strong class="text-danger">− ฿{{ formatCurrency(document.discountAmount) }}</strong></div>
+                  <div class="flex justify-between gap-4 text-content-secondary"><span>VAT {{ document.taxPercent ?? 7 }}%</span><strong>฿{{ formatCurrency(document.vatAmount) }}</strong></div>
+                  <p *ngIf="!document.includeVat && document.taxExemptReason" class="text-xs text-warning">ยกเว้น VAT: {{ document.taxExemptReason }}</p>
+                  <div *ngIf="document.prepaymentAppliedAmount > 0" class="flex justify-between gap-4 text-info"><span>เครดิตมัดจำ</span><strong>− ฿{{ formatCurrency(document.prepaymentAppliedAmount) }}</strong></div>
+                  <div *ngIf="document.customerCreditAppliedAmount > 0" class="flex justify-between gap-4 text-primary-emphasis"><span>เครดิตลูกค้า</span><strong>− ฿{{ formatCurrency(document.customerCreditAppliedAmount) }}</strong></div>
+                  <div class="my-3 h-px bg-line"></div>
+                  <div class="flex justify-between gap-4 rounded-xl bg-success-soft px-3 py-3 text-base font-semibold text-success ring-1 ring-success/30"><span>ยอดสุทธิ</span><span>฿{{ formatCurrency(document.grandTotal) }}</span></div>
+                  <div class="flex justify-between gap-4 pt-1 text-content-secondary"><span>รับชำระแล้ว</span><strong>฿{{ formatCurrency(document.paidAmount) }}</strong></div>
+                  <div class="flex justify-between gap-4 border-t border-line pt-3 font-semibold text-content"><span>คงเหลือ</span><span [ngClass]="outstandingAmount > 0 ? 'text-warning' : 'text-success'">฿{{ formatCurrency(outstandingAmount) }}</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="document.status === 'PAID'" class="mt-5 flex items-start gap-3 rounded-card border border-success/35 bg-success-soft p-4 text-sm text-success">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-soft"><lucide-icon name="circle-check" class="h-5 w-5"></lucide-icon></span>
+              <p><strong>ชำระเงินครบถ้วนแล้ว</strong><br /><span class="text-success">พร้อมนัดส่งมอบรถและปิดใบสั่งงาน</span></p>
+            </div>
+          </div>
+        </article>
+      </ng-container>
+
+      <ng-template #emptyInvoice>
+        <div class="mx-auto flex h-full min-h-[360px] max-w-4xl items-center justify-center rounded-dialog border border-dashed border-line-strong bg-surface text-sm font-bold text-content-muted">
+          ไม่พบข้อมูลใบแจ้งหนี้สำหรับการแสดงผล
+        </div>
+      </ng-template>
+    </div>
+
+    <footer class="flex flex-col-reverse gap-3 border-t border-line bg-surface px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <div class="flex items-center gap-2 text-xs text-content-muted"><lucide-icon name="shield-check" class="h-4 w-4 text-success"></lucide-icon> ข้อมูลจาก Invoice ที่ผูกกับใบงานโดยตรง</div>
+      <div class="flex w-full gap-2 sm:w-auto">
+        <button
+          type="button"
+          (click)="openInNewTab()"
+          class="btn btn-primary btn-sm flex-1 sm:flex-none"
+        >
+          <lucide-icon name="printer" class="h-4 w-4"></lucide-icon>
+          พิมพ์เอกสาร
+        </button>
+        <button
+          type="button"
+          (click)="close()"
+          class="btn btn-secondary btn-sm flex-1 sm:flex-none"
+        >
+          ปิด
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>

@@ -16,6 +16,7 @@ import {
   NG_VALUE_ACCESSOR
 } from '@angular/forms';
 import { createPopper } from '@popperjs/core';
+import { ChevronDown } from 'lucide-angular';
 import { CustomCategoryOptionComponent } from '../custom-category-option/custom-category-option.component';
 import { ICategory } from '../../interface/catalog.interface';
 
@@ -46,6 +47,8 @@ export class CustomSelectCategoryComponent implements ControlValueAccessor, OnCh
 
   private onChange: (value: string | null) => void = () => { };
   private onTouched: () => void = () => { };
+
+  readonly chevron = ChevronDown;
 
   selectedLabel = '';
   selectedValue: string | null = null;

@@ -112,7 +112,9 @@ export class ProductFormComponent implements OnInit, OnChanges {
         height: [''],
         depth: [''],
       }),
-      images: [[], Validators.required],
+      // A new product must have an image. Existing products may keep their
+      // saved images without uploading a new file during an edit.
+      images: [[], this.mode === 'create' ? Validators.required : []],
     });
   }
 

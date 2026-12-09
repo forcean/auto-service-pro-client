@@ -1,101 +1,62 @@
- <div class="flex flex-wrap justify-between items-center gap-3 w-full mt-4"
-  *ngIf="totalRecord">
-
-  <nav aria-label="Page navigation">
-    <ul class="flex items-center gap-1 select-none">
-
+<div class="flex w-full flex-wrap items-center justify-between gap-3 pt-4" *ngIf="totalRecord">
+  <nav aria-label="เลือกหน้า">
+    <ul class="flex select-none items-center gap-1">
       <li>
-        <button
-          class="page-btn"
-          [class.disabled]="isFirst()"
-          (click)="onFirst()">
-          <img class="w-4 opacity-70" [style.opacity]="isFirst() ? '0.3' : ''"
-            src="assets/img/icons/double-left.svg">
+        <button type="button" class="page-btn" [disabled]="isFirst()" aria-label="หน้าแรก" title="หน้าแรก" (click)="onFirst()">
+          <lucide-icon [img]="icons.first" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         </button>
       </li>
-
       <li>
-        <button
-          class="page-btn"
-          [class.disabled]="isFirst()"
-          (click)="onPrevious()">
-          <img class="w-4 opacity-70" [style.opacity]="isFirst() ? '0.3' : ''"
-            src="assets/img/icons/icon.arrownext.left.svg">
+        <button type="button" class="page-btn" [disabled]="isFirst()" aria-label="หน้าก่อนหน้า" title="หน้าก่อนหน้า" (click)="onPrevious()">
+          <lucide-icon [img]="icons.prev" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         </button>
       </li>
 
       <li *ngIf="totalPages > 4 && currentPage > 2">
-        <button class="page-number-btn" [class.active]="currentPage === 1"
-          (click)="onPaginate(1)">
-          1
-        </button>
+        <button type="button" class="page-number-btn" [class.active]="currentPage === 1"
+          [attr.aria-current]="currentPage === 1 ? 'page' : null" aria-label="หน้า 1" (click)="onPaginate(1)">1</button>
       </li>
-
-      <li *ngIf="totalPages > 4 && currentPage > 3">
-        <span class="ellipsis">...</span>
-      </li>
+      <li *ngIf="totalPages > 4 && currentPage > 3" aria-hidden="true"><span class="ellipsis">…</span></li>
 
       <li *ngFor="let page of getVisiblePages()">
-        <button class="page-number-btn" [class.active]="currentPage === page"
-          (click)="onPaginate(page)">
-          {{ page }}
-        </button>
+        <button type="button" class="page-number-btn" [class.active]="currentPage === page"
+          [attr.aria-current]="currentPage === page ? 'page' : null" [attr.aria-label]="'หน้า ' + page"
+          (click)="onPaginate(page)">{{ page }}</button>
       </li>
 
-      <li *ngIf="totalPages > 4 && currentPage < totalPages - 2">
-        <span class="ellipsis">...</span>
-      </li>
-
+      <li *ngIf="totalPages > 4 && currentPage < totalPages - 2" aria-hidden="true"><span class="ellipsis">…</span></li>
       <li *ngIf="totalPages > 4 && currentPage < totalPages - 1">
-        <button class="page-number-btn" [class.active]="isLast()"
-          (click)="onPaginate(totalPages)">
-          {{ totalPages }}
-        </button>
+        <button type="button" class="page-number-btn" [class.active]="isLast()"
+          [attr.aria-current]="isLast() ? 'page' : null" [attr.aria-label]="'หน้า ' + totalPages"
+          (click)="onPaginate(totalPages)">{{ totalPages }}</button>
       </li>
 
       <li>
-        <button
-          class="page-btn"
-          [class.disabled]="isLast()"
-          (click)="onNext()">
-          <img class="w-4 opacity-70" [style.opacity]="isLast() ? '0.3' : ''"
-            src="assets/img/icons/icon.arrownext.right.svg">
+        <button type="button" class="page-btn" [disabled]="isLast()" aria-label="หน้าถัดไป" title="หน้าถัดไป" (click)="onNext()">
+          <lucide-icon [img]="icons.next" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         </button>
       </li>
-
       <li>
-        <button
-          class="page-btn"
-          [class.disabled]="isLast()"
-          (click)="onLast()">
-          <img class="w-4 opacity-70 last-arrow"
-            [style.opacity]="isLast() ? '0.3' : ''"
-            src="assets/img/icons/double-right.svg">
+        <button type="button" class="page-btn" [disabled]="isLast()" aria-label="หน้าสุดท้าย" title="หน้าสุดท้าย" (click)="onLast()">
+          <lucide-icon [img]="icons.last" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         </button>
       </li>
-
     </ul>
   </nav>
 
   <div class="flex items-center gap-2">
-    <span class="text-sm">แสดงต่อหน้า</span>
-
+    <span class="text-sm text-content-secondary">แสดงต่อหน้า</span>
     <custom-select
-      class="pagination-select w-20 sm:w-24"
+      class="pagination-select"
       [(ngModel)]="selectedItemsPerPage"
       (change)="onClickChangePerPage($event)"
       (toggle)="toggleDropdown('pagination')"
       [isDropdownOpen]="isDropdownOpen('pagination')"
       [dropdownName]="'pagination'"
       (clickOutside)="handleDropdownClickOutside('pagination')">
-
-      <custom-option
-        *ngFor="let itemPerPage of configListPerPage"
-        [value]="itemPerPage">
-        {{ itemPerPage === -1 ? 'All' : itemPerPage }} แถว
+      <custom-option *ngFor="let itemPerPage of configListPerPage" [value]="itemPerPage">
+        {{ itemPerPage === -1 ? 'ทั้งหมด' : itemPerPage }} แถว
       </custom-option>
-
     </custom-select>
   </div>
-
 </div>

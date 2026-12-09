@@ -2,12 +2,12 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { SharedRoutingModule } from './shared-routing.module';
-import { ModalCommonComponent } from './components/modal-common/modal-common.component';
 import { ProfileComponent } from './components/profile/profile.component';
 import { MaskValueComponent } from './components/mask-value/mask-value.component';
 import { StrongPasswordInputComponent } from './components/strong-password-input/strong-password-input.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgApexchartsModule } from 'ng-apexcharts';
+import { AppShellModule } from './app-shell.module';
 import { CustomOptionComponent } from './components/custom-option/custom-option.component';
 import { CustomSelectComponent } from './components/custom-select/custom-select.component';
 import { ResetPasswordModuleComponent } from './components/reset-password-modal/reset-password-modal.component';
@@ -49,6 +49,7 @@ import {
   ArrowUpRight,
   BadgeInfo,
   Banknote,
+  BellOff,
   BellRing,
   Box,
   Building2,
@@ -68,16 +69,22 @@ import {
   CircleCheck,
   CircleCheckBig,
   CircleOff,
+  CirclePause,
   CircleX,
   ClipboardList,
   Clock,
+  Clock3,
+  CloudSun,
   Copy,
+  Database,
   CreditCard,
   Download,
   Edit,
   ExternalLink,
   Eye,
+  EyeOff,
   File,
+  Files,
   FileSpreadsheet,
   FileText,
   FileType2,
@@ -85,16 +92,22 @@ import {
   FolderOpen,
   FolderTree,
   Gauge,
+  Handshake,
   History,
   Image,
   Inbox,
   Info,
+  KeyRound,
   LayoutDashboard,
   List,
+  ListChecks,
   LucideAngularModule,
   Mail,
   MapPin,
+  MapPinOff,
+  House,
   Menu,
+  MessageSquarePlus,
   MoreHorizontal,
   Package,
   PackagePlus,
@@ -102,6 +115,7 @@ import {
   Phone,
   PlayCircle,
   Plus,
+  Power,
   Printer,
   QrCode,
   Receipt,
@@ -111,6 +125,7 @@ import {
   RotateCw,
   Save,
   Search,
+  Server,
   Settings,
   Settings2,
   Sheet,
@@ -129,8 +144,12 @@ import {
   Truck,
   Upload,
   User,
+  UserCog,
+  UserPlus,
   Users,
   Wallet,
+  WalletCards,
+  WandSparkles,
   Wrench,
   X,
 } from 'lucide-angular';
@@ -155,11 +174,17 @@ import { TableTeamAssignmentComponent } from './components/table-team-assignment
 import { TaskEditModalComponent } from './components/task-edit-modal/task-edit-modal.component';
 import { PartIssueModalComponent } from './components/part-issue-modal/part-issue-modal.component';
 import { WorkOrderPaymentModalComponent } from './components/work-order-payment-modal/work-order-payment-modal.component';
-import { ToastComponent } from './components/toast/toast.component';
 import { PaymentCashFlowComponent } from './components/payment-cash-flow/payment-cash-flow.component';
+import { AppointmentModalComponent } from './components/appointment-modal/appointment-modal.component';
+import { InvoicePreviewCanvasComponent } from './components/invoice-preview-canvas/invoice-preview-canvas.component';
+import { LicensePlateInputComponent } from './components/license-plate-input/license-plate-input.component';
+import { ThemeSwitcherComponent } from './components/theme-switcher/theme-switcher.component';
+import { PageHeaderComponent } from './components/page-header/page-header.component';
+import { EmptyStateComponent } from './components/empty-state/empty-state.component';
+import { StatusBadgeComponent } from './components/status-badge/status-badge.component';
+import { SortHeaderComponent } from './components/sort-header/sort-header.component';
 
 const components = [
-  ModalCommonComponent,
   ProfileComponent,
   MaskValueComponent,
   StrongPasswordInputComponent,
@@ -201,8 +226,15 @@ const components = [
   TaskEditModalComponent,
   PartIssueModalComponent,
   WorkOrderPaymentModalComponent,
-  ToastComponent,
   PaymentCashFlowComponent,
+  AppointmentModalComponent,
+  InvoicePreviewCanvasComponent,
+  LicensePlateInputComponent,
+  ThemeSwitcherComponent,
+  PageHeaderComponent,
+  EmptyStateComponent,
+  StatusBadgeComponent,
+  SortHeaderComponent,
 ];
 
 const directives = [
@@ -219,6 +251,7 @@ const directives = [
   declarations: [...components, ...directives],
   imports: [
     CommonModule,
+    AppShellModule,
     SharedRoutingModule,
     FormsModule,
     ReactiveFormsModule,
@@ -237,6 +270,7 @@ const directives = [
       ArrowUpRight,
       BadgeInfo,
       Banknote,
+      BellOff,
       BellRing,
       Box,
       Building2,
@@ -256,16 +290,22 @@ const directives = [
       CircleCheck,
       CircleCheckBig,
       CircleOff,
+      CirclePause,
       CircleX,
       ClipboardList,
       Clock,
+      Clock3,
+      CloudSun,
       Copy,
+      Database,
       CreditCard,
       Download,
       Edit,
       ExternalLink,
       Eye,
+      EyeOff,
       File,
+      Files,
       FileSpreadsheet,
       FileText,
       FileType2,
@@ -273,15 +313,21 @@ const directives = [
       FolderOpen,
       FolderTree,
       Gauge,
+      Handshake,
       History,
       Image,
       Inbox,
       Info,
+      KeyRound,
       LayoutDashboard,
       List,
+      ListChecks,
       Mail,
       MapPin,
+      MapPinOff,
+      House,
       Menu,
+      MessageSquarePlus,
       MoreHorizontal,
       Package,
       PackagePlus,
@@ -289,6 +335,7 @@ const directives = [
       Phone,
       PlayCircle,
       Plus,
+      Power,
       Printer,
       QrCode,
       Receipt,
@@ -298,6 +345,7 @@ const directives = [
       RotateCw,
       Save,
       Search,
+      Server,
       Settings,
       Settings2,
       Sheet,
@@ -316,14 +364,18 @@ const directives = [
       Truck,
       Upload,
       User,
+      UserCog,
+      UserPlus,
       Users,
       Wallet,
+      WalletCards,
+      WandSparkles,
       Wrench,
       X,
     }),
     ProvincePipe,
     TimeAgoPipe,
   ],
-  exports: [...components, ...directives, LucideAngularModule],
+  exports: [...components, ...directives, AppShellModule, LucideAngularModule],
 })
 export class SharedModule {}

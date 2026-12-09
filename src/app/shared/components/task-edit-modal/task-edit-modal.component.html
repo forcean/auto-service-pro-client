@@ -1,64 +1,65 @@
 <div
   *ngIf="isOpen && task"
-  class="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-slate-900/50 p-4 backdrop-blur-sm"
+  class="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-overlay/50 p-4 backdrop-blur-sm"
   role="presentation"
   (click)="onBackdropClick()"
 >
   <div
-    class="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white text-slate-800 shadow-2xl"
+    class="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-dialog border border-line bg-surface text-content shadow-overlay"
     role="dialog"
+    (keydown.escape)="close.emit()"
     aria-modal="true"
     aria-labelledby="task-edit-modal-title"
     (click)="$event.stopPropagation()"
   >
-    <div class="flex flex-shrink-0 items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4">
+    <div class="flex flex-shrink-0 items-center justify-between border-b border-line bg-surface-muted px-6 py-4">
       <div>
-        <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Task editor</p>
-        <h3 id="task-edit-modal-title" class="mt-1 text-lg font-bold text-slate-900">แก้ไขรายละเอียด Task</h3>
-        <p class="mt-1 font-mono text-xs text-slate-400">{{ task.taskNo }}</p>
+        <p class="text-xs font-bold uppercase tracking-wider text-primary-emphasis">Task editor</p>
+        <h3 id="task-edit-modal-title" class="mt-1 text-lg font-bold text-content">แก้ไขรายละเอียด Task</h3>
+        <p class="mt-1 font-mono text-xs text-content-muted">{{ task.taskNo }}</p>
       </div>
-      <button type="button" (click)="close.emit()" [disabled]="isSubmitting" class="rounded-xl p-2 text-xl leading-none text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700 disabled:opacity-40" aria-label="ปิดหน้าต่าง">×</button>
+      <button type="button" (click)="close.emit()" [disabled]="isSubmitting" class="rounded-xl p-2 text-xl leading-none text-content-muted transition-colors hover:bg-line hover:text-content-secondary disabled:opacity-40" aria-label="ปิดหน้าต่าง">×</button>
     </div>
 
     <div class="modal-scroll flex-1 space-y-6 overflow-y-auto p-6">
       <!-- Notice for Mechanic Mode -->
-      <div *ngIf="isMechanicMode" class="flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/80 p-4 text-xs font-semibold text-indigo-900">
-        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white text-sm">🔒</span>
+      <div *ngIf="isMechanicMode" class="flex items-center gap-3 rounded-card border border-primary/20 bg-primary-soft p-4 text-xs font-semibold text-content">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-emphasis text-sm">🔒</span>
         <div>
-          <p class="font-bold text-indigo-950">โหมดช่างผู้ปฏิบัติงาน (Mechanic View)</p>
-          <p class="mt-0.5 text-indigo-800/80">ข้อมูลพื้นฐาน รายละเอียด มอบหมายช่าง และเวลาประเมินถูกล็อคไว้ ช่างสามารถแก้ไขเฉพาะเวลาที่ใช้จริง ความคืบหน้า และหมายเหตุได้</p>
+          <p class="font-bold text-content">โหมดช่างผู้ปฏิบัติงาน (Mechanic View)</p>
+          <p class="mt-0.5 text-primary-emphasis">ข้อมูลพื้นฐาน รายละเอียด มอบหมายช่าง และเวลาประเมินถูกล็อคไว้ ช่างสามารถแก้ไขเฉพาะเวลาที่ใช้จริง ความคืบหน้า และหมายเหตุได้</p>
         </div>
       </div>
 
-      <section class="space-y-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">ข้อมูลพื้นฐาน</h4>
+      <section class="space-y-4 rounded-card border border-line bg-surface-muted p-4">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-content-muted">ข้อมูลพื้นฐาน</h4>
         <div>
-          <label class="mb-1 block text-sm font-semibold text-slate-700">ชื่องาน *</label>
-          <input [(ngModel)]="form.title" [disabled]="isMechanicMode" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100/90 disabled:text-slate-600 disabled:cursor-not-allowed" />
+          <label class="mb-1 block text-sm font-semibold text-content-secondary">ชื่องาน *</label>
+          <input [(ngModel)]="form.title" [disabled]="isMechanicMode" class="input" />
         </div>
         <div>
-          <label class="mb-1 block text-sm font-semibold text-slate-700">รายละเอียดงาน</label>
-          <textarea [(ngModel)]="form.description" [disabled]="isMechanicMode" rows="3" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100/90 disabled:text-slate-600 disabled:cursor-not-allowed"></textarea>
+          <label class="mb-1 block text-sm font-semibold text-content-secondary">รายละเอียดงาน</label>
+          <textarea [(ngModel)]="form.description" [disabled]="isMechanicMode" rows="3" class="textarea"></textarea>
         </div>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label class="text-sm font-semibold text-slate-700">
+          <label class="text-sm font-semibold text-content-secondary">
             Priority
             <custom-select [(ngModel)]="form.priority" [isDisabled]="isMechanicMode" class="mt-1.5 block w-full">
               <custom-option *ngFor="let priority of priorities" [value]="priority">{{ priority }}</custom-option>
             </custom-select>
           </label>
           <div>
-            <label class="mb-1.5 block text-sm font-semibold text-slate-700">
-              ช่างผู้รับผิดชอบ <span class="font-normal text-slate-400 font-sans text-xs">(มอบหมายโดยหัวหน้างาน)</span>
+            <label class="mb-1.5 block text-sm font-semibold text-content-secondary">
+              ช่างผู้รับผิดชอบ <span class="font-normal text-content-muted font-sans text-xs">(มอบหมายโดยหัวหน้างาน)</span>
             </label>
 
             <!-- Mechanic Mode Read-Only View -->
-            <div *ngIf="isMechanicMode" class="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 shadow-2xs">
+            <div *ngIf="isMechanicMode" class="rounded-card border border-line bg-surface-muted p-3 shadow-2xs">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <span class="text-sky-600">👨‍🔧</span> ช่างผู้รับผิดชอบ Task นี้
+                <span class="text-xs font-bold uppercase tracking-wider text-content-muted flex items-center gap-1.5">
+                  <span class="text-info">👨‍🔧</span> ช่างผู้รับผิดชอบ Task นี้
                 </span>
-                <span class="rounded-full bg-sky-100/80 px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-sky-800">
+                <span class="rounded-full bg-info-soft px-2.5 py-0.5 font-mono text-xs font-semibold text-info">
                   {{ task?.mechanics?.length || 0 }} คน
                 </span>
               </div>
@@ -66,138 +67,151 @@
               <div *ngIf="task.mechanics?.length" class="flex flex-wrap gap-2">
                 <div
                   *ngFor="let mechanic of task.mechanics"
-                  class="inline-flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 shadow-2xs transition-all hover:border-sky-300"
+                  class="inline-flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-1.5 shadow-2xs transition-all hover:border-info/35"
                 >
-                  <div class="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 font-mono text-[10px] font-bold text-white shadow-2xs">
+                  <div class="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-fill font-mono text-2xs font-semibold text-primary-contrast shadow-2xs">
                     {{ getMechanicInitials(mechanic.mechanicName) }}
                   </div>
                   <div class="min-w-0">
-                    <p class="text-xs font-bold text-slate-900 leading-tight">
+                    <p class="text-xs font-bold text-content leading-tight">
                       {{ mechanic.mechanicName || mechanic.mechanicId }}
                     </p>
-                    <p class="font-mono text-[9px] font-semibold text-slate-400">
+                    <p class="font-mono text-2xs font-semibold text-content-muted">
                       ID: {{ mechanic.mechanicId }}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div *ngIf="!task.mechanics?.length" class="flex items-center gap-2 py-1 text-xs text-slate-400 italic">
+              <div *ngIf="!task.mechanics?.length" class="flex items-center gap-2 py-1 text-xs text-content-muted italic">
                 <span>⚠️</span> ยังไม่ได้ระบุช่างผู้รับผิดชอบสำหรับ Task นี้
               </div>
             </div>
 
-            <!-- Supervisor Mode Interactive Selection View -->
+            <!-- Supervisor Mode shared multi-select -->
             <div *ngIf="!isMechanicMode" class="space-y-2">
-              <!-- Selected Chips Container -->
-              <div class="flex min-h-[44px] flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 text-sm shadow-2xs transition-all focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20">
-                <div
+              <custom-select
+                [(ngModel)]="mechanicIds"
+                [multiple]="true"
+                [isDisabled]="!mechanics.length"
+                placeholder="เลือกช่างผู้รับผิดชอบ"
+                class="block w-full"
+              >
+                <custom-option *ngFor="let mechanic of mechanics" [value]="mechanic.id">
+                  {{ mechanic.firstname || mechanic.publicId }} {{ mechanic.lastname || '' }} · {{ mechanic.publicId }}
+                </custom-option>
+              </custom-select>
+
+              <div *ngIf="mechanicIds.length" class="flex flex-wrap gap-1.5">
+                <span
                   *ngFor="let mechanic of mechanics"
                   [hidden]="!isMechanicSelected(mechanic.id)"
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-950 shadow-2xs"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary-soft px-2.5 py-1 text-xs font-bold text-content shadow-2xs"
                 >
-                  <div class="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-600 font-mono text-[10px] font-bold text-white">
-                    {{ getMechanicInitials(mechanic.firstname || mechanic.publicId) }}
-                  </div>
                   <span>{{ mechanic.firstname || mechanic.publicId }} {{ mechanic.lastname || '' }}</span>
                   <button
                     type="button"
                     (click)="removeMechanic(mechanic.id, $event)"
-                    class="ml-0.5 rounded-md p-0.5 text-indigo-400 hover:bg-indigo-200/60 hover:text-indigo-800 transition-colors"
+                    class="rounded-md p-0.5 text-primary-emphasis hover:bg-primary-soft hover:text-primary-emphasis transition-colors"
                     title="ยกเลิกการเลือก"
                   >
                     ✕
                   </button>
-                </div>
-
-                <span *ngIf="!mechanicIds.length" class="px-2 text-xs text-slate-400">
-                  คลิกเลือกช่างด้านล่าง (เลือกได้หลายคน)
                 </span>
               </div>
-
-              <!-- Available Mechanics List Box -->
-              <div class="max-h-36 overflow-y-auto rounded-2xl border border-slate-200/80 bg-slate-50/70 p-1.5 shadow-inner space-y-1">
-                <div
-                  *ngFor="let mechanic of mechanics"
-                  (click)="toggleMechanic(mechanic.id)"
-                  class="flex cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-xs font-semibold transition-all"
-                  [ngClass]="isMechanicSelected(mechanic.id) ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-100'"
-                >
-                  <div class="flex items-center gap-2.5">
-                    <div
-                      class="flex h-5 w-5 items-center justify-center rounded-md font-mono text-[10px] font-bold"
-                      [ngClass]="isMechanicSelected(mechanic.id) ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
-                    >
-                      {{ getMechanicInitials(mechanic.firstname || mechanic.publicId) }}
-                    </div>
-                    <div>
-                      <p class="font-bold leading-tight">{{ mechanic.firstname || mechanic.publicId }} {{ mechanic.lastname || '' }}</p>
-                      <p class="font-mono text-[9px] opacity-75">ID: {{ mechanic.publicId }}</p>
-                    </div>
-                  </div>
-
-                  <span class="text-sm font-bold">
-                    {{ isMechanicSelected(mechanic.id) ? '✓ Selected' : '+ Add' }}
-                  </span>
-                </div>
-
-                <div *ngIf="!mechanics.length" class="p-3 text-center text-xs text-slate-400 italic">
-                  ไม่มีรายชื่อช่างในระบบ
-                </div>
-              </div>
+              <span *ngIf="!mechanics.length" class="block rounded-xl border border-dashed border-line-strong bg-surface-muted p-3 text-center text-xs text-content-muted">
+                ไม่มีรายชื่อช่างในระบบ
+              </span>
             </div>
           </div>
         </div>
+        <section *ngIf="!isMechanicMode && hasMechanicAssignmentChanged" class="rounded-xl border border-primary/20 bg-primary-soft p-3.5">
+          <label class="block text-sm font-semibold text-content">บันทึกส่งต่องาน <span class="font-normal text-primary-emphasis">(ไม่บังคับ)</span>
+            <textarea [(ngModel)]="form.handoffNote" rows="2" maxlength="1000" class="textarea mt-1.5 resize-y" placeholder="ระบุสิ่งที่ทำแล้ว จุดที่ต้องทำต่อ หรือข้อควรระวัง"></textarea>
+          </label>
+        </section>
+        <section *ngIf="task.assignmentHistory?.length" class="rounded-xl border border-line bg-surface-muted p-3.5">
+          <h3 class="text-sm font-bold text-content">ประวัติมอบหมายและส่งต่องาน</h3>
+          <div class="mt-3 space-y-3">
+            <div *ngFor="let change of task.assignmentHistory | slice:-5" class="border-l-2 border-primary/35 pl-3">
+              <p class="text-xs font-semibold text-content-secondary">{{ change.changedAt | date:'dd/MM/yyyy HH:mm' }} · {{ change.changedBy }}</p>
+              <p class="mt-1 text-xs text-content-secondary">จาก {{ formatMechanics(change.previousMechanics) }} → {{ formatMechanics(change.nextMechanics) }}</p>
+              <p *ngIf="change.handoffNote" class="mt-1 whitespace-pre-wrap text-xs text-content-secondary">{{ change.handoffNote }}</p>
+            </div>
+          </div>
+        </section>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label class="text-sm font-semibold text-slate-700">
+          <label class="text-sm font-semibold text-content-secondary">
             กลุ่มงาน
             <custom-select [(ngModel)]="form.parentTaskNo" [isDisabled]="isMechanicMode" placeholder="ไม่จัดกลุ่มงาน" class="mt-1.5 block w-full">
               <custom-option value="">ไม่จัดกลุ่มงาน</custom-option>
               <custom-option *ngFor="let group of taskGroups" [value]="group.taskNo" [disabled]="group.taskNo === task.taskNo">{{ group.title }} · {{ group.taskNo }}</custom-option>
             </custom-select>
           </label>
-          <label class="flex items-center gap-2 self-end rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-700" [ngClass]="{ 'bg-slate-100/90 text-slate-500 cursor-not-allowed': isMechanicMode }">
-            <input [(ngModel)]="form.isRequired" [disabled]="isMechanicMode" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 disabled:opacity-60 disabled:cursor-not-allowed" /> ต้องเสร็จก่อนส่ง QC
+          <label class="flex items-center gap-2 self-end rounded-xl border border-line bg-surface px-3.5 py-3 text-sm font-semibold text-content-secondary" [ngClass]="{ 'bg-surface-muted text-content-muted cursor-not-allowed': isMechanicMode }">
+            <input [(ngModel)]="form.isRequired" [disabled]="isMechanicMode" type="checkbox" class="h-4 w-4 rounded border-line-strong text-primary-emphasis disabled:opacity-60 disabled:cursor-not-allowed" /> ต้องเสร็จก่อนส่ง QC
           </label>
         </div>
       </section>
 
-      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h4 class="border-b border-slate-100 pb-3 text-xs font-bold uppercase tracking-wider text-slate-500">เวลาและความคืบหน้า</h4>
+      <section class="space-y-4 rounded-card border border-line bg-surface p-4 shadow-sm">
+        <h4 class="border-b border-line pb-3 text-xs font-bold uppercase tracking-wider text-content-muted">เวลาและความคืบหน้า</h4>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label class="text-sm font-semibold text-slate-700">
-            เวลาประเมิน (นาที)
-            <input [(ngModel)]="form.estimateMinute" [disabled]="isMechanicMode" type="number" min="0" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100/90 disabled:text-slate-600 disabled:cursor-not-allowed" />
-          </label>
-          <label class="text-sm font-semibold text-slate-700">
-            เวลาที่ใช้จริง (นาที)
-            <input [(ngModel)]="form.actualMinute" type="number" min="0" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
-          </label>
-          <label class="text-sm font-semibold text-slate-700">
+          <div class="text-sm font-semibold text-content-secondary">
+            เวลาประเมิน
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="relative min-w-0 flex-1">
+                <input [ngModel]="estimateHoursPart" (ngModelChange)="setDuration('estimateMinute', $event, estimateRemainderPart)" [disabled]="isMechanicMode" type="number" min="0" step="1" aria-label="เวลาประเมิน ชั่วโมง" class="input pr-12" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">ชม.</span>
+              </div>
+              <span class="text-content-muted" aria-hidden="true">+</span>
+              <div class="relative min-w-0 flex-1">
+                <input [ngModel]="estimateRemainderPart" (ngModelChange)="setDuration('estimateMinute', estimateHoursPart, $event)" [disabled]="isMechanicMode" type="number" min="0" max="59" step="15" aria-label="เวลาประเมิน นาที" class="input pr-14" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">นาที</span>
+              </div>
+            </div>
+            <span class="mt-1 block text-xs font-normal text-content-muted">รวม {{ formatDuration(form.estimateMinute) }}</span>
+          </div>
+          <div class="text-sm font-semibold text-content-secondary">
+            เวลาที่ใช้จริง
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="relative min-w-0 flex-1">
+                <input [ngModel]="actualHoursPart" (ngModelChange)="setDuration('actualMinute', $event, actualRemainderPart)" type="number" min="0" step="1" aria-label="เวลาที่ใช้จริง ชั่วโมง" class="input pr-12" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">ชม.</span>
+              </div>
+              <span class="text-content-muted" aria-hidden="true">+</span>
+              <div class="relative min-w-0 flex-1">
+                <input [ngModel]="actualRemainderPart" (ngModelChange)="setDuration('actualMinute', actualHoursPart, $event)" type="number" min="0" max="59" step="15" aria-label="เวลาที่ใช้จริง นาที" class="input pr-14" />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">นาที</span>
+              </div>
+            </div>
+            <span class="mt-1 block text-xs font-normal text-content-muted">รวม {{ formatDuration(form.actualMinute) }}</span>
+          </div>
+          <label class="text-sm font-semibold text-content-secondary">
             กำหนดเริ่มงาน
-            <input [(ngModel)]="form.plannedStartDate" [disabled]="isMechanicMode" type="datetime-local" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100/90 disabled:text-slate-600 disabled:cursor-not-allowed" />
+            <input [(ngModel)]="form.plannedStartDate" [disabled]="isMechanicMode" type="datetime-local" class="input mt-1.5" />
           </label>
-          <label class="text-sm font-semibold text-slate-700">
+          <label class="text-sm font-semibold text-content-secondary">
             กำหนดเสร็จงาน
-            <input [(ngModel)]="form.plannedFinishDate" [disabled]="isMechanicMode" type="datetime-local" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100/90 disabled:text-slate-600 disabled:cursor-not-allowed" />
+            <input [(ngModel)]="form.plannedFinishDate" [disabled]="isMechanicMode" type="datetime-local" class="input mt-1.5" />
           </label>
         </div>
         <div>
-          <div class="flex items-center justify-between"><label class="text-sm font-semibold text-slate-700">ความคืบหน้า</label><span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">{{ form.progress || 0 }}%</span></div>
+          <div class="flex items-center justify-between"><label class="text-sm font-semibold text-content-secondary">ความคืบหน้า</label><span class="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary-emphasis">{{ form.progress || 0 }}%</span></div>
           <input [(ngModel)]="form.progress" type="range" min="0" max="100" class="mt-3 w-full accent-indigo-600" />
-          <input [(ngModel)]="form.progress" type="number" min="0" max="100" class="mt-2 w-24 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+          <input [(ngModel)]="form.progress" type="number" min="0" max="100" class="input mt-2 w-24" />
         </div>
       </section>
 
       <section>
-        <label class="mb-1 block text-sm font-semibold text-slate-700">หมายเหตุภายใน</label>
-        <textarea [(ngModel)]="form.remark" rows="3" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" placeholder="ระบุหมายเหตุหรือข้อสังเกตของงาน"></textarea>
+        <label class="mb-1 block text-sm font-semibold text-content-secondary">หมายเหตุภายใน</label>
+        <textarea [(ngModel)]="form.remark" rows="3" class="textarea" placeholder="ระบุหมายเหตุหรือข้อสังเกตของงาน"></textarea>
       </section>
     </div>
 
-    <div class="flex flex-shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4">
-      <button type="button" (click)="close.emit()" [disabled]="isSubmitting" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50">ยกเลิก</button>
-      <button type="button" (click)="onSave()" [disabled]="isSubmitting || !form.title?.trim()" class="rounded-xl bg-[#374870] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2d3b5e] disabled:cursor-not-allowed disabled:opacity-50">{{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึกการแก้ไข' }}</button>
+    <div class="flex flex-shrink-0 justify-end gap-3 border-t border-line bg-surface px-6 py-4">
+      <button type="button" (click)="close.emit()" [disabled]="isSubmitting" class="btn btn-secondary">ยกเลิก</button>
+      <button type="button" (click)="onSave()" [disabled]="isSubmitting || !form.title?.trim()" class="btn btn-primary">{{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึกการแก้ไข' }}</button>
     </div>
   </div>
 </div>

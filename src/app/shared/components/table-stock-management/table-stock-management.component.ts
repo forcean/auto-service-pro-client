@@ -16,6 +16,8 @@ import {
 import { ITableHeader } from '../../interface/table-user-management.interface';
 import { ITableHeaderStock } from '../../interface/table-stock-management.interface';
 
+import { ArrowDown, ArrowUp, Eye, RefreshCw } from 'lucide-angular';
+
 @Component({
   selector: 'app-table-stock-management',
   standalone: false,
@@ -33,6 +35,8 @@ export class TableStockManagementComponent implements OnInit, OnChanges {
   @Output() sortEmit = new EventEmitter<string[]>();
   @Output() changePage = new EventEmitter<PaginationModel>();
   @Output() viewDetail = new EventEmitter<IStockMovement>();
+
+  readonly icons = { in: ArrowDown, out: ArrowUp, adjust: RefreshCw, view: Eye };
 
   sortField = '';
   sortDirection: 'asc' | 'desc' = 'asc';

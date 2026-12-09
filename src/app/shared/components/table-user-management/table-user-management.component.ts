@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import moment from 'moment';
+import { Eye, KeyRound } from 'lucide-angular';
 import { PaginationModel } from '../../interface/pagination.model';
 import { ITableHeader, IUserResultData } from '../../interface/table-user-management.interface';
 
@@ -20,6 +21,8 @@ export class TableUserManagementComponent implements OnChanges {
   @Input() sort: string = '';
   @Input() isLoading: boolean = false;
   @Input() isResetPassword: boolean = false;
+
+  readonly icons = { view: Eye, reset: KeyRound };
   @Input() isViewUser: boolean = false;
 
   @Output() sortEmit = new EventEmitter<string[]>();
@@ -80,7 +83,7 @@ export class TableUserManagementComponent implements OnChanges {
   }
 
   getStatusClass(status: boolean): string {
-    return status ? 'badge-active' : 'badge-inactive';
+    return status ? 'badge-success' : 'badge-danger';
   }
 
   onPageChange(e: PaginationModel) {

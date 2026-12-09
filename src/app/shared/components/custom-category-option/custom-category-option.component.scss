@@ -1,40 +1,21 @@
-@tailwind components;
-@import '../../../../assets/styles/variables';
-@import '../../../../assets/styles/color';
-
 .category-option {
-  font-size: $font-size-20;
+  @apply text-sm;
 }
 
-// .row {
-//     display: flex;
-//     align-items: center;
-//     gap: 6px;
-//     padding: 6px 8px;
-//     border-radius: 8px;
-//     cursor: pointer;
-
-//     &:hover {
-//         background: #f6f7f8;
-//     }
-// }
-
 .caret {
-  width: 16px;
-  font-size: 18px;
-  color: #64748b;
+  @apply w-4 text-base leading-none text-content-muted;
 }
 
 .label {
-  color: #00162b;
+  @apply text-content;
 }
 
 .parent {
-  font-weight: 600;
+  @apply font-semibold;
 }
 
 .leaf {
-  font-weight: 500;
+  @apply font-medium;
 }
 
 .indent {
@@ -42,19 +23,9 @@
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  cursor: pointer;
-
-  &:hover {
-    background: #f6f7f8;
-  }
+  @apply flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-surface-muted;
 }
 
 .label.selected {
-  font-weight: 600;
-  color: #2563eb;
+  @apply font-semibold text-primary-emphasis;
 }

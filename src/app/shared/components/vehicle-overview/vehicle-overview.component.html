@@ -1,41 +1,41 @@
 <div class="space-y-5">
   <!-- 1. KPI Cards Summary -->
-  <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-3">
     <!-- Total Visits -->
     <div
-      class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center gap-3 min-w-0"
+      class="bg-surface p-3.5 sm:p-4 rounded-xl border border-line shadow-sm flex items-center gap-3 min-w-0"
     >
       <div
-        class="w-10 h-10 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center flex-shrink-0 border border-slate-200/50"
+        class="w-10 h-10 bg-surface-muted text-content-secondary rounded-lg flex items-center justify-center flex-shrink-0 border border-line"
       >
-        <i-lucide name="wrench" class="h-4.5 w-4.5"></i-lucide>
+        <lucide-icon name="wrench" class="h-5 w-5"></lucide-icon>
       </div>
       <div class="min-w-0 flex-1">
         <span
-          class="text-[12px] font-bold text-slate-400 uppercase tracking-wider block truncate"
+          class="text-xs font-bold text-content-muted uppercase tracking-wider block truncate"
         >Total Visits</span>
-        <h4 class="text-sm sm:text-base font-black text-slate-900 truncate">
+        <h4 class="text-sm sm:text-base font-semibold text-content truncate">
           {{ formatNumber(overviewData?.kpi?.totalVisits || 0) }} 
-          <span class="text-xs font-semibold text-slate-400">ครั้ง</span>
+          <span class="text-xs font-semibold text-content-muted">ครั้ง</span>
         </h4>
       </div>
     </div>
 
     <!-- Total Spend (ซ่อน/แสดง ตามสิทธิ์การเงิน) -->
     <div
-      class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center gap-3 min-w-0"
+      class="bg-surface p-3.5 sm:p-4 rounded-xl border border-line shadow-sm flex items-center gap-3 min-w-0"
       *ngIf="canViewFinancials"
     >
       <div
-        class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center flex-shrink-0 border border-emerald-100"
+        class="w-10 h-10 bg-primary-soft text-primary-emphasis rounded-lg flex items-center justify-center flex-shrink-0 border border-primary/25"
       >
-        <i-lucide name="wallet" class="h-4.5 w-4.5"></i-lucide>
+        <lucide-icon name="wallet" class="h-5 w-5"></lucide-icon>
       </div>
       <div class="min-w-0 flex-1">
         <span
-          class="text-[12px] font-bold text-slate-400 uppercase tracking-wider block truncate"
+          class="text-xs font-bold text-content-muted uppercase tracking-wider block truncate"
         >Total Spend</span>
-        <h4 class="text-sm sm:text-base font-black text-slate-900 truncate">
+        <h4 class="text-sm sm:text-base font-semibold text-content truncate">
           ฿{{ formatNumber(overviewData?.kpi?.totalSpend || 0) }}
         </h4>
       </div>
@@ -43,18 +43,18 @@
 
     <!-- Last Visit -->
     <div
-      class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center gap-3 min-w-0"
+      class="bg-surface p-3.5 sm:p-4 rounded-xl border border-line shadow-sm flex items-center gap-3 min-w-0"
     >
       <div
-        class="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 border border-blue-100"
+        class="w-10 h-10 bg-info-soft text-info rounded-lg flex items-center justify-center flex-shrink-0 border border-info/20"
       >
-        <i-lucide name="calendar-check" class="h-4.5 w-4.5"></i-lucide>
+        <lucide-icon name="calendar-check" class="h-5 w-5"></lucide-icon>
       </div>
       <div class="min-w-0 flex-1">
         <span
-          class="text-[12px] font-bold text-slate-400 uppercase tracking-wider block truncate"
+          class="text-xs font-bold text-content-muted uppercase tracking-wider block truncate"
         >Last Visit</span>
-        <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+        <h4 class="text-xs sm:text-sm font-semibold text-content truncate">
           {{ overviewData?.kpi?.lastVisitDate || '-' }}
         </h4>
       </div>
@@ -62,20 +62,20 @@
 
     <!-- Open WO -->
     <div
-      class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center gap-3 min-w-0"
+      class="bg-surface p-3.5 sm:p-4 rounded-xl border border-line shadow-sm flex items-center gap-3 min-w-0"
     >
       <div
-        class="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center flex-shrink-0 border border-amber-100"
+        class="w-10 h-10 bg-warning-soft text-warning rounded-lg flex items-center justify-center flex-shrink-0 border border-warning/20"
       >
-        <i-lucide name="folder-open" class="h-4.5 w-4.5"></i-lucide>
+        <lucide-icon name="folder-open" class="h-5 w-5"></lucide-icon>
       </div>
       <div class="min-w-0 flex-1">
         <span
-          class="text-[12px] font-bold text-slate-400 uppercase tracking-wider block truncate"
+          class="text-xs font-bold text-content-muted uppercase tracking-wider block truncate"
         >Open WO</span>
-        <h4 class="text-sm sm:text-base font-black text-slate-900 truncate">
+        <h4 class="text-sm sm:text-base font-semibold text-content truncate">
           {{ overviewData?.kpi?.openWorkOrdersCount || 0 }} 
-          <span class="text-xs font-semibold text-slate-400">รายการ</span>
+          <span class="text-xs font-semibold text-content-muted">รายการ</span>
         </h4>
       </div>
     </div>
@@ -87,76 +87,76 @@
     <div class="space-y-4 min-w-0">
       <!-- Card: Diagnostic Status -->
       <div
-        class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden"
+        class="bg-surface rounded-xl border border-line shadow-sm overflow-hidden"
       >
         <div
-          class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 gap-2"
+          class="p-4 border-b border-line flex justify-between items-center bg-surface-muted gap-2"
         >
           <div class="flex items-center gap-2.5 min-w-0">
             <span
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-100 flex-shrink-0"
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-danger-soft text-danger border border-danger/20 flex-shrink-0"
             >
-              <i-lucide name="activity" class="h-4 w-4"></i-lucide>
+              <lucide-icon name="activity" class="h-4 w-4"></lucide-icon>
             </span>
             <div class="min-w-0">
               <h3
-                class="text-xs font-bold text-slate-900 uppercase tracking-wider truncate"
+                class="text-xs font-bold text-content uppercase tracking-wider truncate"
               >
                 Vehicle Health Diagnostic
               </h3>
-              <p class="text-[12px] font-medium text-slate-400 truncate">
+              <p class="text-xs font-medium text-content-muted truncate">
                 การวิเคราะห์สถานะอะไหล่ล่าสุด
               </p>
             </div>
           </div>
           <div class="text-right flex-shrink-0">
             <span
-              class="text-[12px] font-bold text-slate-400 block uppercase tracking-wider"
+              class="text-xs font-bold text-content-muted block uppercase tracking-wider"
             >Current Mileage</span>
-            <span class="text-xs font-black text-slate-900">
+            <span class="text-xs font-semibold text-content">
               {{ formatNumber(mileage) }}
-              <span class="text-[12px] font-bold text-slate-500">KM</span>
+              <span class="text-xs font-bold text-content-muted">KM</span>
             </span>
           </div>
         </div>
 
         <!-- Render Dynamic Diagnostic Items -->
-        <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+        <div class="divide-y divide-line text-xs sm:text-sm">
           <ng-container *ngIf="overviewData?.healthDiagnostics?.length; else noDiagnostics">
             <div
               *ngFor="let item of overviewData.healthDiagnostics"
-              class="p-3.5 flex items-center justify-between hover:bg-slate-50/60 transition-colors gap-2"
+              class="p-3.5 flex items-center justify-between hover:bg-surface-muted transition-colors gap-2"
             >
               <div class="flex items-center gap-2 min-w-0">
                 <span
                   class="w-2 h-2 rounded-full flex-shrink-0"
                   [ngClass]="{
-                    'bg-rose-500 animate-pulse': item.status === 'OVERDUE',
-                    'bg-rose-500': item.status === 'REPLACE',
-                    'bg-amber-500': item.status === 'DUE_SOON' || item.status === 'FAIR',
-                    'bg-emerald-500': item.status === 'GOOD'
+                    'bg-danger animate-pulse': item.status === 'OVERDUE',
+                    'bg-danger': item.status === 'REPLACE',
+                    'bg-warning': item.status === 'DUE_SOON' || item.status === 'FAIR',
+                    'bg-primary': item.status === 'GOOD'
                   }"
                 ></span>
-                <span class="font-bold text-slate-800 truncate">{{ item.name }}</span>
+                <span class="font-bold text-content truncate">{{ item.name }}</span>
               </div>
 
               <!-- Badge Status Dynamic -->
               <span
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold flex-shrink-0"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold flex-shrink-0"
                 [ngClass]="{
-                  'bg-rose-50 border border-rose-200/60 text-rose-700 font-extrabold uppercase': item.status === 'OVERDUE' || item.status === 'REPLACE',
-                  'bg-amber-50 border border-amber-200/60 text-amber-700': item.status === 'DUE_SOON' || item.status === 'FAIR',
-                  'bg-emerald-50 border border-emerald-200/60 text-emerald-700 font-extrabold uppercase': item.status === 'GOOD'
+                  'bg-danger-soft border border-danger/35 text-danger font-semibold uppercase': item.status === 'OVERDUE' || item.status === 'REPLACE',
+                  'bg-warning-soft border border-warning/35 text-warning': item.status === 'DUE_SOON' || item.status === 'FAIR',
+                  'bg-primary-soft border border-primary/25 text-primary-emphasis font-semibold uppercase': item.status === 'GOOD'
                 }"
               >
-                <i-lucide [name]="getHealthIcon(item.status)" class="h-3.5 w-3.5"></i-lucide>
+                <lucide-icon [name]="getHealthIcon(item.status)" class="h-3.5 w-3.5"></lucide-icon>
                 {{ item.note || item.status }}
               </span>
             </div>
           </ng-container>
 
           <ng-template #noDiagnostics>
-            <div class="p-4 text-center text-slate-400 text-xs">
+            <div class="p-4 text-center text-content-muted text-xs">
               ไม่พบข้อมูลการวิเคราะห์อะไหล่
             </div>
           </ng-template>
@@ -166,35 +166,35 @@
       <!-- Banner: Service Plan -->
       <div
         *ngIf="overviewData?.servicePlan"
-        class="relative overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 p-4 sm:p-5 text-white shadow-md"
+        class="relative overflow-hidden rounded-card border border-primary/25 bg-primary-soft p-4 sm:p-5"
       >
         <div
           class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
         >
           <div class="min-w-0">
             <div
-              class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[12px] font-extrabold uppercase tracking-wider text-emerald-400 border border-emerald-500/20 mb-1.5"
+              class="badge badge-primary mb-1.5 bg-surface uppercase tracking-wider"
             >
-              <i-lucide name="calendar" class="h-3 w-3"></i-lucide>
+              <lucide-icon name="calendar" class="h-3 w-3"></lucide-icon>
               Upcoming Service Plan
             </div>
-            <h3 class="text-sm sm:text-base font-extrabold text-white truncate">
+            <h3 class="truncate text-sm font-semibold text-content sm:text-base">
               รอบเช็คระยะถัดไป: {{ formatNumber(overviewData.servicePlan?.nextMileage) }} KM
             </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">
+            <p class="text-xs text-content-muted mt-0.5">
               {{ overviewData.servicePlan?.description || 'คำนวณจากประวัติและอัตราการใช้งานเฉลี่ยล่าสุด' }}
             </p>
           </div>
 
           <div
-            class="rounded-lg border border-slate-700/60 bg-slate-800/60 backdrop-blur-md px-3 py-2 text-left sm:text-right flex-shrink-0 w-full sm:w-auto"
+            class="w-full shrink-0 rounded-control border border-line bg-surface px-3 py-2 text-left sm:w-auto sm:text-right"
           >
-            <span class="text-[12px] font-bold text-slate-400 uppercase block"
+            <span class="text-xs font-bold text-content-muted uppercase block"
               >ระยะทางที่เหลือ</span
             >
-            <span class="text-base font-black text-emerald-400">
+            <span class="text-base font-semibold tabular-nums text-primary-emphasis">
               {{ formatNumber(overviewData.servicePlan?.remainingKm) }}
-              <span class="text-[12px] font-bold text-slate-300">KM</span>
+              <span class="text-xs font-bold text-content-muted">KM</span>
             </span>
           </div>
         </div>
@@ -204,55 +204,55 @@
     <!-- [RIGHT SIDE] Work Orders, Activity, Invoice, Note -->
     <div class="space-y-4 min-w-0">
       <!-- Card 1: Active Work Order -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+      <div class="bg-surface p-4 rounded-xl border border-line shadow-sm">
         <div
-          class="flex items-center gap-2 border-b border-slate-100 pb-2.5 mb-3"
+          class="flex items-center gap-2 border-b border-line pb-2.5 mb-3"
         >
-          <i-lucide
+          <lucide-icon
             name="settings-2"
-            class="h-4 w-4 text-blue-600 flex-shrink-0"
-          ></i-lucide>
-          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            class="h-4 w-4 text-info flex-shrink-0"
+          ></lucide-icon>
+          <h3 class="text-xs font-bold text-content uppercase tracking-wider">
             Active Work Order
           </h3>
         </div>
 
         <div
           *ngIf="overviewData?.activeWorkOrder; else noActiveWorkOrder"
-          class="p-3 bg-blue-50/40 rounded-lg border border-blue-100/80 flex items-center justify-between gap-3"
+          class="p-3 bg-info-soft rounded-lg border border-info/20 flex items-center justify-between gap-3"
         >
           <div class="min-w-0 flex-1">
-            <span class="text-[11px] font-bold text-blue-600 block">
+            <span class="text-xs font-bold text-info block">
               {{ overviewData.activeWorkOrder?.workOrderNo }}
             </span>
-            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">
+            <p class="text-xs sm:text-sm font-bold text-content truncate">
               {{ overviewData.activeWorkOrder?.title }}
             </p>
           </div>
           <span
-            class="px-2.5 py-1 bg-blue-600 text-white text-[12px] font-extrabold rounded-md shadow-xs whitespace-nowrap flex-shrink-0"
+            class="px-2.5 py-1 bg-info-soft text-info text-xs font-semibold rounded-md whitespace-nowrap flex-shrink-0"
           >
             {{ overviewData.activeWorkOrder?.status }}
           </span>
         </div>
 
         <ng-template #noActiveWorkOrder>
-          <div class="text-center py-3 text-slate-400 text-xs">
+          <div class="text-center py-3 text-content-muted text-xs">
             ไม่มี Work Order ที่กำลังดำเนินการ
           </div>
         </ng-template>
       </div>
 
       <!-- Card 2: Recent Activity -->
-      <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+      <div class="bg-surface p-4 rounded-xl border border-line shadow-sm">
         <div
-          class="flex items-center gap-2 border-b border-slate-100 pb-2.5 mb-3"
+          class="flex items-center gap-2 border-b border-line pb-2.5 mb-3"
         >
-          <i-lucide
+          <lucide-icon
             name="history"
-            class="h-4 w-4 text-slate-500 flex-shrink-0"
-          ></i-lucide>
-          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            class="h-4 w-4 text-content-muted flex-shrink-0"
+          ></lucide-icon>
+          <h3 class="text-xs font-bold text-content uppercase tracking-wider">
             Recent Activity
           </h3>
         </div>
@@ -260,29 +260,29 @@
         <div class="space-y-2">
           <div
             *ngIf="overviewData?.recentActivities?.length"
-            class="text-[12px] font-extrabold text-slate-400 uppercase tracking-wider"
+            class="text-xs font-semibold text-content-muted uppercase tracking-wider"
           >
             {{ overviewData.recentActivities[0]?.date || 'LATEST' }}
           </div>
 
           <div
             *ngIf="overviewData?.recentActivities?.length; else noActivities"
-            class="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium"
+            class="space-y-1.5 text-xs sm:text-sm text-content-secondary font-medium"
           >
             <div 
               *ngFor="let activity of overviewData.recentActivities"
               class="flex items-center gap-2 min-w-0"
             >
-              <i-lucide
+              <lucide-icon
                 name="check-circle-2"
-                class="h-4 w-4 text-emerald-500 flex-shrink-0"
-              ></i-lucide>
+                class="h-4 w-4 text-primary-emphasis flex-shrink-0"
+              ></lucide-icon>
               <span class="truncate">{{ activity.description }}</span>
             </div>
           </div>
 
           <ng-template #noActivities>
-            <div class="text-center py-2 text-slate-400 text-xs">
+            <div class="text-center py-2 text-content-muted text-xs">
               ยังไม่มีประวัติกิจกรรมล่าสุด
             </div>
           </ng-template>
@@ -291,34 +291,34 @@
 
       <!-- Card 3: Recent Invoice (ซ่อน/แสดง ตามสิทธิ์การเงิน) -->
       <div 
-        class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm"
+        class="bg-surface p-4 rounded-xl border border-line shadow-sm"
         *ngIf="canViewFinancials && overviewData?.recentInvoice"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-2.5"
+          class="flex items-center justify-between border-b border-line pb-2.5 mb-2.5"
         >
           <div class="flex items-center gap-2">
-            <i-lucide
+            <lucide-icon
               name="receipt"
-              class="h-4 w-4 text-slate-500 flex-shrink-0"
-            ></i-lucide>
+              class="h-4 w-4 text-content-muted flex-shrink-0"
+            ></lucide-icon>
             <h3
-              class="text-xs font-bold text-slate-900 uppercase tracking-wider"
+              class="text-xs font-bold text-content uppercase tracking-wider"
             >
               Recent Invoice
             </h3>
           </div>
-          <span class="text-xs font-bold text-slate-400">
+          <span class="text-xs font-bold text-content-muted">
             {{ overviewData.recentInvoice?.invoiceNo }}
           </span>
         </div>
 
         <div class="flex justify-between items-center">
           <div>
-            <span class="text-[12px] font-bold text-slate-400 uppercase block"
+            <span class="text-xs font-bold text-content-muted uppercase block"
               >Total Amount</span
             >
-            <span class="text-base sm:text-lg font-black text-slate-900">
+            <span class="text-base sm:text-lg font-semibold text-content">
               ฿{{ formatNumber(overviewData.recentInvoice?.amount) }}
             </span>
           </div>
@@ -326,12 +326,12 @@
           <span
             class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-md border"
             [ngClass]="{
-              'bg-emerald-50 text-emerald-700 border-emerald-100': overviewData.recentInvoice?.status === 'PAID',
-              'bg-amber-50 text-amber-700 border-amber-100': overviewData.recentInvoice?.status === 'UNPAID',
-              'bg-rose-50 text-rose-700 border-rose-100': overviewData.recentInvoice?.status === 'OVERDUE'
+              'bg-primary-soft text-primary-emphasis border-primary/25': overviewData.recentInvoice?.status === 'PAID',
+              'bg-warning-soft text-warning border-warning/20': overviewData.recentInvoice?.status === 'UNPAID',
+              'bg-danger-soft text-danger border-danger/20': overviewData.recentInvoice?.status === 'OVERDUE'
             }"
           >
-            <i-lucide [name]="overviewData.recentInvoice?.status === 'PAID' ? 'check' : 'alert-circle'" class="h-3.5 w-3.5"></i-lucide>
+            <lucide-icon [name]="overviewData.recentInvoice?.status === 'PAID' ? 'check' : 'alert-circle'" class="h-3.5 w-3.5"></lucide-icon>
             {{ overviewData.recentInvoice?.status }}
           </span>
         </div>
@@ -339,20 +339,20 @@
 
       <!-- Card 4: Internal Note (ซ่อน/แสดง ตามสิทธิ์) -->
       <div
-        class="bg-amber-50/60 p-4 rounded-xl border border-amber-200/80 space-y-1"
+        class="bg-warning-soft p-4 rounded-xl border border-warning/35 space-y-1"
         *ngIf="canViewInternalNoteExplicit && overviewData?.internalNote"
       >
         <div
-          class="flex items-center gap-2 text-amber-800 font-extrabold text-xs uppercase tracking-wider"
+          class="flex items-center gap-2 text-warning font-semibold text-xs uppercase tracking-wider"
         >
-          <i-lucide
+          <lucide-icon
             name="sticky-note"
-            class="h-4 w-4 text-amber-600 flex-shrink-0"
-          ></i-lucide>
+            class="h-4 w-4 text-warning flex-shrink-0"
+          ></lucide-icon>
           <span>Internal Note / บันทึกช่าง</span>
         </div>
         <p
-          class="text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed pt-1"
+          class="text-xs sm:text-sm text-content font-semibold leading-relaxed pt-1"
         >
           "{{ overviewData.internalNote }}"
         </p>

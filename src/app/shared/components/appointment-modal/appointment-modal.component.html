@@ -1,0 +1,391 @@
+<div
+  class="fixed inset-0 z-[1000] grid place-items-center bg-overlay/50 p-4 backdrop-blur-sm max-sm:items-end max-sm:p-0"
+  (click)="close($event)"
+>
+<section
+    class="flex max-h-[min(46rem,calc(100dvh-2rem))] w-full max-w-2xl flex-col overflow-hidden rounded-[1.15rem] bg-surface shadow-[0_24px_64px_rgba(15,23,42,.28)] max-sm:max-h-[calc(100dvh-.5rem)] max-sm:rounded-b-none max-sm:rounded-t-[1.2rem]"
+    role="dialog"
+    (keydown.escape)="close()"
+    aria-modal="true"
+    aria-labelledby="appointment-modal-title"
+  >
+    <div class="mx-auto mt-2 block h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" aria-hidden="true"></div>
+    <header
+      class="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4 max-sm:px-5 max-sm:pb-3 max-sm:pt-3 sm:px-6"
+    >
+      <div>
+        <p class="text-xs font-semibold text-info">
+          {{ editingAppointment ? "แก้ไขนัดหมาย" : "เพิ่มนัดหมายใหม่" }}
+        </p>
+        <h2
+          id="appointment-modal-title"
+          class="mt-1 text-xl font-bold text-content"
+        >
+          {{ appointmentTypeLabels[form.appointmentType] }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        (click)="close()"
+        [disabled]="isSaving"
+        class="grid h-9 w-9 place-items-center rounded-lg text-xl text-content-muted transition hover:bg-surface-muted hover:text-content-secondary"
+        aria-label="ปิด"
+      >
+        ×
+      </button>
+    </header>
+
+    <form class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 max-sm:px-5 max-sm:py-4 sm:px-6" (ngSubmit)="submit()">
+      <div
+        *ngIf="editingAppointment?.status === 'CHECKED_IN'"
+        class="flex items-center gap-3 rounded-xl bg-info-soft px-3.5 py-3 text-sm text-content"
+      >
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-lg bg-info-soft font-semibold text-info"
+          >{{ editingAppointment?.queueNumber }}</span
+        >
+        <span
+          >เช็กอินแล้วเมื่อ
+          {{
+            formatAppointmentTime(
+              editingAppointment!.checkInAt || editingAppointment!.updatedAt
+            )
+          }}
+          น.</span
+        >
+      </div>
+
+      <div
+        class="rounded-xl border border-info/20 bg-info-soft px-3.5 py-3 text-sm text-content"
+      >
+        <p class="font-bold">
+          กำหนดการนี้:
+          {{ appointmentTypeLabels[form.appointmentType] }}
+        </p>
+        <p class="mt-1 text-xs leading-5 text-info">
+          {{ appointmentTypeDescriptions[form.appointmentType] }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="block text-[0.8125rem] font-semibold text-content-secondary sm:col-span-2"
+          >ขั้นตอนที่ 1 · เลือกประเภทกำหนดการ
+          <span class="text-danger">*</span>
+          <ng-container *ngIf="fixedAppointmentType; else appointmentTypeSelector">
+            <div
+              class="mt-1.5 flex min-h-11 items-center justify-between rounded-xl border border-line-strong bg-surface-muted px-4 text-[0.92rem] text-content-secondary"
+              role="status"
+              aria-disabled="true"
+            >
+              <span>{{ appointmentTypeLabels[fixedAppointmentType] }}</span>
+              <span class="rounded-full bg-line px-2 py-0.5 text-xs font-semibold text-content-muted">ล็อกตามขั้นตอน</span>
+            </div>
+          </ng-container>
+          <ng-template #appointmentTypeSelector>
+            <custom-select
+              [(ngModel)]="form.appointmentType"
+              (ngModelChange)="appointmentTypeChanged.emit()"
+              name="appointmentType"
+              placeholder="เลือกประเภทกำหนดการ"
+              dropdownName="appointment-type"
+              [isDisabled]="editingAppointment?.status === 'CHECKED_IN'"
+              class="mt-1.5 block"
+            >
+              <custom-option value="CUSTOMER_APPOINTMENT">นัดหมายลูกค้า</custom-option>
+              <custom-option value="VEHICLE_DROPOFF">รับรถเข้า</custom-option>
+              <custom-option value="VEHICLE_PICKUP">นัดลูกค้ารับรถ</custom-option>
+            </custom-select>
+          </ng-template>
+          <span class="mt-1 block text-xs font-normal text-content-muted"
+            >เฉพาะ "รับรถเข้า" ที่เช็กอินและรับหมายเลขคิวได้</span
+          >
+        </div>
+        <label class="block text-[0.8125rem] font-semibold text-content-secondary sm:col-span-2"
+          >ชื่อลูกค้า <span class="text-danger">*</span>
+          <input
+            [(ngModel)]="form.customerName"
+            name="customerName"
+            required
+            autocomplete="name"
+            class="input mt-1.5"
+            placeholder="ชื่อ-นามสกุล"
+          />
+        </label>
+        <label class="block text-[0.8125rem] font-semibold text-content-secondary"
+          >เบอร์โทร <span class="text-danger">*</span>
+          <div class="flex gap-2">
+            <input
+              [(ngModel)]="form.phoneNumber"
+              name="phoneNumber"
+              required
+              inputmode="tel"
+              class="input mt-1.5"
+              placeholder="08x-xxx-xxxx"
+            /><a
+              *ngIf="form.phoneNumber"
+              [href]="'tel:' + form.phoneNumber"
+              class="inline-flex shrink-0 items-center rounded-xl border border-info/35 px-3 text-xs font-semibold text-info hover:bg-info-soft"
+              >โทร</a
+            >
+          </div>
+        </label>
+        <label class="block text-[0.8125rem] font-semibold text-content-secondary"
+          >{{ appointmentTypeLabels[form.appointmentType] }} —
+          วันและเวลา <span class="text-danger">*</span>
+          <input
+            [(ngModel)]="form.appointmentAt"
+            name="appointmentAt"
+            type="datetime-local"
+            required
+            class="input mt-1.5"
+          />
+        </label>
+        <div
+          class="sm:col-span-2 rounded-xl border border-line bg-surface-muted px-3.5 py-3"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-content">
+                รายละเอียดรถและงาน
+              </p>
+              <p class="mt-0.5 truncate text-xs text-content-muted">
+                {{ form.serviceType || "ยังไม่ระบุงาน" }} ·
+                {{ form.durationMinutes }} นาที
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="toggleAdvanced.emit()"
+              class="btn btn-secondary btn-sm shrink-0"
+            >
+              {{ showAdvancedFields ? "ซ่อน" : "แก้ไข" }}
+            </button>
+          </div>
+          <p *ngIf="!showAdvancedFields" class="mt-2 text-xs text-content-muted">
+            เพิ่มทะเบียนรถ, ประเภทบริการ, ระยะเวลา, การแจ้งลูกค้า
+            และหมายเหตุได้จากปุ่ม "แก้ไข"
+          </p>
+        </div>
+
+        <ng-container *ngIf="showAdvancedFields">
+          <label class="block text-[0.8125rem] font-semibold text-content-secondary sm:col-span-2"
+            >ประเภทบริการ <span class="text-danger">*</span>
+            <input
+              [(ngModel)]="form.serviceType"
+              name="serviceType"
+              required
+              class="input mt-1.5"
+              placeholder="เช่น เปลี่ยนน้ำมันเครื่อง"
+            />
+          </label>
+          <div class="block text-[0.8125rem] font-semibold text-content-secondary"
+            >ทะเบียนรถ
+            <span
+              *ngIf="form.appointmentType === 'VEHICLE_PICKUP'"
+              class="text-danger"
+              >*</span
+            >
+            <div class="mt-1.5 flex gap-2">
+              <div class="relative min-w-0 flex-1" (focusout)="onLicensePlateFocusOut($event)">
+                <app-license-plate-input
+                  [(ngModel)]="form.licensePlate"
+                  name="licensePlate"
+                  [required]="form.appointmentType === 'VEHICLE_PICKUP'"
+                  (ngModelChange)="onLicensePlateModelChanged($event)"
+                ></app-license-plate-input>
+                <div
+                  *ngIf="vehicleSuggestions.length"
+                  class="absolute left-0 right-0 top-full z-[1100] mt-1 max-h-56 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-[0_12px_30px_rgba(15,23,42,.16)]"
+                >
+                  <button
+                    *ngFor="let vehicle of vehicleSuggestions"
+                    type="button"
+                    class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-info-soft"
+                    (mousedown)="vehicleSelected.emit(vehicle)"
+                  >
+                    <span class="min-w-0">
+                      <span class="block truncate text-sm font-bold text-content">{{ vehicle.licensePlate }} <span class="font-medium text-content-muted">({{ vehicle.province | province}})</span></span>
+                      <span class="block truncate text-xs text-content-muted">{{ vehicle.firstname }} {{ vehicle.lastname }} · {{ vehicle.phoneNumber }}</span>
+                    </span>
+                    <span class="shrink-0 text-xs font-semibold text-info">เลือก</span>
+                  </button>
+                </div>
+              </div>
+              <button type="button" (click)="lookupVehicleRequested.emit()" [disabled]="vehicleLookupState === 'loading'" class="shrink-0 rounded-xl border border-info/35 px-3 text-xs font-semibold text-info hover:bg-info-soft disabled:opacity-50">ค้นหา</button>
+            </div>
+            <span *ngIf="isLicensePlateIncomplete" class="mt-1 block text-xs font-normal text-danger" role="alert">กรอกทะเบียนให้ครบทั้งส่วนหน้าและส่วนหลัง</span>
+            <span *ngIf="isVehicleSearchLoading" class="mt-1 block text-xs font-normal text-content-muted">กำลังค้นหาทะเบียนในระบบ...</span>
+            <span *ngIf="vehicleLookupMessage" class="mt-1 block text-xs font-normal" [class.text-success]="vehicleLookupState === 'found'" [class.text-warning]="vehicleLookupState === 'not-found'" [class.text-content-muted]="vehicleLookupState === 'loading' || vehicleLookupState === 'error'">{{ vehicleLookupMessage }}</span>
+          </div>
+          <div class="block text-[0.8125rem] font-semibold text-content-secondary"
+            >จังหวัด
+            <custom-select
+              [(ngModel)]="form.province"
+              name="province"
+              (ngModelChange)="lookupVehicleRequested.emit()"
+              placeholder="เลือกจังหวัด (ไม่บังคับ)"
+              dropdownName="appointment-province"
+              class="mt-1.5 block"
+            >
+              <custom-option value="">ไม่ระบุจังหวัด</custom-option>
+              <custom-option *ngFor="let province of provinces" [value]="province.code">{{ province.nameTH }}</custom-option>
+            </custom-select>
+          </div>
+          <label
+            *ngIf="form.appointmentType === 'VEHICLE_PICKUP'"
+            class="block text-[0.8125rem] font-semibold text-content-secondary sm:col-span-2"
+            >เลขที่ใบงานสำหรับส่งมอบ <span class="text-danger">*</span>
+            <input
+              [(ngModel)]="form.workOrderNo"
+              name="workOrderNo"
+              required
+              class="input mt-1.5 font-mono"
+              placeholder="เช่น WO-20261105-001"
+            />
+          </label>
+          <label class="block text-[0.8125rem] font-semibold text-content-secondary sm:col-span-2">
+            <span>ระยะเวลา <span class="text-danger">*</span></span>
+            <div class="mt-1.5 flex max-w-xl items-center gap-2">
+              <div class="relative min-w-0 flex-1">
+                <input
+                  [ngModel]="durationHoursPart"
+                  (ngModelChange)="setDurationParts($event, durationRemainderPart)"
+                  name="durationHours"
+                  type="number"
+                  min="0"
+                  step="1"
+                  class="input pr-12"
+                  aria-label="ชั่วโมง"
+                />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">ชม.</span>
+              </div>
+              <span class="text-sm font-semibold text-content-muted" aria-hidden="true">+</span>
+              <div class="relative min-w-0 flex-1">
+                <input
+                  [ngModel]="durationRemainderPart"
+                  (ngModelChange)="setDurationParts(durationHoursPart, $event)"
+                  name="durationRemainderMinutes"
+                  type="number"
+                  min="0"
+                  max="59"
+                  step="15"
+                  class="input pr-14"
+                  aria-label="นาทีที่เหลือ"
+                />
+                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">นาที</span>
+              </div>
+            </div>
+            <span *ngIf="isLicensePlateIncomplete" class="mt-1 block text-xs font-normal text-danger" role="alert">กรอกทะเบียนให้ครบทั้งส่วนหน้าและส่วนหลัง</span>
+            <input type="hidden" [(ngModel)]="form.durationMinutes" name="durationMinutes" />
+            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="mr-1 font-medium text-content-muted">รวม {{ formatDuration(form.durationMinutes) }}</span>
+              <button
+                *ngFor="let preset of durationPresets"
+                type="button"
+                class="btn btn-secondary"
+                [class.border-info]="form.durationMinutes === preset"
+                [class.bg-info-soft]="form.durationMinutes === preset"
+                [class.text-info]="form.durationMinutes === preset"
+                (click)="setDurationPreset(preset)"
+              >{{ formatDurationShort(preset) }}</button>
+            </div>
+          </label>
+          <div *ngIf="editingAppointment" class="block text-[0.8125rem] font-semibold text-content-secondary"
+            >สถานะนัดหมาย
+            <custom-select
+              [(ngModel)]="form.status"
+              name="status"
+              placeholder="เลือกสถานะ"
+              dropdownName="appointment-status"
+              class="mt-1.5 block"
+            >
+              <custom-option value="BOOKED">นัดหมาย</custom-option>
+              <custom-option value="CHECKED_IN" [disabled]="editingAppointment.status !== 'CHECKED_IN'">เช็กอินแล้ว</custom-option>
+              <custom-option value="COMPLETED" [disabled]="getAppointmentType(editingAppointment!) === 'VEHICLE_PICKUP'">เสร็จสิ้น</custom-option>
+              <custom-option value="NO_SHOW">ไม่มาตามนัด</custom-option>
+              <custom-option value="CANCELLED">ยกเลิก</custom-option>
+            </custom-select>
+          </div>
+          <div class="block text-[0.8125rem] font-semibold text-content-secondary" [class.sm:col-span-2]="!editingAppointment"
+            >ผลการแจ้งลูกค้า (Manual)
+            <custom-select
+              [(ngModel)]="form.notificationStatus"
+              name="notificationStatus"
+              placeholder="เลือกผลการแจ้ง"
+              dropdownName="appointment-notification"
+              class="mt-1.5 block"
+            >
+              <custom-option value="NOT_NOTIFIED">ยังไม่ได้แจ้ง</custom-option>
+              <custom-option value="CALLED">โทรแจ้งแล้ว</custom-option>
+              <custom-option value="MESSAGE_SENT">ส่งข้อความแล้ว</custom-option>
+            </custom-select>
+          </div>
+        </ng-container>
+      </div>
+      <label *ngIf="showAdvancedFields" class="block text-[0.8125rem] font-semibold text-content-secondary"
+        >หมายเหตุ
+        <textarea
+          [(ngModel)]="form.note"
+          name="note"
+          rows="3"
+          class="textarea mt-1.5 resize-y"
+          placeholder="เช่น ลูกค้ารอที่อู่ / ต้องการรอรับรถก่อน 17:00 น."
+        ></textarea>
+      </label>
+    </form>
+
+    <footer
+      class="flex shrink-0 flex-col-reverse gap-2 border-t border-line bg-surface-muted px-5 py-4 max-sm:px-5 max-sm:pb-[max(.8rem,env(safe-area-inset-bottom))] max-sm:pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+    >
+      <button
+        *ngIf="
+          editingAppointment?.status === 'BOOKED' &&
+          editingAppointment &&
+          getAppointmentType(editingAppointment) === 'VEHICLE_DROPOFF'
+        "
+        type="button"
+        (click)="checkInRequested.emit(editingAppointment!)"
+        [disabled]="isSaving"
+        class="btn btn-primary"
+      >
+        เช็กอิน / ออกคิว
+      </button>
+      <button
+        *ngIf="editingAppointment?.status === 'BOOKED' && getAppointmentType(editingAppointment!) === 'VEHICLE_PICKUP' && editingAppointment?.workOrderNo"
+        type="button"
+        (click)="completePickupRequested.emit(editingAppointment!)"
+        [disabled]="isSaving"
+        class="btn btn-primary"
+      >
+        ส่งมอบรถ / ปิดใบงาน
+      </button>
+      <span
+        *ngIf="
+          editingAppointment?.status !== 'BOOKED' ||
+          (editingAppointment &&
+            getAppointmentType(editingAppointment) !== 'VEHICLE_DROPOFF')
+        "
+        class="hidden sm:block"
+      ></span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          (click)="close()"
+          [disabled]="isSaving"
+          class="btn btn-secondary"
+        >
+          ยกเลิก
+        </button>
+        <button
+          type="button"
+          (click)="submit()"
+          [disabled]="isSaving"
+          class="btn btn-primary"
+        >
+          {{ isSaving ? "กำลังบันทึก..." : "บันทึกนัดหมาย" }}
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
+

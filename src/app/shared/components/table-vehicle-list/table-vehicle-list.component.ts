@@ -13,6 +13,7 @@ import {
   IVehicleKey,
   IVehicleResultData,
 } from '../../interface/table-vehicle.interface';
+import { Eye, Pencil, Trash2 } from 'lucide-angular';
 import { VEHICLE_STATUS_OPTIONS } from '../../constant/vehicle-status.constant';
 import { EVehicleStatus } from '../../enum/vehicle.enum';
 
@@ -44,6 +45,8 @@ export class TableVehicleListComponent implements OnChanges {
   sortField: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
   paginationOption: number[] = [10, 15, 20, 30, 40, 50];
+
+  readonly icons = { view: Eye, edit: Pencil, remove: Trash2 };
 
   readonly statusMap = new Map(
     VEHICLE_STATUS_OPTIONS.map((item) => [item.value, item]),

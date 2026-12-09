@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { IAllocatablePartIssue } from '../../interface/purchase-order.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -34,6 +35,12 @@ export class ReceiveStockModalService implements OnDestroy {
 
 type ReceiveStockModalOption = {
   title?: string;
+  productId?: string;
+  productSku?: string;
+  productName?: string;
+  maxQuantity?: number;
+  purchaseOrderNo?: string;
+  allocatableIssues?: IAllocatablePartIssue[];
 };
 
 export type IReceiveStockModal =

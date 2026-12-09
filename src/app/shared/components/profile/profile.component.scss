@@ -2,16 +2,12 @@
   @apply relative;
 }
 
-.dropdown-arrow {
-  @apply w-4 h-4;
-}
-
 #dropdownMenu {
   @apply p-1.5;
   transform-origin: top right;
-  transition: all 0.18s ease-out;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   pointer-events: none;
 
   &.show {
@@ -21,14 +17,11 @@
   }
 
   button {
-    @apply px-4 py-2.5 text-left flex items-center gap-3 rounded-lg transition;
+    @apply flex min-h-[2.5rem] w-full items-center gap-3 rounded-control px-3 py-2 text-left transition-colors;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
   }
 
   hr {
-    @apply my-1 border-gray-100;
+    @apply my-1;
   }
-}
-
-.icon {
-  @apply w-5 h-5;
 }

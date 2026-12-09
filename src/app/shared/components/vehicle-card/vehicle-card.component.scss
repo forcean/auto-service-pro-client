@@ -1,144 +1,73 @@
+// Selected catalog vehicle row (brand/model, year, engine choice, remark, remove).
 .vehicle-row {
-  background: linear-gradient(180deg, #b9cde2, #8ea6bf);
-  border-radius: 16px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  @apply mb-3 rounded-card border border-primary/25 bg-primary-soft px-4 py-3.5 xl:px-[1.125rem] xl:py-4;
 }
 
 .vehicle-grid {
-  display: grid;
+  @apply grid items-center gap-3;
   grid-template-columns: 1.5fr 1fr 1.5fr 2fr auto;
-  gap: 12px;
-  align-items: center;
 }
 
 .cell {
-  background: #f8fafc;
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-weight: 500;
-  color: #0f172a;
+  @apply rounded-control border border-line bg-surface px-3 py-2.5 font-medium text-content;
 }
 
 .model {
-  font-weight: 700;
+  @apply font-semibold;
 }
 
 .year {
-  color: #334155;
+  @apply tabular-nums text-content-secondary;
 }
 
 .engine-inline {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  @apply flex flex-wrap gap-2;
 }
 
 .engine-check {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  user-select: none;
+  @apply flex cursor-pointer select-none items-center gap-1.5;
 }
 
+// Native checkbox tinted with the brand colour (keeps keyboard + focus behaviour).
 .engine-checkbox {
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 0.25rem;
-  cursor: pointer;
-  appearance: none;
-  border: 1.5px solid #c6c7c5;
-  background-color: #ffffff;
-  margin: 0;
-  position: relative;
-  flex-shrink: 0;
-
-  &:checked {
-    background-color: #b8f416;
-    border-color: #b8f416;
-    background-image: url('../../../../assets/img/icons/icon.check.black.svg');
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 70% 70%;
-  }
-
-  &:focus {
-    outline: none;
-    box-shadow: none;
-  }
+  @apply m-0 h-4 w-4 shrink-0 cursor-pointer rounded accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
-
 
 .remark-input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  outline: none;
+  @apply w-full border-none bg-transparent text-content outline-none placeholder:text-content-muted;
 }
 
 .action {
-  background: transparent;
-  padding: 0;
+  @apply border-0 bg-transparent p-0;
 }
 
 .remove {
-  background: #ef4444;
-  color: #ffffff;
-  border-radius: 999px;
-  padding: 6px 14px;
-  border: none;
-  cursor: pointer;
-
-  &:hover {
-    background: #dc2626;
-  }
+  @apply inline-flex min-h-[2rem] items-center justify-center rounded-full bg-danger px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 @media (max-width: 640px) {
   .vehicle-row {
-    padding: 14px;
+    @apply p-3.5;
   }
 
   .vehicle-grid {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
-      "model model"
-      "year year"
-      "engine engine"
-      "remark remark"
-      "action action";
-    gap: 10px;
+      'model model'
+      'year year'
+      'engine engine'
+      'remark remark'
+      'action action';
+    gap: 0.625rem;
   }
 
-  .model {
-    grid-area: model;
-  }
-
-  .year {
-    grid-area: year;
-  }
-
-  .engine {
-    grid-area: engine;
-  }
-
-  .remark {
-    grid-area: remark;
-  }
-
-  .action {
-    grid-area: action;
-  }
+  .model { grid-area: model; }
+  .year { grid-area: year; }
+  .engine { grid-area: engine; }
+  .remark { grid-area: remark; }
+  .action { grid-area: action; }
 
   .remove {
-    width: 100%;
-    padding: 10px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .vehicle-row {
-    padding: 16px 18px;
+    @apply w-full py-2.5;
   }
 }

@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-angular';
 import { PaginationModel } from '../../interface/pagination.model';
 
 @Component({
@@ -19,6 +20,8 @@ export class PaginationComponent {
   @Input() activeDropdown: string | null = null;
   @Output() changePage: EventEmitter<PaginationModel> = new EventEmitter<PaginationModel>();
   @Output() activeDropdownChange: EventEmitter<string | null> = new EventEmitter<string | null>();
+
+  readonly icons = { first: ChevronsLeft, prev: ChevronLeft, next: ChevronRight, last: ChevronsRight };
 
   totalPages = 0;
   selectedItemsPerPage = 5;

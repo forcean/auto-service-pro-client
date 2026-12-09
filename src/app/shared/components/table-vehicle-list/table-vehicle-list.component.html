@@ -3,36 +3,17 @@
     <table *ngIf="!isLoading" class="table">
       <thead>
         <tr>
-          <th>ลำดับ</th>
+          <th scope="col">ลำดับ</th>
 
-          <ng-container *ngFor="let h of headers">
-            <th
-              [ngClass]="{ sortable: h.isSort }"
-              (click)="h.isSort ? onSort(h.headerName) : null"
-            >
-              {{ h.i18nKey || h.headerName }}
-
-              <span *ngIf="h.isSort" class="inline-block ml-1">
-                <img
-                  *ngIf="sortField !== h.headerName"
-                  src="assets/img/icons/icon.sort.svg"
-                  class="sort-icon"
-                />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'asc'"
-                  src="assets/img/icons/icon.sort.up.svg"
-                  class="sort-icon"
-                />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'desc'"
-                  src="assets/img/icons/icon.sort.down.svg"
-                  class="sort-icon"
-                />
-              </span>
-            </th>
-          </ng-container>
+          <th
+            *ngFor="let h of headers"
+            appSortHeader
+            [label]="h.i18nKey || h.headerName"
+            [field]="h.headerName"
+            [sortable]="!!h.isSort"
+            [activeField]="sortField"
+            [direction]="sortDirection"
+            (sort)="onSort($event)"></th>
         </tr>
       </thead>
 
@@ -50,53 +31,34 @@
 
           <td>{{ row.vehicle?.model || '-' }}</td>
 
-          <td>{{ formatMileage(row.mileage) }}<ng-container *ngIf="hasMileage(row.mileage)"> กม.</ng-container></td>
+          <td class="tabular-nums">{{ formatMileage(row.mileage) }}<ng-container *ngIf="hasMileage(row.mileage)"> กม.</ng-container></td>
 
           <td>
             {{ formatDate(row.registrationDt) }}
           </td>
 
           <td>
-            <span
-              class="badge"
-              [style.background]="getStatus(row.status)?.color + '20'"
-              [style.color]="getStatus(row.status)?.color"
-            >
-              <span
-                class="badge-dot"
-                [style.background]="getStatus(row.status)?.color"
-              ></span>
-
-              {{ getStatus(row.status)?.label }}
-            </span>
+            <span class="badge badge-dot" [ngClass]="getStatus(row.status)?.badge || 'badge-neutral'">{{ getStatus(row.status)?.label || '-' }}</span>
           </td>
 
           <td>
             <div class="action-group">
-              <img
-                src="assets/img/icons/icon.viewdetail.svg"
-                class="action-icon"
-                (click)="onView.emit(createVehicleKey(row))"
-              />
-
-              <img
-                src="assets/img/icons/icon.edit.svg"
-                class="action-icon"
-                (click)="onEdit.emit(createVehicleKey(row))"
-              />
-
-              <img
-                src="assets/img/icons/icon.bin.svg"
-                class="action-icon"
-                (click)="onDelete.emit(createVehicleKey(row))"
-              />
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="ดูรายละเอียด" title="ดูรายละเอียด" (click)="onView.emit(createVehicleKey(row))">
+                <lucide-icon [img]="icons.view" aria-hidden="true"></lucide-icon>
+              </button>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="แก้ไข" title="แก้ไข" (click)="onEdit.emit(createVehicleKey(row))">
+                <lucide-icon [img]="icons.edit" aria-hidden="true"></lucide-icon>
+              </button>
+              <button type="button" class="btn btn-danger-ghost btn-icon btn-sm" aria-label="ลบ" title="ลบ" (click)="onDelete.emit(createVehicleKey(row))">
+                <lucide-icon [img]="icons.remove" aria-hidden="true"></lucide-icon>
+              </button>
             </div>
           </td>
         </tr>
 
-        <tr *ngIf="(config?.data || config?.vehicles || []).length === 0 || config == undefined">
-          <td class="text-center py-5" [attr.colspan]="headers.length + 1">
-            - ไม่พบข้อมูลรถ -
+        <tr *ngIf="(config?.data || config?.vehicles || []).length === 0 || config == undefined" class="empty-row">
+          <td [attr.colspan]="headers.length + 1">
+            <app-empty-state title="ไม่พบข้อมูลรถ" [compact]="true"></app-empty-state>
           </td>
         </tr>
       </tbody>

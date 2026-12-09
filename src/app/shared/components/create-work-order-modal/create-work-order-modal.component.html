@@ -1,34 +1,32 @@
-<div
-  *ngIf="isOpen"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-hidden"
->
+<div *ngIf="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4" (keydown.escape)="onClose()">
+  <div class="ds-backdrop" aria-hidden="true"></div>
   <!-- Modal Card Structure (Flex Col) -->
   <div
-    class="bg-white rounded-3xl border border-slate-100 shadow-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-slate-800"
+    class="ds-dialog relative max-w-4xl animate-dialog-in"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="create-wo-title"
   >
     <!-- Modal Header (Fixed Top) -->
     <div
-      class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between flex-shrink-0"
+      class="ds-dialog-header shrink-0"
     >
       <div class="flex items-center gap-3">
         <div
-          class="p-2.5 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center"
+          class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary-emphasis sm:flex" aria-hidden="true"
         >
           <lucide-angular [img]="IconFileText" class="w-5 h-5"></lucide-angular>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 text-lg">
+          <h2 id="create-wo-title" class="text-lg font-semibold text-content">
             สร้างใบสั่งงานซ่อมใหม่ (New Work Order)
-          </h3>
-          <p class="text-sm text-slate-500">
+          </h2>
+          <p class="text-sm text-content-muted">
             กรอกข้อมูลรถ อาการแจ้งซ่อม และผลการตรวจเช็คสภาพรถ
           </p>
         </div>
       </div>
-      <button
-        (click)="onClose()"
-        class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-200/60 transition-colors"
-      >
+      <button type="button" (click)="onClose()" class="ds-dialog-close" aria-label="ปิด">
         <lucide-angular [img]="IconX" class="w-5 h-5"></lucide-angular>
       </button>
     </div>
@@ -37,38 +35,52 @@
     <form
       [formGroup]="createForm"
       (ngSubmit)="onSubmit()"
-      class="flex-1 overflow-y-auto p-6 space-y-6 modal-scroll"
+      class="ds-dialog-body space-y-5"
     >
       <!-- Section 1: ข้อมูลทั่วไป -->
       <div
-        class="bg-slate-50/70 p-4 rounded-2xl border border-slate-100 space-y-4"
+        class="bg-surface-muted p-4 rounded-card border border-line space-y-4"
       >
         <h4
-          class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5"
+          class="text-xs font-bold text-content-muted uppercase tracking-wider flex items-center gap-1.5"
         >
           <lucide-angular
             [img]="IconWrench"
-            class="w-3.5 h-3.5 text-slate-400"
+            class="w-3.5 h-3.5 text-content-muted"
           ></lucide-angular>
           ข้อมูลทั่วไป
         </h4>
         <div class="vehicle-picker-card">
-          <div class="flex items-start justify-between gap-4">
+          <div *ngIf="appointmentContext" class="mb-4 rounded-xl border border-primary/20 bg-primary-soft p-3.5">
+            <p class="text-xs font-bold uppercase tracking-wide text-primary-emphasis">ข้อมูลจากนัดรับรถ</p>
+            <div class="mt-2 grid gap-1 text-sm text-content-secondary sm:grid-cols-2">
+              <p><span class="text-content-muted">ทะเบียน </span> <strong>{{ appointmentContext.licensePlate || 'ไม่ระบุ' }} {{ appointmentContext.province || '' | province }}</strong></p>
+              <p><span class="text-content-muted">ผู้ติดต่อ </span> <strong>{{ appointmentContext.customerName }}</strong></p>
+              <p class="sm:col-span-2"><span class="text-content-muted">เบอร์โทร </span> <strong>{{ appointmentContext.phoneNumber }}</strong></p>
+            </div>
+            <p *ngIf="isVehicleFromAppointment" class="mt-2 flex items-start gap-1.5 text-xs leading-5 text-primary-emphasis">
+              <lucide-angular [img]="IconCheck" class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-angular>
+              ใบงานนี้ใช้รถทะเบียนตามนัดหมายเท่านั้น เพื่อให้ข้อมูลนัด รถ และใบงานตรงกัน
+            </p>
+          </div>
+          <div *ngIf="appointmentContextError" class="mb-4 rounded-xl border border-warning/35 bg-warning-soft p-3 text-xs leading-5 text-content" role="alert">{{ appointmentContextError }}</div>
+
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="flex items-start gap-2.5">
               <div class="vehicle-picker-icon">
                 <lucide-angular [img]="IconCar" class="w-4 h-4"></lucide-angular>
               </div>
               <div>
-                <label class="block text-sm font-bold text-slate-800">
-                  รถลูกค้า / Customer vehicle <span class="text-rose-500">*</span>
+                <label class="block text-sm font-bold text-content">
+                  รถลูกค้า / Customer vehicle <span class="text-danger" aria-hidden="true">*</span>
                 </label>
-                <p class="text-xs text-slate-500 mt-0.5">
+                <p class="text-xs text-content-muted mt-0.5">
                   เลือกรถจากทะเบียนเพื่อสร้างใบสั่งงานให้ถูกคัน
                 </p>
               </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div *ngIf="!isVehicleFromAppointment" class="flex items-center gap-2">
               <span
                 *ngIf="!isLoadingVehicles && vehicles.length > 0"
                 class="vehicle-count-badge"
@@ -78,7 +90,7 @@
               <button
                 type="button"
                 (click)="onCreateVehicle()"
-                class="vehicle-picker-header-action"
+                class="btn btn-secondary btn-sm"
               >
                 <lucide-angular [img]="IconPlus" class="w-3.5 h-3.5"></lucide-angular>
                 <span>เพิ่มรถลูกค้า</span>
@@ -86,18 +98,17 @@
             </div>
           </div>
 
-          <div class="relative mt-4">
-            <lucide-angular
-              [img]="IconSearch"
-              class="vehicle-search-icon"
-            ></lucide-angular>
+          <ng-container *ngIf="!isVehicleFromAppointment || appointmentVehicles.length > 1">
+          <div class="ds-search mt-4">
+            <lucide-icon [img]="IconSearch" aria-hidden="true"></lucide-icon>
             <input
               [(ngModel)]="vehicleSearch"
               [ngModelOptions]="{ standalone: true }"
               [disabled]="isLoadingVehicles || vehicles.length === 0"
               type="search"
               placeholder="ค้นหาทะเบียน ชื่อลูกค้า รุ่น หรือ VIN"
-              class="vehicle-search-input"
+              class="input pl-9 pr-9"
+              aria-label="ค้นหารถลูกค้า"
             />
             <button
               *ngIf="vehicleSearch"
@@ -124,7 +135,7 @@
               >
                 <div class="vehicle-option-content">
                   <span class="vehicle-option-plate">
-                    {{ vehicle.licensePlate }} {{ vehicle.province }}
+                    {{ vehicle.licensePlate }} {{ vehicle.province | province}}
                   </span>
                   <span class="vehicle-option-detail">
                     {{ [vehicle.firstname, vehicle.lastname].join(' ') }}
@@ -136,6 +147,26 @@
               </custom-option>
             </custom-select>
           </div>
+          </ng-container>
+
+          <!-- Appointment plate not registered yet: register exactly that vehicle -->
+          <div *ngIf="isAppointmentVehicleMissing" class="mt-4 rounded-card border border-warning/40 bg-warning-soft p-4" role="status">
+            <p class="text-sm font-semibold text-content">
+              ทะเบียน {{ appointmentContext?.licensePlate }} {{ appointmentContext?.province || '' | province }} ยังไม่มีในระบบ
+            </p>
+            <p class="mt-1 text-xs leading-5 text-content-secondary">
+              ลงทะเบียนรถคันนี้ก่อน ระบบเติมทะเบียน จังหวัด ชื่อ และเบอร์จากนัดหมายให้ กรอกเพิ่มเฉพาะข้อมูลรถ (VIN รุ่น เลขไมล์) เมื่อบันทึกแล้วจะเลือกรถคันนี้ให้อัตโนมัติ
+            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" (click)="onCreateVehicle()" class="btn btn-primary btn-sm">
+                <lucide-angular [img]="IconPlus" class="h-3.5 w-3.5"></lucide-angular>
+                ลงทะเบียนรถคันนี้
+              </button>
+              <button *ngIf="canEditAppointment" type="button" (click)="onEditAppointment()" class="btn btn-link btn-sm">
+                ทะเบียนในนัดไม่ถูกต้อง? แก้ไขนัดหมาย
+              </button>
+            </div>
+          </div>
 
           <div
             *ngIf="isLoadingVehicles"
@@ -146,19 +177,19 @@
           </div>
 
           <div
-            *ngIf="!isLoadingVehicles && vehicles.length === 0"
+            *ngIf="!isVehicleFromAppointment && !isLoadingVehicles && vehicles.length === 0"
             class="vehicle-picker-empty"
           >
             <div>
-              <p class="font-semibold text-slate-700">ยังไม่มีรถลูกค้าในระบบ</p>
-              <p class="text-xs text-slate-500 mt-0.5">
+              <p class="font-semibold text-content-secondary">ยังไม่มีรถลูกค้าในระบบ</p>
+              <p class="text-xs text-content-muted mt-0.5">
                 เพิ่มข้อมูลรถก่อน แล้วกลับมาเลือกในใบสั่งงานได้ทันที
               </p>
             </div>
             <button
               type="button"
               (click)="onCreateVehicle()"
-              class="vehicle-picker-add-button"
+              class="btn btn-primary btn-sm shrink-0"
             >
               <lucide-angular [img]="IconPlus" class="w-3.5 h-3.5"></lucide-angular>
               เพิ่มรถ
@@ -166,14 +197,14 @@
           </div>
 
           <div
-            *ngIf="!isLoadingVehicles && vehicles.length > 0 && filteredVehicles.length === 0"
+            *ngIf="!isVehicleFromAppointment && !isLoadingVehicles && vehicles.length > 0 && filteredVehicles.length === 0"
             class="vehicle-picker-message vehicle-picker-message-empty"
           >
             ไม่พบรถจากคำค้นนี้ ลองค้นหาด้วยทะเบียนหรือชื่อลูกค้าอื่น
             <button
               type="button"
               (click)="clearVehicleSearch()"
-              class="font-bold text-emerald-600 hover:text-emerald-700"
+              class="btn btn-link btn-sm"
             >
               แสดงทั้งหมด
             </button>
@@ -183,22 +214,23 @@
             *ngIf="selectedVehicle"
             class="vehicle-selected-card"
           >
-            <div class="vehicle-selected-check">✓</div>
+            <div class="vehicle-selected-check" aria-hidden="true"><lucide-angular [img]="IconCheck" class="h-4 w-4"></lucide-angular></div>
             <div class="min-w-0 flex-1">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+              <p class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary-emphasis">
                 รถที่เลือก
+                <span *ngIf="isVehicleFromAppointment" class="badge badge-success normal-case tracking-normal">ตรงกับนัดหมาย</span>
               </p>
-              <p class="font-bold text-slate-800 truncate mt-0.5">
-                {{ selectedVehicle.licensePlate }} {{ selectedVehicle.province }}
+              <p class="font-bold text-content truncate mt-0.5">
+                {{ selectedVehicle.licensePlate }} {{ selectedVehicle.province | province }}
               </p>
-              <p class="text-xs text-slate-500 truncate mt-0.5">
+              <p class="text-xs text-content-muted truncate mt-0.5">
                 {{ [selectedVehicle.firstname, selectedVehicle.lastname].join(' ') }}
                 <span *ngIf="selectedVehicle.phoneNumber">
                   · {{ selectedVehicle.phoneNumber }}
                 </span>
               </p>
             </div>
-            <div class="hidden sm:block text-right text-xs text-slate-500">
+            <div class="hidden sm:block text-right text-xs text-content-muted">
               <p>{{ selectedVehicle.vehicle?.brand }} {{ selectedVehicle.vehicle?.model }}</p>
               <p *ngIf="selectedVehicle.vin" class="font-mono mt-0.5">
                 VIN {{ selectedVehicle.vin }}
@@ -206,12 +238,14 @@
             </div>
           </div>
 
+          <p *ngIf="vehicleError" class="field-error mt-2" role="alert">{{ vehicleError }}</p>
           <p
             *ngIf="
+              !vehicleError &&
               createForm.get('vehicleId')?.touched &&
               createForm.get('vehicleId')?.invalid
             "
-            class="text-xs text-rose-600 mt-2 font-medium"
+            class="field-error mt-2" role="alert"
           >
             กรุณาเลือกรถลูกค้าก่อนดำเนินการต่อ
           </p>
@@ -219,59 +253,59 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label
-              class="block text-sm font-semibold text-slate-700 mb-1 flex items-center gap-1"
+            <div
+              class="block text-sm font-semibold text-content-secondary mb-1 flex items-center gap-1"
             >
               <lucide-angular
                 [img]="IconGauge"
-                class="w-3.5 h-3.5 text-slate-400"
+                class="w-3.5 h-3.5 text-content-muted"
               ></lucide-angular>
               เลขไมล์ปัจจุบัน (Mileage) *
-            </label>
+            </div>
             <input
               formControlName="mileage"
               type="number"
               placeholder="0"
-              class="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
+              class="input"
             />
           </div>
 
           <div>
-            <label
-              class="block text-sm font-semibold text-slate-700 mb-1 flex items-center gap-1"
+            <div
+              class="block text-sm font-semibold text-content-secondary mb-1 flex items-center gap-1"
             >
               <lucide-angular
                 [img]="IconFuel"
-                class="w-3.5 h-3.5 text-slate-400"
+                class="w-3.5 h-3.5 text-content-muted"
               ></lucide-angular>
               ระดับน้ำมัน (Fuel Level)
-            </label>
-            <select
+            </div>
+            <custom-select
               formControlName="fuelLevel"
-              class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none bg-white"
+              placeholder="เลือกระดับน้ำมัน"
             >
-              <option value="EMPTY">EMPTY (เกือบหมดถัง)</option>
-              <option value="QUARTER">1/4 ถัง</option>
-              <option value="HALF">1/2 ถัง</option>
-              <option value="THREE_QUARTER">3/4 ถัง</option>
-              <option value="FULL">FULL (เต็มถัง)</option>
-            </select>
+              <custom-option [value]="EFuelLevel.EMPTY">EMPTY (เกือบหมดถัง)</custom-option>
+              <custom-option [value]="EFuelLevel.QUARTER">1/4 ถัง</custom-option>
+              <custom-option [value]="EFuelLevel.HALF">1/2 ถัง</custom-option>
+              <custom-option [value]="EFuelLevel.THREE_QUARTER">3/4 ถัง</custom-option>
+              <custom-option [value]="EFuelLevel.FULL">FULL (เต็มถัง)</custom-option>
+            </custom-select>
           </div>
         </div>
       </div>
 
       <!-- Section 2: อาการแจ้งซ่อม -->
       <div
-        class="bg-slate-50/70 p-4 rounded-2xl border border-slate-100 space-y-3"
+        class="bg-surface-muted p-4 rounded-card border border-line space-y-3"
       >
         <div class="flex items-center justify-between">
-          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+          <h4 class="text-xs font-bold text-content-muted uppercase tracking-wider">
             รายการแจ้งซ่อม / อาการเสีย (Complaints) *
           </h4>
           <button
             type="button"
             (click)="addComplaint()"
-            class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition-colors"
+            class="btn btn-ghost btn-sm text-primary-emphasis"
           >
             <lucide-angular
               [img]="IconPlus"
@@ -285,19 +319,20 @@
           <div
             *ngFor="let c of complaintsArray.controls; let i = index"
             [formGroupName]="i"
-            class="p-3 bg-white border border-slate-200 rounded-xl space-y-2"
+            class="p-3 bg-surface border border-line rounded-xl space-y-2"
           >
             <div class="flex items-center gap-2">
               <input
                 formControlName="title"
                 placeholder="หัวข้ออาการเสีย เช่น มีเสียงดังล้อหลังขวา *"
-                class="flex-1 px-3 py-2 border rounded-lg text-sm focus:outline-none focus:border-emerald-500"
+                class="input flex-1"
               />
               <button
                 *ngIf="complaintsArray.length > 1"
                 type="button"
                 (click)="removeComplaint(i)"
-                class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                class="btn btn-danger-ghost btn-icon btn-sm"
+                aria-label="ลบรายการ"
               >
                 <lucide-angular
                   [img]="IconTrash"
@@ -309,7 +344,7 @@
               formControlName="description"
               rows="1"
               placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
-              class="w-full px-3 py-1.5 border rounded-lg text-sm focus:outline-none focus:border-emerald-500 text-slate-600"
+              class="textarea min-h-[2.5rem]"
             ></textarea>
           </div>
         </div>
@@ -317,13 +352,13 @@
 
       <!-- Section 3: VEHICLE HEALTH DIAGNOSTIC -->
       <div
-        class="p-4 rounded-2xl border border-slate-200/80 bg-white space-y-4 shadow-sm"
+        class="p-4 rounded-card border border-line bg-surface space-y-4 shadow-sm"
       >
         <div
-          class="flex items-center justify-between pb-3 border-b border-slate-100"
+          class="flex items-center justify-between pb-3 border-b border-line"
         >
           <div class="flex items-center gap-2.5">
-            <div class="p-1.5 bg-rose-50 text-rose-500 rounded-lg">
+            <div class="p-1.5 bg-danger-soft text-danger rounded-lg">
               <lucide-angular
                 [img]="IconActivity"
                 class="w-4 h-4"
@@ -331,11 +366,11 @@
             </div>
             <div>
               <h4
-                class="text-xs font-bold text-slate-900 uppercase tracking-wider"
+                class="text-xs font-bold text-content uppercase tracking-wider"
               >
                 VEHICLE HEALTH DIAGNOSTIC
               </h4>
-              <p class="text-xs text-slate-400">
+              <p class="text-xs text-content-muted">
                 ผลการวิเคราะห์สภาพอะไหล่ล่าสุด
               </p>
             </div>
@@ -345,9 +380,9 @@
             <input
               type="checkbox"
               formControlName="inspectionRequired"
-              class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+              class="checkbox"
             />
-            <span class="text-xs font-semibold text-slate-600"
+            <span class="text-xs font-semibold text-content-secondary"
               >เปิดบันทึกตรวจเช็ค</span
             >
           </label>
@@ -361,45 +396,40 @@
           <div
             *ngFor="let item of inspectionsArray.controls; let i = index"
             [formGroupName]="i"
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-slate-50/80 rounded-xl border border-slate-100"
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-surface-muted rounded-xl border border-line"
           >
             <div class="flex-1 space-y-1">
               <input
                 type="text"
                 formControlName="item"
                 placeholder="ชื่อรายการตรวจเช็ค"
-                class="font-bold text-slate-800 text-sm bg-transparent border-none outline-none w-full"
+                class="font-bold text-content text-sm bg-transparent border-none outline-none w-full"
               />
               <input
                 type="text"
                 formControlName="remark"
                 placeholder="หมายเหตุ (เช่น Due in 1,000 KM หรือ สภาพ 60%)"
-                class="text-xs text-slate-500 bg-transparent border-none outline-none w-full"
+                class="text-xs text-content-muted bg-transparent border-none outline-none w-full"
               />
             </div>
 
             <div class="flex items-center gap-2">
-              <select
+              <custom-select
                 formControlName="status"
-                class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-200 outline-none transition-all cursor-pointer"
-                [ngClass]="{
-                  'bg-emerald-50 text-emerald-600 border-emerald-200':
-                    inspectionsArray.at(i).get('status')?.value === 'GOOD',
-                  'bg-amber-50 text-amber-600 border-amber-200':
-                    inspectionsArray.at(i).get('status')?.value === 'WARNING',
-                  'bg-rose-50 text-rose-600 border-rose-200':
-                    inspectionsArray.at(i).get('status')?.value === 'BAD',
-                }"
+                placeholder="เลือกสถานะ"
+                class="min-w-48"
               >
-                <option value="GOOD">🟢 GOOD CONDITION</option>
-                <option value="WARNING">🟡 WARNING / DUE SOON</option>
-                <option value="BAD">🔴 OVERDUE / REPLACE</option>
-              </select>
+                <custom-option value="NOT_CHECKED">⚪ ยังไม่ได้ตรวจ</custom-option>
+                <custom-option value="GOOD">🟢 GOOD CONDITION</custom-option>
+                <custom-option value="WARNING">🟡 WARNING / DUE SOON</custom-option>
+                <custom-option value="BAD">🔴 OVERDUE / REPLACE</custom-option>
+              </custom-select>
 
               <button
                 type="button"
                 (click)="removeInspection(i)"
-                class="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                class="btn btn-danger-ghost btn-icon btn-sm"
+                aria-label="ลบรายการ"
               >
                 <lucide-angular
                   [img]="IconTrash"
@@ -412,7 +442,7 @@
           <button
             type="button"
             (click)="addCustomInspection()"
-            class="w-full py-2 border border-dashed border-slate-300 rounded-xl text-xs text-slate-500 hover:bg-slate-50 font-medium flex items-center justify-center gap-1 transition-colors"
+            class="btn btn-secondary btn-sm w-full border-dashed"
           >
             <lucide-angular
               [img]="IconPlus"
@@ -428,11 +458,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
-              class="block text-sm font-semibold text-slate-700 mb-1 flex items-center gap-1"
+              class="block text-sm font-semibold text-content-secondary mb-1 flex items-center gap-1"
             >
               <lucide-angular
                 [img]="IconUser"
-                class="w-3.5 h-3.5 text-slate-400"
+                class="w-3.5 h-3.5 text-content-muted"
               ></lucide-angular>
               ผู้รับผิดชอบดูแล (Advisor)
             </label>
@@ -446,20 +476,20 @@
                 {{ getUserLabel(user) }} · {{ user.publicId }} ({{ user.role }})
               </custom-option>
             </custom-select>
-            <p *ngIf="isLoadingUsers" class="mt-1.5 text-xs text-slate-400">
+            <p *ngIf="isLoadingUsers" class="mt-1.5 text-xs text-content-muted">
               กำลังโหลดรายชื่อผู้ใช้...
             </p>
             <p
               *ngIf="!isLoadingUsers && users.length === 0"
-              class="mt-1.5 text-xs text-amber-600"
+              class="mt-1.5 text-xs text-warning"
             >
               ไม่พบ user ที่สามารถเลือกเป็นผู้รับผิดชอบได้
             </p>
             <div
               *ngIf="selectedAdvisor"
-              class="mt-2 flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2 text-xs text-slate-500"
+              class="mt-2 flex items-center gap-2 rounded-lg bg-surface-muted px-2.5 py-2 text-xs text-content-muted"
             >
-              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary-soft font-bold text-primary-emphasis">
                 {{ getUserLabel(selectedAdvisor).charAt(0).toUpperCase() }}
               </span>
               <span class="truncate">
@@ -470,54 +500,54 @@
 
           <div>
             <label
-              class="block text-sm font-semibold text-slate-700 mb-1 flex items-center gap-1"
+              class="block text-sm font-semibold text-content-secondary mb-1 flex items-center gap-1"
             >
               <lucide-angular
                 [img]="IconCalendar"
-                class="w-3.5 h-3.5 text-slate-400"
+                class="w-3.5 h-3.5 text-content-muted"
               ></lucide-angular>
               วันที่คาดว่าจะเสร็จ (Expected Finish Date)
             </label>
             <input
               formControlName="expectedFinishDate"
               type="datetime-local"
-              class="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
+              class="input"
             />
           </div>
         </div>
 
         <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1"
+          <label class="block text-sm font-semibold text-content-secondary mb-1"
             >ผลการวิเคราะห์เบื้องต้น (Diagnosis)</label
           >
           <textarea
             formControlName="diagnosis"
             rows="2"
             placeholder="ผลวินิจฉัยช่างเบื้องต้น..."
-            class="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
+            class="textarea"
           ></textarea>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1"
+            <label class="block text-sm font-semibold text-content-secondary mb-1"
               >หมายเหตุจากลูกค้า (Customer Remark)</label
             >
             <textarea
               formControlName="customerRemark"
               rows="2"
               placeholder="เช่น ขอรับรถก่อน 5 โมง"
-              class="w-full px-3.5 py-2.5 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none"
+              class="textarea"
             ></textarea>
           </div>
 
           <div>
             <label
-              class="block text-sm font-semibold text-amber-800 mb-1 flex items-center gap-1"
+              class="block text-sm font-semibold text-warning mb-1 flex items-center gap-1"
             >
               <lucide-angular
                 [img]="IconShieldAlert"
-                class="w-3.5 h-3.5 text-amber-600"
+                class="w-3.5 h-3.5 text-warning"
               ></lucide-angular>
               บันทึกภายในช่าง (Internal Remark)
             </label>
@@ -525,7 +555,7 @@
               formControlName="internalRemark"
               rows="2"
               placeholder="เช่น ลูกค้าขอใช้อะไหล่แท้ศูนย์เท่านั้น..."
-              class="w-full px-3.5 py-2.5 border border-amber-200 bg-amber-50/40 text-amber-900 rounded-xl text-sm focus:ring-2 focus:ring-amber-500/20 outline-none"
+              class="textarea border-warning/35 bg-warning-soft"
             ></textarea>
           </div>
         </div>
@@ -534,19 +564,19 @@
 
     <!-- Modal Footer (Fixed Bottom - flex-shrink-0) -->
     <div
-      class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3 flex-shrink-0"
+      class="ds-dialog-footer shrink-0"
     >
       <button
         type="button"
         (click)="onClose()"
-        class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-sm font-semibold transition-colors"
+        class="btn btn-secondary"
       >
         ยกเลิก
       </button>
       <button
         type="button"
         (click)="onSubmit()"
-        class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-sm font-semibold transition-all shadow-sm"
+        class="btn btn-primary"
       >
         บันทึกข้อมูล
       </button>

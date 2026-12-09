@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ReactiveFormsModule } from '@angular/forms';
+import { Eye, EyeOff, LucideAngularModule } from 'lucide-angular';
+
 import { StrongPasswordInputComponent } from './strong-password-input.component';
 
 describe('StrongPasswordInputComponent', () => {
@@ -8,7 +11,8 @@ describe('StrongPasswordInputComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StrongPasswordInputComponent]
+      declarations: [StrongPasswordInputComponent],
+      imports: [ReactiveFormsModule, LucideAngularModule.pick({ Eye, EyeOff })]
     })
     .compileComponents();
     

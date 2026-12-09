@@ -1,83 +1,54 @@
 <div class="table-container">
   <div class="table-wrapper">
-
     <table *ngIf="!isLoading" class="table">
       <thead>
         <tr>
-          <th>ลำดับ</th>
-
-          <ng-container *ngFor="let h of headers; let i = index">
-            <th
-              [ngClass]="{ 'sortable': h.isSort }"
-              (click)="h.isSort ? onSort(h.headerName) : null">
-
-              {{ h.i18nKey || h.headerName}}
-
-              <span *ngIf="h.isSort" class="inline-block ml-1">
-                <img *ngIf="sortField !== h.headerName"
-                  src="assets/img/icons/icon.sort.svg"
-                  class="sort-icon" />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'asc'"
-                  src="assets/img/icons/icon.sort.up.svg"
-                  class="sort-icon" />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'desc'"
-                  src="assets/img/icons/icon.sort.down.svg"
-                  class="sort-icon" />
-              </span>
-            </th>
-          </ng-container>
+          <th scope="col">ลำดับ</th>
+          <th
+            *ngFor="let h of headers"
+            appSortHeader
+            [label]="h.i18nKey || h.headerName"
+            [field]="h.headerName"
+            [sortable]="!!h.isSort"
+            [activeField]="sortField"
+            [direction]="sortDirection"
+            (sort)="onSort($event)"></th>
         </tr>
       </thead>
 
       <tbody>
-
         <tr *ngFor="let row of config?.users; let i = index">
-          <td>{{ i + 1 + (pageIndex - 1) * pageSize }}</td>
+          <td class="tabular-nums">{{ i + 1 + (pageIndex - 1) * pageSize }}</td>
           <td>{{ row.publicId }}</td>
           <td>{{ mapRole(row.role) }}</td>
           <td>{{ row.managerName || '-' }}</td>
-          <td>{{ row.phoneNumber }}</td>
+          <td class="tabular-nums">{{ row.phoneNumber }}</td>
           <td>
-            <span class="badge" [ngClass]="getStatusClass(row.activeFlag)">
+            <span class="badge badge-dot" [ngClass]="getStatusClass(row.activeFlag)">
               {{ row.activeFlag ? 'Active' : 'Inactive' }}
             </span>
           </td>
-
-          <td>{{ formatDate(row.lastAccessDt) }}</td>
-
+          <td class="tabular-nums">{{ formatDate(row.lastAccessDt) }}</td>
           <td>
             <div class="action-group">
-              <img src="assets/img/icons/icon.viewdetail.svg"
-                class="action-icon"
-                (click)="onView.emit(row.id)" />
-
-              <img src="assets/img/icons/icon.resetPwd.svg"
-                class="action-icon"
-                [ngClass]="{ 'disabled': !isResetPassword }"
-                [style.pointerEvents]="!isResetPassword ? 'none' : 'auto'"
-                (click)="onReset.emit(row.id)" />
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="ดูรายละเอียด" title="ดูรายละเอียด" (click)="onView.emit(row.id)">
+                <lucide-icon [img]="icons.view" aria-hidden="true"></lucide-icon>
+              </button>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="รีเซ็ตรหัสผ่าน" title="รีเซ็ตรหัสผ่าน" [disabled]="!isResetPassword" (click)="onReset.emit(row.id)">
+                <lucide-icon [img]="icons.reset" aria-hidden="true"></lucide-icon>
+              </button>
             </div>
           </td>
         </tr>
 
-        <tr *ngIf="config?.users?.length === 0">
-          <td class="text-center py-5" [attr.colspan]="headers.length + 2">
-            - ไม่พบผู้ใช้ -
+        <tr *ngIf="config?.users?.length === 0" class="empty-row">
+          <td [attr.colspan]="headers.length + 2">
+            <app-empty-state title="ไม่พบผู้ใช้" [compact]="true"></app-empty-state>
           </td>
         </tr>
-
       </tbody>
-
     </table>
-    <app-lazy-load-table
-      *ngIf="isLoading"
-      [recordPerPage]="10"
-      tableClass="table table-custom"></app-lazy-load-table>
-
+    <app-lazy-load-table *ngIf="isLoading" [recordPerPage]="10" tableClass="table table-custom"></app-lazy-load-table>
   </div>
 </div>
 

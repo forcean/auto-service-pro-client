@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Field styling comes from the shared `.input` class (tokens, focus ring, disabled).
+.plate-fields {
+  @apply grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2;
+}
+
+.plate-separator {
+  @apply text-base font-semibold text-content-muted;
+}

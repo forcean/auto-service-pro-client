@@ -2,6 +2,7 @@ import { Component, ContentChildren, QueryList, forwardRef, Input, HostListener,
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CustomOptionComponent } from '../custom-option/custom-option.component';
 import { createPopper } from '@popperjs/core';
+import { ChevronDown } from 'lucide-angular';
 import { CustomCategoryOptionComponent } from '../custom-category-option/custom-category-option.component';
 import { CustomBrandOptionComponent } from '../custom-brand-option/custom-brand-option.component';
 // import { TranslateService } from '@ngx-translate/core';
@@ -30,6 +31,7 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
 
   @Input() placeholder: string = '';
   @Input() isDisabled = false;
+  @Input() multiple = false;
   @Input() isDropdownOpen = false;
   @Input() dropdownName: string = '';
   @Input() positionClass: string = '';
@@ -40,6 +42,11 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
   @ViewChild('dropdown') dropdown!: ElementRef;
   @ViewChild('customOptions') customOptions!: ElementRef;
 
+  private readonly subscribedOptions = new WeakSet<CustomOptionComponent>();
+  private readonly subscribedBrandOptions = new WeakSet<CustomBrandOptionComponent>();
+
+
+  readonly chevron = ChevronDown;
 
   selectedValue: unknown = null;
   selectedLabel: string = '';
@@ -89,24 +96,38 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
 
 
   setupOptionSubscriptions() {
-    this.options.forEach(option => {
+    this.options?.forEach(option => {
       this.optionsValue = option.value
       if (option.isSelected) {
-        this.selectedValue = option.getValue();
-        this.selectedLabel = option.getLabel();
+        if (this.multiple) {
+          const values = Array.isArray(this.selectedValue) ? this.selectedValue : [];
+          if (!values.some((value) => String(value) === String(option.value))) {
+            this.selectedValue = [...values, option.value];
+          }
+          this.selectedLabel = `${(this.selectedValue as unknown[]).length} รายการที่เลือก`;
+        } else {
+          this.selectedValue = option.getValue();
+          this.selectedLabel = option.getLabel();
+        }
       }
-      option.selectEvent.subscribe(({ value, label }) => {
-        this.selectOption(value, label);
-      });
+      if (!this.subscribedOptions.has(option)) {
+        option.selectEvent.subscribe(({ value, label }) => {
+          this.selectOption(value, label);
+        });
+        this.subscribedOptions.add(option);
+      }
     });
     this.writeValue(this.selectedValue);
   }
 
   setupBrandOptionSubscriptions() {
-    this.brandOptions.forEach(option => {
-      option.selectEvent.subscribe(({ value, label }) => {
-        this.selectOption(value, label);
-      });
+    this.brandOptions?.forEach(option => {
+      if (!this.subscribedBrandOptions.has(option)) {
+        option.selectEvent.subscribe(({ value, label }) => {
+          this.selectOption(value, label);
+        });
+        this.subscribedBrandOptions.add(option);
+      }
 
       if (option.value === this.selectedValue) {
         option.isSelected = true;
@@ -155,6 +176,23 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
 
   selectOption(value: unknown, label: string) {
     if (!this.isDisabled) {
+      if (this.multiple) {
+        const values = Array.isArray(this.selectedValue) ? [...this.selectedValue] : [];
+        const valueIndex = values.findIndex((item) => String(item) === String(value));
+        if (valueIndex >= 0) {
+          values.splice(valueIndex, 1);
+        } else {
+          values.push(value);
+        }
+        this.selectedValue = values;
+        this.selectedLabel = values.length ? `${values.length} รายการที่เลือก` : '';
+        this.onChange(values);
+        this.onTouched();
+        this.change.emit(values);
+        this.options?.forEach((o) => o.isSelected = values.some((item) => String(item) === String(o.value)));
+        this.brandOptions?.forEach((o) => o.isSelected = values.some((item) => String(item) === String(o.value)));
+        return;
+      }
       this.selectedValue = value;
       this.selectedLabel = label;
       this.onChange(value);
@@ -167,6 +205,21 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
       this.options.forEach(o => o.isSelected = o.value === value);
       this.brandOptions.forEach(o => o.isSelected = o.value === value);
     }
+  }
+
+  /** Always collapse after an option click, even when a projected option is rendered dynamically. */
+  closeDropdownAfterOptionClick(event: MouseEvent): void {
+    // custom-select is often placed inside a label. Prevent the label's
+    // default activation from clicking the trigger again after selection.
+    event.preventDefault();
+    if (!this.multiple) this.isDropdownOpen = false;
+  }
+
+  completeMultipleSelection(event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDropdownOpen = false;
+    this.onTouched();
   }
 
 
@@ -184,12 +237,17 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
 
     // 1️⃣ normal option
     this.options?.forEach(option => {
-      option.isSelected = option.value === value;
+      option.isSelected = this.isValueSelected(option.value, value);
       if (option.isSelected) {
-        this.selectedLabel = option.getLabel();
+        if (!this.multiple) this.selectedLabel = option.getLabel();
         hasSelected = true;
       }
     });
+
+    if (this.multiple) {
+      const values = Array.isArray(value) ? value : [];
+      this.selectedLabel = values.length ? `${values.length} รายการที่เลือก` : '';
+    }
 
     // // 2️⃣ category option
     // this.categoryOptions?.forEach(option => {
@@ -211,6 +269,13 @@ export class CustomSelectComponent implements ControlValueAccessor, AfterContent
     if (!hasSelected) {
       this.selectedLabel = '';
     }
+  }
+
+  private isValueSelected(optionValue: unknown, value: unknown): boolean {
+    if (this.multiple) {
+      return Array.isArray(value) && value.some((item) => String(item) === String(optionValue));
+    }
+    return optionValue === value;
   }
 
 

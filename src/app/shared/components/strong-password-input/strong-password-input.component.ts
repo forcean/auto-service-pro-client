@@ -31,7 +31,8 @@ export class StrongPasswordInputComponent implements OnInit, OnDestroy, AfterVie
   barColors = ['', '', '', ''];
   popoverContent = '';
 
-  private readonly colors = ['#F5222D', '#FFC107', '#7BA800', '#A88D00'];
+  // Theme tokens (weak → strong) so the meter follows light/dark mode.
+  private readonly colors = ['rgb(var(--color-danger))', 'rgb(var(--color-warning))', 'rgb(var(--color-success))', 'rgb(var(--color-success))'];
 
   constructor(
     private fb: FormBuilder,
@@ -165,7 +166,7 @@ export class StrongPasswordInputComponent implements OnInit, OnDestroy, AfterVie
   private setBarColors(strength: number): void {
     const index = strength === 100 ? 3 : Math.floor(strength / 25) - 1;
     this.messageColor = this.colors[index];
-    this.barColors = Array(4).fill('#DDD').fill(this.colors[index], 0, index + 1);
+    this.barColors = Array(4).fill('rgb(var(--color-border-strong))').fill(this.colors[index], 0, index + 1);
   }
 
   private emitPasswordComplete(strengthData: { strength: number; isEnable: boolean }): void {

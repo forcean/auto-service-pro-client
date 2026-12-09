@@ -1,6 +1,6 @@
 .modal-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: rgb(var(--color-border-strong)) transparent;
 }
 
 .modal-scroll::-webkit-scrollbar {
@@ -9,5 +9,5 @@
 
 .modal-scroll::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background: #cbd5e1;
+  background: rgb(var(--color-border-strong));
 }

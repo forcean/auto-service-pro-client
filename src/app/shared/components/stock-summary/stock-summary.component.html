@@ -1,73 +1,62 @@
-<div class="summary-grid">
+<div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 sm:gap-4" [attr.aria-busy]="loading">
   <ng-container *ngIf="!loading; else loadingTemplate">
-    <div class="summary-card">
-      <div class="summary-icon gray">
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">รายการทั้งหมด</p>
+        <p class="ds-stat-value">{{ summary.total | number }}</p>
+        <p class="hidden text-xs text-content-muted sm:block">รายการ</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-surface-muted text-content-secondary" aria-hidden="true">
         <lucide-icon name="list"></lucide-icon>
-      </div>
-
-      <div class="summary-content">
-        <p class="title">รายการทั้งหมด</p>
-        <h3>{{ summary.total }}</h3>
-        <small>รายการ</small>
-      </div>
+      </span>
     </div>
-
-    <div class="summary-card">
-      <div class="summary-icon green">
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">รับเข้า (IN)</p>
+        <p class="ds-stat-value">{{ summary.in | number }}</p>
+        <p class="hidden text-xs text-content-muted sm:block">รายการ</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-success-soft text-success" aria-hidden="true">
         <lucide-icon name="chevrons-down"></lucide-icon>
-      </div>
-
-      <div class="summary-content">
-        <p class="title">รับเข้า (IN)</p>
-        <h3>{{ summary.in }}</h3>
-        <small>รายการ</small>
-      </div>
+      </span>
     </div>
-
-    <div class="summary-card">
-      <div class="summary-icon red">
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">เบิกออก (OUT)</p>
+        <p class="ds-stat-value">{{ summary.out | number }}</p>
+        <p class="hidden text-xs text-content-muted sm:block">รายการ</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-danger-soft text-danger" aria-hidden="true">
         <lucide-icon name="arrow-up-from-dot"></lucide-icon>
-      </div>
-
-      <div class="summary-content">
-        <p class="title">เบิกออก (OUT)</p>
-        <h3>{{ summary.out }}</h3>
-        <small>รายการ</small>
-      </div>
+      </span>
     </div>
-
-    <div class="summary-card">
-      <div class="summary-icon orange">
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">ปรับสต๊อก</p>
+        <p class="ds-stat-value">{{ summary.adjust | number }}</p>
+        <p class="hidden text-xs text-content-muted sm:block">รายการ</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-warning-soft text-warning" aria-hidden="true">
         <lucide-icon name="arrow-right-left"></lucide-icon>
-      </div>
-
-      <div class="summary-content">
-        <p class="title">ปรับสต๊อก</p>
-        <h3>{{ summary.adjust }}</h3>
-        <small>รายการ</small>
-      </div>
+      </span>
     </div>
-
-    <div class="summary-card">
-      <div class="summary-icon blue">
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">คืน / ยกเลิก</p>
+        <p class="ds-stat-value">{{ summary.return | number }}</p>
+        <p class="hidden text-xs text-content-muted sm:block">รายการ</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-info-soft text-info" aria-hidden="true">
         <lucide-icon name="rotate-ccw"></lucide-icon>
-      </div>
-
-      <div class="summary-content">
-        <p class="title">คืน / ยกเลิก</p>
-        <h3>{{ summary.return }}</h3>
-        <small>รายการ</small>
-      </div>
+      </span>
     </div>
   </ng-container>
 
   <ng-template #loadingTemplate>
-    <div class="summary-card skeleton-card" *ngFor="let i of [1, 2, 3, 4, 5]">
-      <div class="summary-icon skeleton"></div>
-
-      <div class="summary-content">
-        <div class="skeleton skeleton-title"></div>
-        <div class="skeleton skeleton-value"></div>
+    <div class="ds-stat" *ngFor="let i of [1, 2, 3, 4, 5]" aria-hidden="true">
+      <div class="w-full space-y-2">
+        <div class="ds-skeleton h-3 w-2/3"></div>
+        <div class="ds-skeleton h-7 w-1/2"></div>
       </div>
     </div>
   </ng-template>

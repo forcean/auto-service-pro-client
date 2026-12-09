@@ -1,157 +1,30 @@
+// Movement badges: categorical tones from the theme-aware palette.
 .badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 92px;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  border: 1px solid transparent;
+  @apply min-w-[5.75rem] justify-center;
 }
 
-/* ===========================
-   Movement Badge
-=========================== */
-
-.receive {
-  background: #ecfdf3;
-  color: #16a34a;
-  border-color: #bbf7d0;
-}
-
-.issue {
-  background: #fef2f2;
-  color: #dc2626;
-  border-color: #fecaca;
-}
-
-.return {
-  background: #eff6ff;
-  color: #2563eb;
-  border-color: #bfdbfe;
-}
-
-.adjust {
-  background: #fff7ed;
-  color: #ea580c;
-  border-color: #fed7aa;
-}
-
-.reserve {
-  background: #f5f3ff;
-  color: #7c3aed;
-  border-color: #ddd6fe;
-}
-
-.release {
-  background: #f3f4f6;
-  color: #4b5563;
-  border-color: #d1d5db;
-}
-
-/* ===========================
-   Direction
-=========================== */
+.receive { @apply border-green-200 bg-green-50 text-green-700; }
+.issue   { @apply border-red-200 bg-red-50 text-red-700; }
+.return  { @apply border-blue-200 bg-blue-50 text-blue-700; }
+.adjust  { @apply border-orange-200 bg-orange-50 text-orange-700; }
+.reserve { @apply border-violet-200 bg-violet-50 text-violet-700; }
+.release { @apply border-line bg-surface-muted text-content-secondary; }
 
 .direction {
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  font-size: 13px;
-  font-weight: 700;
+  @apply inline-flex items-center gap-1 text-sm font-semibold;
+
+  &.in { @apply text-success; }
+  &.out { @apply text-danger; }
+  &.adjust { @apply border-0 bg-transparent text-warning; }
 }
 
-.direction.in {
-  color: #16a34a;
-}
-
-.direction.out {
-  color: #dc2626;
-}
-
-.direction.adjust {
-  color: #ea580c;
-}
-
-/* ===========================
-   Quantity
-=========================== */
-
-.qty-in {
-  color: #16a34a;
-  font-weight: 700;
-}
-
-.qty-out {
-  color: #dc2626;
-  font-weight: 700;
-}
-
-/* ===========================
-   Product
-=========================== */
+.qty-in { @apply font-semibold tabular-nums text-success; }
+.qty-out { @apply font-semibold tabular-nums text-danger; }
 
 .fw-semibold {
-  font-weight: 600;
-  color: #1f2937;
+  @apply font-semibold text-content;
 }
 
 small {
-  display: block;
-  margin-top: 2px;
-  color: #6b7280;
-  font-size: 12px;
-}
-
-/* ===========================
-   Action
-=========================== */
-
-.action-group {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .75rem;
-}
-
-.action-detail-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid #dbeafe;
-  border-radius: 10px;
-  background: #eff6ff;
-  cursor: pointer;
-  transition: all .2s ease;
-
-  &:hover {
-    border-color: #93c5fd;
-    background: #dbeafe;
-  }
-
-  &:focus-visible {
-    outline: 3px solid rgba(59, 130, 246, .25);
-    outline-offset: 2px;
-  }
-}
-
-.action-icon {
-  width: 20px;
-  height: 20px;
-  transition: all .2s ease;
-}
-
-.action-detail-button:hover .action-icon {
-  transform: scale(1.15);
-}
-
-.action-icon.disabled {
-  cursor: not-allowed;
-  opacity: .35;
+  @apply mt-0.5 block text-xs text-content-muted;
 }

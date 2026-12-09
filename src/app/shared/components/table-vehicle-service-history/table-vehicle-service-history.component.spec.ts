@@ -1,3 +1,4 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TableVehicleServiceHistoryComponent } from './table-vehicle-service-history.component';
@@ -8,6 +9,7 @@ describe('TableVehicleServiceHistoryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      schemas: [NO_ERRORS_SCHEMA],
       declarations: [TableVehicleServiceHistoryComponent]
     })
     .compileComponents();

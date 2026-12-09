@@ -1,3 +1,4 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TableQuotationListComponent } from './table-quotation-list.component';
 
@@ -7,6 +8,7 @@ describe('TableQuotationListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      schemas: [NO_ERRORS_SCHEMA],
       declarations: [TableQuotationListComponent],
     }).compileComponents();
 

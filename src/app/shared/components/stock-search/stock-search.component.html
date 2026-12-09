@@ -1,24 +1,26 @@
-<form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
-  <div class="search-card">
-    <!-- ================= Mobile Header ================= -->
-
-    <div class="mobile-filter-header" (click)="toggleFilter()">
-      <div class="left">
-        <lucide-icon name="sliders-horizontal"></lucide-icon>
-        <span>ตัวกรอง</span>
-      </div>
-
-      <lucide-icon [name]="isMobileFilterOpen ? 'chevron-up' : 'chevron-down'">
-      </lucide-icon>
-    </div>
+<form [formGroup]="searchForm" (ngSubmit)="onSubmit()" role="search" aria-label="ค้นหาความเคลื่อนไหวสต๊อก">
+  <div class="card overflow-hidden">
+    <button
+      type="button"
+      class="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-content md:hidden"
+      (click)="toggleFilter()"
+      [attr.aria-expanded]="isMobileFilterOpen"
+      aria-controls="stock-search-filters"
+    >
+      <span class="flex items-center gap-2">
+        <lucide-icon name="sliders-horizontal" class="h-4 w-4 text-content-muted" aria-hidden="true"></lucide-icon>
+        ตัวกรอง
+      </span>
+      <lucide-icon [name]="isMobileFilterOpen ? 'chevron-up' : 'chevron-down'" class="h-4 w-4 text-content-muted" aria-hidden="true"></lucide-icon>
+    </button>
 
     <!-- ================= Filter ================= -->
 
-    <div class="search-grid" [class.mobile-open]="isMobileFilterOpen">
+    <div id="stock-search-filters" class="ss-grid card-body" [class.hidden]="!isMobileFilterOpen" [class.grid]="isMobileFilterOpen">
       <!-- Product -->
 
-      <div class="field product">
-        <label>สินค้า</label>
+      <div class="field md:col-span-2">
+        <label class="label">สินค้า</label>
 
         <app-custom-search-select
           formControlName="sku"
@@ -37,7 +39,7 @@
       <!-- Movement -->
 
       <div class="field">
-        <label>ประเภทการเคลื่อนไหว</label>
+        <label class="label">ประเภทการเคลื่อนไหว</label>
 
         <custom-select formControlName="movementType">
           <custom-option value=""> ทั้งหมด </custom-option>
@@ -59,7 +61,7 @@
       <!-- Reference Type -->
 
       <div class="field">
-        <label>Reference Type</label>
+        <label class="label">Reference Type</label>
 
         <custom-select formControlName="referenceType">
           <custom-option value=""> ทั้งหมด </custom-option>
@@ -87,7 +89,7 @@
       <!-- User -->
 
       <div class="field">
-        <label>ผู้บันทึก</label>
+        <label class="label">ผู้บันทึก</label>
 
         <custom-select formControlName="createdBy" placeholder="ทั้งหมด">
           <custom-option value=""> ทั้งหมด </custom-option>
@@ -101,41 +103,43 @@
       <!-- Reference -->
 
       <div class="field">
-        <label>Reference ID</label>
+        <label class="label" for="stock-search-ref">Reference ID</label>
 
         <input
           type="text"
-          class="form-control"
+          id="stock-search-ref"
+          class="input font-mono"
           formControlName="referenceId"
+          autocomplete="off"
           placeholder="PO-000001"
         />
       </div>
 
       <!-- Date -->
 
-      <div class="field date-range">
-        <label>ช่วงวันที่</label>
+      <div class="field md:col-span-2" role="group" aria-labelledby="stock-search-date">
+        <span id="stock-search-date" class="label">ช่วงวันที่</span>
 
-        <div class="date-inputs">
-          <input type="date" class="form-control" formControlName="startDate" />
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <input type="date" class="input sm:flex-1" formControlName="startDate" aria-label="ตั้งแต่วันที่" />
 
-          <span class="separator">—</span>
+          <span class="hidden text-content-muted sm:inline" aria-hidden="true">—</span>
 
-          <input type="date" class="form-control" formControlName="endDate" />
+          <input type="date" class="input sm:flex-1" formControlName="endDate" aria-label="ถึงวันที่" />
         </div>
       </div>
 
       <!-- Action -->
 
-      <div class="button-group">
-        <button type="button" class="btn-reset" (click)="onReset()">
-          <lucide-icon name="rotate-ccw"></lucide-icon>
+      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end md:col-span-2 xl:col-span-2 xl:col-start-3">
+        <button type="button" class="btn btn-secondary" (click)="onReset()">
+          <lucide-icon name="rotate-ccw" class="h-4 w-4" aria-hidden="true"></lucide-icon>
 
           <span>ล้างตัวกรอง</span>
         </button>
 
-        <button type="submit" class="btn-search">
-          <lucide-icon name="search"></lucide-icon>
+        <button type="submit" class="btn btn-primary">
+          <lucide-icon name="search" class="h-4 w-4" aria-hidden="true"></lucide-icon>
 
           <span>ค้นหา</span>
         </button>

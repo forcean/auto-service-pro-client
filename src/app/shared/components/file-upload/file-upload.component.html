@@ -1,70 +1,30 @@
 <div class="space-y-4">
-
   <label
-    class="flex flex-col items-center justify-center
-           border-2 border-dashed border-slate-600
-           rounded-xl p-6 cursor-pointer
-           hover:border-blue-500 transition
-           bg-slate-100">
-
-    <input
-      type="file"
-      class="hidden"
-      multiple
-      accept="image/*"
-      (change)="onFileSelected($event)" />
-
-    <div class="text-center space-y-1">
-      <p class="text-sm text-slate-300">
-        คลิกหรือลากไฟล์มาวางเพื่ออัปโหลดรูปภาพ
-      </p>
-      <p class="text-xs text-slate-500">
-        JPG / PNG / WEBP
-      </p>
-    </div>
+    class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-strong bg-surface-muted p-6 text-center transition-colors hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-focus/40"
+  >
+    <input type="file" class="sr-only" multiple accept="image/*" (change)="onFileSelected($event)" />
+    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary-soft text-primary-emphasis" aria-hidden="true">
+      <lucide-icon name="upload" class="h-5 w-5"></lucide-icon>
+    </span>
+    <span class="text-sm font-medium text-content">คลิกหรือลากไฟล์มาวางเพื่ออัปโหลดรูปภาพ</span>
+    <span class="text-xs text-content-muted">JPG / PNG / WEBP</span>
   </label>
 
-  <div *ngIf="images.length"
-    class="grid grid-cols-2 md:grid-cols-4 gap-4">
+  <ul *ngIf="images.length" class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4" aria-label="รูปที่เลือก">
+    <li *ngFor="let img of images; let i = index" class="group relative overflow-hidden rounded-control border border-line bg-surface-muted">
+      <img [src]="img.preview" [alt]="'รูปที่ ' + (i + 1)" class="h-32 w-full object-cover" />
 
-    <div
-      *ngFor="let img of images; let i = index"
-      class="relative group border border-slate-700
-             rounded-lg overflow-hidden bg-slate-800">
+      <span *ngIf="img.isPrimary" class="badge badge-primary absolute left-2 top-2 shadow-xs">Primary</span>
 
-      <img
-        [src]="img.preview"
-        class="w-full h-32 object-cover" />
-
-      <span
-        *ngIf="img.isPrimary"
-        class="absolute top-2 left-2
-               bg-blue-600 text-white
-               text-[10px] px-2 py-0.5 rounded-full">
-        Primary
-      </span>
-
+      <!-- Always visible on touch screens; revealed on hover / keyboard focus from md up. -->
       <div
-        class="absolute inset-0 bg-black/60
-               opacity-0 group-hover:opacity-100
-               flex items-center justify-center gap-2 transition">
-
-        <button
-          type="button"
-          class="btn-secondary text-xs"
-          (click)="setPrimary(i)">
+        class="flex items-center justify-center gap-2 border-t border-line bg-surface p-2 transition-opacity md:absolute md:inset-0 md:border-0 md:bg-overlay/60 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+      >
+        <button type="button" class="btn btn-secondary btn-sm" (click)="setPrimary(i)" [disabled]="img.isPrimary" [attr.aria-label]="'ตั้งรูปที่ ' + (i + 1) + ' เป็นรูปหลัก'">
           Set Primary
         </button>
-
-        <button
-          type="button"
-          class="bg-red-600 hover:bg-red-700
-                 text-white text-xs px-3 py-1 rounded"
-          (click)="remove(i)">
-          Remove
-        </button>
+        <button type="button" class="btn btn-danger btn-sm" (click)="remove(i)" [attr.aria-label]="'ลบรูปที่ ' + (i + 1)">Remove</button>
       </div>
-    </div>
-
-  </div>
+    </li>
+  </ul>
 </div>

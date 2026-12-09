@@ -1,48 +1,41 @@
- <div class="bg-white rounded-xl shadow-md p-5 mb-6">
-  <div
-    class="grid grid-cols-1 md:grid-cols-[2fr_1.5fr_auto_auto] gap-4 items-end">
-    <div>
-      <label class="text-sm font-medium text-gray-600 mb-1 block">
-        Username
-      </label>
-      <input
-        type="text"
-        [(ngModel)]="username"
-        (keyup.enter)="onSearch()"
-        placeholder="กรุณากรอก Username"
-        class="form-input-custom" />
+<form class="card card-body" role="search" aria-label="ค้นหาผู้ใช้" (ngSubmit)="onSearch()">
+  <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-[2fr_1.5fr_auto]">
+    <div class="field">
+      <label class="label" for="sum-username">Username</label>
+      <div class="ds-search">
+        <lucide-icon name="search" aria-hidden="true"></lucide-icon>
+        <input
+          id="sum-username"
+          type="search"
+          name="username"
+          [(ngModel)]="username"
+          placeholder="กรุณากรอก Username"
+          autocomplete="off"
+          class="input"
+        />
+      </div>
     </div>
-    <div>
-      <label class="text-sm font-medium text-gray-600 mb-1 block">
-        บทบาท
-      </label>
-
-      <custom-select
-        [(ngModel)]="role"
-        placeholder="-- เลือก Role --">
+    <div class="field">
+      <span class="label" id="sum-role">บทบาท</span>
+      <custom-select [(ngModel)]="role" name="role" placeholder="-- เลือก Role --" aria-labelledby="sum-role">
         <custom-option value>All</custom-option>
         <custom-option value="ADM">Admin (ADM)</custom-option>
         <custom-option value="MNG">Manager (MNG)</custom-option>
         <custom-option value="ACC">Accountant (ACC)</custom-option>
         <custom-option value="SAL">Sale (SAL)</custom-option>
-        <custom-option value="STC">Stock Controller
-          (STC)</custom-option>
+        <custom-option value="STC">Stock Controller (STC)</custom-option>
         <custom-option value="MEC">Mechanic (MEC)</custom-option>
       </custom-select>
     </div>
-    <div class="flex gap-3 md:col-span-2">
-      <button
-        class="custom-btn bg-gray-200 hover:bg-gray-300 text-gray-800"
-        (click)="onReset()">
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-secondary flex-1 md:flex-none" (click)="onReset()">
+        <lucide-icon name="rotate-ccw" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         รีเซ็ต
       </button>
-
-      <button
-        class="custom-btn bg-yellow-400 hover:bg-yellow-500
-           text-black "
-        (click)="onSearch()">
+      <button type="submit" class="btn btn-primary flex-1 md:flex-none">
+        <lucide-icon name="search" class="h-4 w-4" aria-hidden="true"></lucide-icon>
         ค้นหา
       </button>
     </div>
   </div>
-</div>
+</form>

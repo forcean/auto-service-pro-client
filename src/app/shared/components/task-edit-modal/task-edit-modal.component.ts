@@ -24,6 +24,53 @@ export class TaskEditModalComponent implements OnChanges {
   mechanicIds: string[] = [];
   readonly priorities = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
 
+  get estimateHoursPart(): number {
+    return Math.floor(Number(this.form.estimateMinute || 0) / 60);
+  }
+
+  get estimateRemainderPart(): number {
+    return Number(this.form.estimateMinute || 0) % 60;
+  }
+
+  get actualHoursPart(): number {
+    return Math.floor(Number(this.form.actualMinute || 0) / 60);
+  }
+
+  get actualRemainderPart(): number {
+    return Number(this.form.actualMinute || 0) % 60;
+  }
+
+  get hasMechanicAssignmentChanged(): boolean {
+    if (!this.task) return false;
+    const current = (this.task.mechanics ?? []).map((mechanic) => mechanic.mechanicId).sort();
+    const next = [...this.mechanicIds].sort();
+    return current.length !== next.length || current.some((id, index) => id !== next[index]);
+  }
+
+  formatMechanics(mechanics: Array<{ mechanicId: string; mechanicName?: string }> | undefined): string {
+    const names = mechanics?.map((mechanic) => mechanic.mechanicName || mechanic.mechanicId) ?? [];
+    return names.length ? names.join(', ') : 'ยังไม่มีผู้รับผิดชอบ';
+  }
+
+  setDuration(
+    field: 'estimateMinute' | 'actualMinute',
+    hours: unknown,
+    minutes: unknown,
+  ): void {
+    const hoursValue = this.safeNonNegativeInteger(hours);
+    const minutesValue = Math.min(59, this.safeNonNegativeInteger(minutes));
+    this.form[field] = hoursValue * 60 + minutesValue;
+  }
+
+  formatDuration(minutes: number | undefined): string {
+    const value = Math.max(0, Number(minutes) || 0);
+    const hours = Math.floor(value / 60);
+    const remainder = value % 60;
+    if (!hours) return `${remainder} นาที`;
+    if (!remainder) return `${hours} ชั่วโมง`;
+    return `${hours} ชั่วโมง ${remainder} นาที`;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['task'] && this.task) {
       this.form = {
@@ -71,6 +118,7 @@ export class TaskEditModalComponent implements OnChanges {
       plannedStartDate: this.form.plannedStartDate || undefined,
       plannedFinishDate: this.form.plannedFinishDate || undefined,
       remark: this.form.remark?.trim() || undefined,
+      handoffNote: this.hasMechanicAssignmentChanged ? this.form.handoffNote?.trim() || undefined : undefined,
       parentTaskNo: this.form.parentTaskNo || null,
       isRequired: this.form.isRequired !== false,
       dependsOn: this.form.dependsOn?.filter(Boolean) ?? [],
@@ -117,5 +165,10 @@ export class TaskEditModalComponent implements OnChanges {
     if (Number.isNaN(date.getTime())) return '';
     const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return offsetDate.toISOString().slice(0, 16);
+  }
+
+  private safeNonNegativeInteger(value: unknown): number {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? Math.floor(parsed) : 0;
   }
 }

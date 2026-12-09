@@ -1,57 +1,34 @@
-.page-btn {
-  @apply w-7 h-7 flex items-center justify-center rounded-md border border-gray-300 bg-white hover:bg-[#FEF08A] hover:text-[#00162b] transition cursor-pointer;
-
-  &.disabled {
-    @apply opacity-40 cursor-not-allowed pointer-events-none;
-  }
+.page-btn,
+.page-number-btn {
+  @apply flex h-8 min-w-8 items-center justify-center rounded-control border border-line bg-surface px-1.5 text-sm font-medium text-content-secondary transition-colors;
+  @apply hover:bg-surface-muted hover:text-content;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  @apply disabled:pointer-events-none disabled:opacity-40;
 }
 
-.page-number-btn {
-  @apply min-w-7 h-7 px-2 flex items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 font-medium transition cursor-pointer;
-
-  &:hover:not(.active) {
-    @apply bg-gray-100;
-  }
-
-  &.active {
-    @apply bg-[#FACC15] text-[#00162b] border-[#FACC15] cursor-default;
-  }
+.page-number-btn.active {
+  @apply cursor-default border-primary-fill bg-primary-fill text-primary-contrast hover:bg-primary-fill hover:text-primary-contrast;
 }
 
 .ellipsis {
-  @apply w-7 h-7 flex items-center justify-center text-gray-500 cursor-default;
+  @apply flex h-8 w-6 items-center justify-center text-content-muted;
 }
 
 .pagination-select {
-  width: 5rem;
+  @apply w-28;
 }
 
-:host ::ng-deep .custom-select-container>button {
-  @apply border border-gray-300 rounded-md px-3 py-1 text-sm;
-}
-
-:host ::ng-deep .custom-select-container i {
-  @apply pr-1;
+:host ::ng-deep .pagination-select .select-trigger {
+  @apply min-h-[2rem] py-1 pl-2.5 text-sm;
 }
 
 @media (max-width: 480px) {
-  .page-btn {
-    @apply w-6 h-6;
-  }
-
+  .page-btn,
   .page-number-btn {
-    @apply min-w-6 h-6 text-xs px-1;
+    @apply h-7 min-w-7 px-1 text-xs;
   }
 
   .ellipsis {
-    @apply w-6 h-6 text-xs;
-  }
-
-  .pagination-select {
-    width: 4rem !important;
-  }
-
-  .pagination-select ::ng-deep button {
-    @apply text-xs px-2 py-1;
+    @apply h-7 w-4 text-xs;
   }
 }

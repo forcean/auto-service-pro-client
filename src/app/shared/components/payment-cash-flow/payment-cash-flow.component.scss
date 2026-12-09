@@ -1,3 +1,37 @@
 :host {
   display: block;
 }
+
+// Chart panel stays dark in both themes (navy overlay token + teal glow), so
+// the line chart and its fixed light labels keep the same contrast. Text colours
+// are set here instead of palette utilities, which the bridge would invert in
+// dark mode.
+.pcf-hero {
+  --pcf-text: var(--color-on-primary);
+  color: rgb(var(--pcf-text));
+  background:
+    radial-gradient(circle at 88% 0%, rgb(var(--color-accent) / 0.18), transparent 20rem),
+    linear-gradient(135deg, rgb(var(--color-overlay)) 0%, rgb(var(--color-overlay)) 55%, rgb(var(--color-primary-active)) 140%);
+}
+
+.pcf-muted {
+  color: rgb(var(--pcf-text) / 0.72);
+}
+
+.pcf-dot {
+  background: rgb(var(--color-accent));
+}
+
+.pcf-chip {
+  border: 1px solid rgb(var(--pcf-text) / 0.14);
+  background: rgb(var(--pcf-text) / 0.06);
+}
+
+.pcf-up {
+  color: rgb(var(--color-accent));
+}
+
+// Light rose on navy: ~7:1. Fixed because the panel never turns light.
+.pcf-down {
+  color: rgb(253 164 175);
+}

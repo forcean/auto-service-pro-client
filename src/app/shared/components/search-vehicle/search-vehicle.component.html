@@ -1,64 +1,56 @@
-<form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
-  <section class="search-panel">
-    <div class="header">
-      <div class="icon">
+<form [formGroup]="searchForm" (ngSubmit)="onSubmit()" role="search" aria-label="ค้นหารถ">
+  <section class="card card-body flex flex-col gap-4">
+    <div class="flex items-center gap-3">
+      <span class="ds-stat-icon bg-primary-soft text-primary-emphasis" aria-hidden="true">
         <lucide-icon name="search"></lucide-icon>
-      </div>
-
-      <div>
-        <h2>ค้นหารถ</h2>
-        <p>ค้นหาจากทะเบียนรถ ชื่อลูกค้า ยี่ห้อ รุ่น และสถานะ</p>
+      </span>
+      <div class="min-w-0">
+        <h2 class="ds-section-title">ค้นหารถ</h2>
+        <p class="text-xs text-content-muted">ค้นหาจากทะเบียนรถ ชื่อลูกค้า ยี่ห้อ รุ่น และสถานะ</p>
       </div>
     </div>
 
-    <div class="toolbar">
-      <div class="search-box">
-        <lucide-icon class="search-icon" name="search"> </lucide-icon>
-
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+      <div class="ds-search">
+        <lucide-icon name="search" aria-hidden="true"></lucide-icon>
         <input
-          class="toolbar-input"
+          type="search"
+          class="input"
+          aria-label="ทะเบียนรถ หรือชื่อลูกค้า"
           placeholder="ทะเบียนรถ หรือชื่อลูกค้า"
           formControlName="licensePlate"
         />
       </div>
 
-      <custom-select formControlName="brand">
-        <custom-option value=""> ทุกยี่ห้อ </custom-option>
-
+      <custom-select formControlName="brand" aria-label="ยี่ห้อ">
+        <custom-option value="">ทุกยี่ห้อ</custom-option>
         <custom-option *ngFor="let item of brands" [value]="item.code">
           {{ item.name }}
         </custom-option>
       </custom-select>
 
-      <custom-select formControlName="model">
+      <custom-select formControlName="model" aria-label="รุ่น">
         <custom-option value="">ทุกรุ่น</custom-option>
-
         <custom-option *ngFor="let item of model" [value]="item.modelCode">
           {{ item.model }}
         </custom-option>
       </custom-select>
 
-      <custom-select formControlName="status">
+      <custom-select formControlName="status" aria-label="สถานะ">
         <custom-option value="">ทุกสถานะ</custom-option>
-        <custom-option
-          *ngFor="let status of statusOptions"
-          [value]="status.value"
-        >
+        <custom-option *ngFor="let status of statusOptions" [value]="status.value">
           {{ status.label }}
         </custom-option>
       </custom-select>
     </div>
 
-    <div class="action">
-      <button class="btn-reset" type="button" (click)="onReset()">
-        <lucide-icon name="rotate-ccw"></lucide-icon>
-
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button class="btn btn-secondary" type="button" (click)="onReset()">
+        <lucide-icon name="rotate-ccw" aria-hidden="true"></lucide-icon>
         รีเซ็ต
       </button>
-
-      <button class="btn-search" type="submit">
-        <lucide-icon name="search"></lucide-icon>
-
+      <button class="btn btn-primary" type="submit">
+        <lucide-icon name="search" aria-hidden="true"></lucide-icon>
         ค้นหา
       </button>
     </div>

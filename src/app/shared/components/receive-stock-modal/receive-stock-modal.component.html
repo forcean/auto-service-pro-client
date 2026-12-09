@@ -1,32 +1,40 @@
-<div *ngIf="optionModal.isOpen" class="modal-overlay">
-  <div class="modal-container">
-    <form class="modal-body" [formGroup]="form">
-      <!-- ================= Header ================= -->
-
-      <div class="modal-header">
-        <h2 class="modal-title">รับสินค้าเข้าคลัง</h2>
-
-        <button type="button" class="close-btn" (click)="closeModal()">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+<div
+  *ngIf="optionModal.isOpen"
+  class="fixed inset-0 z-[110] flex items-end p-0 sm:items-center sm:justify-center sm:p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="receive-stock-title"
+  (keydown.escape)="!isSubmitting && closeModal()"
+>
+  <div class="ds-backdrop" aria-hidden="true"></div>
+  <form class="ds-dialog animate-dialog-in relative max-h-[92dvh] max-w-xl rounded-b-none sm:rounded-b-dialog" [formGroup]="form">
+    <header class="ds-dialog-header">
+      <h2 id="receive-stock-title" class="text-lg font-semibold text-content">{{ optionModal.title || 'รับสินค้าเข้าคลัง' }}</h2>
+      <button type="button" class="ds-dialog-close" [disabled]="isSubmitting" (click)="closeModal()" aria-label="ปิด">
+        <lucide-icon name="x" class="h-5 w-5" aria-hidden="true"></lucide-icon>
+      </button>
+    </header>
 
       <!-- ================= Content ================= -->
 
-      <div class="modal-content">
+      <div class="ds-dialog-body space-y-4">
+        <p *ngIf="errorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
+          {{ errorMessage }}
+        </p>
+
         <!-- Product -->
 
-        <div class="form-group">
-          <label class="modal-label">
+        <div class="field">
+          <label class="label">
             SKU / สินค้า
-            <span class="required">*</span>
+            <span class="text-danger" aria-hidden="true">*</span>
           </label>
 
           <app-custom-search-select
             formControlName="productId"
             [items]="products"
             bindLabel="name"
-            bindValue="_id"
+            bindValue="id"
             bindSubLabel="sku"
             placeholder="ค้นหา SKU หรือชื่อสินค้า"
             searchPlaceholder="พิมพ์ SKU หรือชื่อสินค้า..."
@@ -34,28 +42,59 @@
             (search)="searchProduct($event)"
           >
           </app-custom-search-select>
+          <p *ngIf="optionModal.purchaseOrderNo" class="mt-2 text-xs text-content-muted">
+            ใบสั่งซื้อ {{ optionModal.purchaseOrderNo }}
+          </p>
         </div>
 
         <!-- Quantity -->
 
-        <div class="form-group">
-          <label class="modal-label">
+        <div class="field">
+          <label class="label" for="rsm-quantity">
             จำนวน
-            <span class="required">*</span>
+            <span class="text-danger" aria-hidden="true">*</span>
           </label>
 
           <input
             type="number"
             min="1"
-            class="form-input-custom"
+            [attr.max]="optionModal.maxQuantity || null"
+            id="rsm-quantity"
+            class="input tabular-nums"
+            inputmode="numeric"
             formControlName="quantity"
+            aria-required="true"
           />
+          <p *ngIf="optionModal.maxQuantity" class="mt-1 text-xs text-content-muted">
+            รับได้ไม่เกิน {{ optionModal.maxQuantity }} หน่วยตามยอดคงเหลือในใบสั่งซื้อ
+          </p>
+          <p *ngIf="form.get('quantity')?.hasError('max')" class="mt-1 text-xs text-danger">
+            จำนวนรับเกินยอดคงเหลือในใบสั่งซื้อ
+          </p>
         </div>
+
+        <section *ngIf="optionModal.purchaseOrderNo && optionModal.allocatableIssues?.length" class="rounded-card border border-info/25 bg-info-soft p-4">
+          <div class="mb-3">
+            <h3 class="text-sm font-semibold text-content">จัดสรรให้ใบงาน (ไม่บังคับ)</h3>
+            <p class="mt-1 text-xs text-content-secondary">ระบบจะรับเข้าสต็อกและจองให้ใบงานที่เลือกพร้อมกัน</p>
+          </div>
+          <p *ngIf="allocationError" role="alert" class="mb-3 rounded-control bg-danger-soft p-2.5 text-xs text-danger">{{ allocationError }}</p>
+          <div class="max-h-56 space-y-2 overflow-y-auto">
+            <label *ngFor="let issue of optionModal.allocatableIssues" class="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 rounded-control border border-line bg-surface p-3">
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-content">{{ issue.workOrderNo }} · {{ issue.taskNo }}</span>
+                <span class="block truncate text-xs text-content-muted">{{ issue.issueNo }} · ยังขาด {{ issue.remainingQty }} ชิ้น (ขอ {{ issue.requestedQty }}, จองแล้ว {{ issue.reservedQty }}, จ่ายแล้ว {{ issue.issuedQty }})</span>
+              </span>
+              <input type="number" min="0" [max]="issue.remainingQty" step="1" class="input text-right" [value]="allocationInputs[issue.issueNo] || 0" (input)="onAllocationChange(issue.issueNo, $event)" [attr.aria-label]="'จัดสรรให้ใบงาน ' + issue.workOrderNo">
+            </label>
+          </div>
+        </section>
+        <p *ngIf="optionModal.purchaseOrderNo && !optionModal.allocatableIssues?.length" class="rounded-control bg-surface-muted p-3 text-xs text-content-muted">ไม่มีใบเบิกอะไหล่ที่ยังขาดสินค้ารายการนี้ สามารถรับเข้าสต็อกโดยไม่จัดสรรได้</p>
 
         <!-- Reference Type -->
 
-        <div class="form-group">
-          <label class="modal-label"> ประเภทเอกสารอ้างอิง </label>
+        <div *ngIf="!optionModal.purchaseOrderNo" class="field">
+          <label class="label"> ประเภทเอกสารอ้างอิง </label>
 
           <custom-select
                 formControlName="referenceType"
@@ -75,12 +114,13 @@
 
         <!-- Reference ID -->
 
-        <div class="form-group">
-          <label class="modal-label"> เลขที่เอกสารอ้างอิง </label>
+        <div *ngIf="!optionModal.purchaseOrderNo" class="field">
+          <label class="label" for="rsm-reference"> เลขที่เอกสารอ้างอิง </label>
 
           <input
             type="text"
-            class="form-input-custom"
+            id="rsm-reference"
+            class="input"
             formControlName="referenceId"
             placeholder="เช่น PO-000001"
           />
@@ -88,12 +128,13 @@
 
         <!-- Remark -->
 
-        <div class="form-group">
-          <label class="modal-label"> หมายเหตุ </label>
+        <div class="field">
+          <label class="label" for="rsm-remark"> หมายเหตุ </label>
 
           <textarea
             rows="4"
-            class="form-input-custom"
+            id="rsm-remark"
+            class="textarea"
             formControlName="remark"
             placeholder="รายละเอียดเพิ่มเติม"
           >
@@ -101,22 +142,12 @@
         </div>
       </div>
 
-      <!-- ================= Footer ================= -->
-
-      <div class="modal-footer">
-        <button type="button" class="btn-cancel" (click)="closeModal()">
-          ยกเลิก
-        </button>
-
-        <button
-          type="button"
-          class="btn-submit"
-          [disabled]="form.invalid"
-          (click)="submit()"
-        >
-          รับสินค้าเข้าคลัง
-        </button>
-      </div>
-    </form>
-  </div>
+    <footer class="ds-dialog-footer">
+      <button type="button" class="btn btn-secondary" [disabled]="isSubmitting" (click)="closeModal()">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid || isSubmitting" (click)="submit()">
+        <span *ngIf="isSubmitting" class="ds-spinner" aria-hidden="true"></span>
+        {{ isSubmitting ? 'กำลังบันทึก…' : 'รับสินค้าเข้าคลัง' }}
+      </button>
+    </footer>
+  </form>
 </div>

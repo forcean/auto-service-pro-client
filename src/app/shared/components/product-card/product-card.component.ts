@@ -10,8 +10,34 @@ export class ProductCardComponent {
   @Input() product!: IProducts;
   @Output() clicked = new EventEmitter<string>();
 
+  isSkuCopied = false;
+
   onClick() {
     this.clicked.emit(this.product.id);
+  }
+
+  onCardKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    this.onClick();
+  }
+
+  async copySku(event: MouseEvent): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const sku = this.product?.sku || this.product?.code;
+    if (!sku) return;
+
+    try {
+      await navigator.clipboard.writeText(sku);
+      this.isSkuCopied = true;
+      window.setTimeout(() => {
+        this.isSkuCopied = false;
+      }, 1500);
+    } catch (error) {
+      console.error('Failed to copy product SKU:', error);
+    }
   }
 
   get primaryImageUrl(): string | null {

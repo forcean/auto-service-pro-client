@@ -26,6 +26,7 @@ import { EWorkOrderStatus } from '../../enum/work-order.enum';
 })
 export class WorkOrderCardComponent {
   @Input({ required: true }) item!: IWorkOrder;
+  @Input() canNotifyCustomer = false;
 
   @Output() viewDetail = new EventEmitter<IWorkOrder>();
   @Output() printOrder = new EventEmitter<IWorkOrder>();
@@ -75,6 +76,11 @@ export class WorkOrderCardComponent {
     }
 
     return false;
+  }
+
+  latestCustomerContactAt(): string | undefined {
+    const logs = this.item.customerContactLogs;
+    return logs?.length ? logs[logs.length - 1].contactedAt : undefined;
   }
 
   getProgressGradient(progress: number): string {

@@ -6,7 +6,7 @@ import { AppComponent } from './app.component';
 import { CookieService } from 'ngx-cookie-service';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { LoadingBarModule } from '@ngx-loading-bar/core';
-import { SharedModule } from './shared/shared.module';
+import { AppShellModule } from './shared/app-shell.module';
 import { ModalCommonService } from './shared/components/modal-common/modal-common.service';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { ResponseInterceptor } from './core/interceptors/response.interceptor';
@@ -22,7 +22,7 @@ import { NotFoundComponent } from './pages/not-found/not-found.component';
     AppRoutingModule,
     HttpClientModule,
     LoadingBarModule,
-    SharedModule,
+    AppShellModule,
   ],
   providers: [
     CookieService,

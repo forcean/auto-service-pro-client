@@ -5,27 +5,27 @@
   >
     <div>
       <h2
-        class="text-base sm:text-lg lg:text-xl font-black text-slate-900 uppercase tracking-wide flex items-center gap-2"
+        class="text-base sm:text-lg lg:text-xl font-semibold text-content uppercase tracking-wide flex items-center gap-2"
       >
         <!-- Icon 20x20 (ห้ามเกิน 24x24) -->
-        <i-lucide
+        <lucide-icon
           name="files"
-          class="h-5 w-5 text-slate-700 flex-shrink-0"
-        ></i-lucide>
+          class="h-5 w-5 text-content-secondary flex-shrink-0"
+        ></lucide-icon>
         Documents Management
       </h2>
-      <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+      <p class="text-xs sm:text-sm text-content-muted font-medium mt-1">
         คลังจัดการเอกสารทั้งหมด เช่น ใบเสร็จ ใบรับประกัน และเอกสารประจำรถ
       </p>
     </div>
 
     <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end">
-      <label class="flex min-w-40 flex-col gap-1 text-xs font-bold text-slate-600">
+      <label class="flex min-w-40 flex-col gap-1 text-xs font-bold text-content-secondary">
         <span>หมวดหมู่เอกสาร</span>
         <select
           [(ngModel)]="uploadCategory"
           [disabled]="isUploading"
-          class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-emerald-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+          class="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-content outline-none transition focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-muted"
         >
           <option *ngFor="let category of categories.slice(1)" [value]="category">
             {{ categoryLabel(category) }}
@@ -37,9 +37,9 @@
         (click)="onUpload()"
         [disabled]="isUploading"
         [attr.aria-busy]="isUploading"
-        class="inline-flex h-10 items-center justify-center gap-2 px-4 sm:px-5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold rounded-xl transition-all shadow-xs active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+        class="btn btn-primary btn-sm"
       >
-        <i-lucide name="upload" class="h-[18px] w-[18px]"></i-lucide>
+        <lucide-icon name="upload" class="h-[18px] w-[18px]"></lucide-icon>
         <span>{{ isUploading ? "กำลังอัปโหลด..." : "อัปโหลดเอกสาร" }}</span>
       </button>
     </div>
@@ -47,25 +47,25 @@
 
   <!-- ================= Search & Filter Bar (Option 2 - Soft Tone) ================= -->
   <div
-    class="space-y-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-xs"
+    class="space-y-3 bg-surface p-3.5 sm:p-4 rounded-xl border border-line shadow-xs"
   >
     <!-- Search Input Bar -->
     <div class="relative w-full">
-      <i-lucide
+      <lucide-icon
         name="search"
-        class="absolute left-1.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-slate-400 pointer-events-none"
-      ></i-lucide>
+        class="absolute left-1.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-content-muted pointer-events-none"
+      ></lucide-icon>
       <input
         [(ngModel)]="search"
         type="text"
         placeholder="ค้นหาชื่อเอกสาร..."
-        class="w-full bg-slate-50 border border-slate-200/80 rounded-xl py-2 pl-10 pr-4 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 outline-none transition focus:border-slate-300 focus:bg-white"
+        class="w-full bg-surface-muted border border-line rounded-xl py-2 pl-10 pr-4 text-xs sm:text-sm font-semibold text-content placeholder-content-muted outline-none transition focus:border-line-strong focus:bg-surface"
       />
     </div>
 
     <!-- FILTER PILLS (Soft Tone & Clean Border) -->
     <div
-      class="flex items-center gap-1.5 overflow-x-auto pt-2.5 no-scrollbar border-t border-slate-100"
+      class="flex items-center gap-1.5 overflow-x-auto pt-2.5 no-scrollbar border-t border-line"
     >
       <button
         *ngFor="let cat of categories"
@@ -73,8 +73,8 @@
         class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all border whitespace-nowrap cursor-pointer flex-shrink-0"
         [ngClass]="
           selectedCategory === cat
-            ? 'bg-slate-100 border-slate-300/80 text-slate-800 shadow-2xs'
-            : 'bg-transparent border-transparent text-slate-400 hover:text-slate-700 hover:bg-slate-50'
+            ? 'bg-surface-muted border-line-strong text-content shadow-2xs'
+            : 'bg-transparent border-transparent text-content-muted hover:text-content-secondary hover:bg-surface-muted'
         "
       >
         {{ categoryLabel(cat) }}
@@ -87,7 +87,7 @@
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div
         *ngFor="let item of filteredDocuments; trackBy: trackById"
-        class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all flex flex-col justify-between space-y-4 group min-w-0"
+        class="bg-surface rounded-xl border border-line p-4 sm:p-5 shadow-xs hover:border-line-strong hover:shadow-sm transition-all flex flex-col justify-between space-y-4 group min-w-0"
       >
         <!-- Top Info: Icon + Name + Category -->
         <div class="space-y-3">
@@ -97,14 +97,14 @@
               [ngClass]="getFileIconColorClass(item.type)"
             >
               <!-- Max Size Limit: 24x24px (h-6 w-6) -->
-              <i-lucide
+              <lucide-icon
                 [name]="getLucideIcon(item.type)"
                 class="h-5 w-5 sm:h-6 sm:w-6"
-              ></i-lucide>
+              ></lucide-icon>
             </div>
 
             <span
-              class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-extrabold uppercase tracking-wider border"
+              class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold uppercase tracking-wider border"
               [ngClass]="getCategoryBadgeClass(item.category)"
             >
               {{ categoryLabel(item.category) }}
@@ -113,13 +113,13 @@
 
           <div class="min-w-0">
             <h3
-              class="text-sm sm:text-base font-extrabold text-slate-800 truncate group-hover:text-slate-900 transition-colors"
+              class="text-sm sm:text-base font-semibold text-content truncate group-hover:text-content transition-colors"
               [title]="item.name"
             >
               {{ item.name }}
             </h3>
             <p
-              class="text-xs sm:text-sm font-medium text-slate-500 mt-1 truncate"
+              class="text-xs sm:text-sm font-medium text-content-muted mt-1 truncate"
               *ngIf="item.description"
             >
               {{ item.description }}
@@ -129,15 +129,15 @@
 
         <!-- Meta Details -->
         <div
-          class="pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-500 font-medium space-y-1.5"
+          class="pt-3 border-t border-line text-xs sm:text-sm text-content-muted font-medium space-y-1.5"
         >
           <div class="flex justify-between items-center">
-            <span class="text-slate-400">ขนาดไฟล์:</span>
-            <span class="font-bold text-slate-700">{{ formatFileSize(item.size) }}</span>
+            <span class="text-content-muted">ขนาดไฟล์:</span>
+            <span class="font-bold text-content-secondary">{{ formatFileSize(item.size) }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-slate-400">วันที่อัปโหลด:</span>
-            <span class="font-bold text-slate-700">{{
+            <span class="text-content-muted">วันที่อัปโหลด:</span>
+            <span class="font-bold text-content-secondary">{{
               formatUploadedAt(item.uploadedAt)
             }}</span>
           </div>
@@ -148,20 +148,20 @@
           <!-- Preview Button -->
           <button
             (click)="onPreview(item)"
-            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            class="btn btn-secondary btn-sm flex-1"
           >
             <!-- Icon 16x16 -->
-            <i-lucide name="eye" class="h-4 w-4 text-slate-500"></i-lucide>
+            <lucide-icon name="eye" class="h-4 w-4 text-content-muted"></lucide-icon>
             <span>ดู</span>
           </button>
 
           <!-- Download Button -->
           <button
             (click)="onDownload(item)"
-            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200/80 text-slate-800 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-surface-muted hover:bg-line text-content rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer"
           >
             <!-- Icon 16x16 -->
-            <i-lucide name="download" class="h-4 w-4 text-slate-600"></i-lucide>
+            <lucide-icon name="download" class="h-4 w-4 text-content-secondary"></lucide-icon>
             <span>โหลด</span>
           </button>
 
@@ -169,10 +169,10 @@
           <button
             (click)="onDelete(item)"
             title="ลบเอกสาร"
-            class="p-2 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg border border-transparent hover:border-rose-100 transition-colors cursor-pointer"
+            class="p-2 hover:bg-danger-soft text-content-muted hover:text-danger rounded-lg border border-transparent hover:border-danger/20 transition-colors cursor-pointer"
           >
             <!-- Icon 16x16 -->
-            <i-lucide name="trash-2" class="h-4 w-4"></i-lucide>
+            <lucide-icon name="trash-2" class="h-4 w-4"></lucide-icon>
           </button>
         </div>
       </div>
@@ -182,28 +182,28 @@
   <!-- ================= Empty State ================= -->
   <ng-template #emptyState>
     <div
-      class="bg-white rounded-xl border border-slate-200/80 p-12 lg:p-16 text-center space-y-4"
+      class="bg-surface rounded-xl border border-line p-12 lg:p-16 text-center space-y-4"
     >
       <div
-        class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto"
+        class="w-12 h-12 bg-surface-muted text-content-muted rounded-full flex items-center justify-center mx-auto"
       >
         <!-- Max Size Limit: 24x24px (h-6 w-6) -->
-        <i-lucide name="folder-open" class="h-6 w-6"></i-lucide>
+        <lucide-icon name="folder-open" class="h-6 w-6"></lucide-icon>
       </div>
       <div>
-        <h4 class="text-base sm:text-lg font-bold text-slate-800">
+        <h4 class="text-base sm:text-lg font-bold text-content">
           {{ documents.length ? "ไม่พบเอกสารที่ตรงกับตัวกรอง" : "ไม่พบเอกสารในระบบ" }}
         </h4>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+        <p class="text-xs sm:text-sm text-content-muted mt-1">
           {{ documents.length ? "ลองเลือก 'ทั้งหมด' หรือล้างคำค้นหาเพื่อดูเอกสารที่มีอยู่" : "ลองอัปโหลดเอกสารใหม่เข้าสู่ระบบ" }}
         </p>
         <button
           *ngIf="documents.length && (search || selectedCategory !== 'All')"
           type="button"
           (click)="search = ''; setCategory('All')"
-          class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+          class="btn btn-secondary btn-sm mt-4"
         >
-          <i-lucide name="rotate-ccw" class="h-3.5 w-3.5"></i-lucide>
+          <lucide-icon name="rotate-ccw" class="h-3.5 w-3.5"></lucide-icon>
           ล้างตัวกรอง
         </button>
       </div>

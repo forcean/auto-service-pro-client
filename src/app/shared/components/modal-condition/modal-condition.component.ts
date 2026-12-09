@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { CircleHelp } from 'lucide-angular';
 import { IOptionModalCondition, ModalConditionService } from './modal-condition.service';
 
 @Component({
@@ -12,6 +13,8 @@ export class ModalConditionComponent implements OnInit {
   @Input() isBtnUploadSuccess = false
 
   @Output() onConfirm = new EventEmitter<string>()
+
+  readonly questionIcon = CircleHelp;
 
   optionModal!: IOptionModalCondition
 

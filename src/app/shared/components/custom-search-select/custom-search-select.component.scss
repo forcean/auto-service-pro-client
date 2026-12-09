@@ -1,14 +1,7 @@
-@import '../../../../assets/styles/variables';
-@import '../../../../assets/styles/color';
-
-/* -----------------------------
-   Animation
-------------------------------*/
-
 @keyframes dropdownFade {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 
   to {
@@ -17,162 +10,56 @@
   }
 }
 
-.custom-search-dropdown {
-  animation: dropdownFade .15s ease;
-}
-
-/* -----------------------------
-   Button
-------------------------------*/
-
 .custom-search-trigger {
-  @apply flex items-center justify-between
-  w-full
-  pl-4
-  pr-3
-  py-2
-  bg-white
-  border
-  border-gray-300
-  rounded-xl
-  cursor-pointer
-  transition-colors;
-
-  min-height: 44px;
-
-  &:focus {
-    outline: none;
-    border-color: $color-primary;
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: .6;
-  }
+  @apply flex min-h-[2.5rem] w-full cursor-pointer items-center justify-between gap-2 rounded-control border border-line-strong bg-surface py-2 pl-3 pr-2.5 text-left text-sm text-content shadow-2xs transition-colors;
+  @apply hover:border-content-muted/60;
+  @apply focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25;
+  @apply disabled:cursor-not-allowed disabled:bg-disabled-soft disabled:text-content-muted;
 }
 
 .border-error {
-  border-color: $color-error !important;
+  @apply border-danger focus:border-danger focus-visible:ring-danger/25;
 }
-
-/* -----------------------------
-   Dropdown
-------------------------------*/
 
 .custom-search-dropdown {
-  @apply absolute
-  left-0
-  top-full
-  mt-1
-  w-full
-  bg-white
-  rounded-xl
-  shadow-lg;
-
-  border: 1px solid #d1d5db;
-
-  z-index: 1000;
+  @apply absolute left-0 top-full z-[1000] mt-1 w-full overflow-hidden rounded-control border border-line bg-surface-elevated text-content shadow-overlay;
+  animation: dropdownFade 0.15s ease;
 }
-
-/* -----------------------------
-   Search
-------------------------------*/
-
-.custom-search-input {
-  @apply w-full
-  px-3
-  py-2
-  border
-  border-gray-300
-  rounded-lg
-  outline-none;
-
-  font-size: .92rem;
-
-  &:focus {
-    border-color: $color-primary;
-  }
-
-  &::placeholder {
-    color: #9ca3af;
-  }
-}
-
-/* -----------------------------
-   Option List
-------------------------------*/
 
 .custom-search-options {
-
-  max-height: 280px;
-
-  overflow-y: auto;
-
-  overflow-x: hidden;
+  @apply max-h-72 overflow-y-auto overflow-x-hidden p-1;
 }
-
-/* Scrollbar */
-
-.custom-search-options::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-search-options::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 999px;
-}
-
-.custom-search-options::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-/* -----------------------------
-   Option
-------------------------------*/
 
 .custom-search-option {
-
-  @apply px-4 py-3 cursor-pointer transition-colors;
-
-  &:hover {
-    background: #F6F7F8;
-  }
+  @apply cursor-pointer rounded-md px-3 py-2.5 transition-colors hover:bg-surface-muted;
 
   &.active {
-    background: #F6F7F8;
+    @apply bg-surface-muted;
+  }
+
+  &.selected {
+    @apply bg-primary-soft;
+
+    .option-label {
+      @apply text-primary-emphasis;
+    }
   }
 }
 
 .option-label {
-
-  font-size: .92rem;
-
-  font-weight: 600;
-
-  color: #00162B;
+  @apply text-sm font-medium text-content;
 }
 
 .option-sub-label {
-
-  margin-top: 4px;
-
-  font-size: .78rem;
-
-  color: #6b7280;
+  @apply mt-0.5 text-xs text-content-muted;
 }
 
-/* -----------------------------
-   Empty / Loading
-------------------------------*/
+.state-text {
+  @apply px-4 py-6 text-center text-sm text-content-muted;
+}
 
-.empty-state,
-.loading-state {
-
-  padding: 24px;
-
-  text-align: center;
-
-  color: #9ca3af;
-
-  font-size: .9rem;
+@media (prefers-reduced-motion: reduce) {
+  .custom-search-dropdown {
+    animation: none;
+  }
 }

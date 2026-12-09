@@ -1,299 +1,173 @@
-<form [formGroup]="form" class="max-w-6xl mx-auto p-6 space-y-8 text-sm">
+<form [formGroup]="form" class="ds-page" novalidate>
+  <app-page-header
+    [title]="mode === 'create' ? 'สร้างสินค้า' : 'แก้ไขสินค้า'"
+    subtitle="ข้อมูลที่มีเครื่องหมาย * จำเป็นต้องกรอก"
+  ></app-page-header>
 
-  <h1 class="text-xl font-semibold">
-    {{ mode === 'create' ? 'สร้างสินค้า' : 'แก้ไขสินค้า' }}
-  </h1>
-
-  <section class="card">
-    <h2 class="section-title">ข้อมูลสินค้า</h2>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label class="label">ชื่อสินค้า
-          <span class="text-red-600">*</span>
-        </label>
+  <!-- Product info -->
+  <section class="card card-body" aria-labelledby="pfm-info">
+    <h2 id="pfm-info" class="ds-section-title mb-4">ข้อมูลสินค้า</h2>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="field">
+        <label class="label label-required" for="pfm-name">ชื่อสินค้า</label>
         <input
+          id="pfm-name"
           class="input"
-          [class.border-red-500]="isInvalid('name')"
+          [class.input-invalid]="isInvalid('name')"
+          [attr.aria-invalid]="isInvalid('name')"
+          [attr.aria-describedby]="isInvalid('name') ? 'pfm-name-error' : null"
           formControlName="name"
           type="text"
+          autocomplete="off"
           placeholder="กรุณากรอกชื่อสินค้า"
-          appPreventSpecialChars />
-
-        <p *ngIf="isInvalid('name')" class="error">
-          กรุณากรอกชื่อสินค้า
-        </p>
-
+          appPreventSpecialChars
+        />
+        <p *ngIf="isInvalid('name')" id="pfm-name-error" class="field-error">กรุณากรอกชื่อสินค้า</p>
       </div>
 
-      <div>
-        <label class="label">สถานะ
-          <span class="text-red-600">*</span>
-        </label>
-        <custom-select
-          formControlName="status"
-          placeholder="-- เลือกสถานะ --"
-          [isError]="isInvalid('status')">
-
+      <div class="field">
+        <span class="label label-required" id="pfm-status">สถานะ</span>
+        <custom-select formControlName="status" placeholder="-- เลือกสถานะ --" [isError]="isInvalid('status')" aria-labelledby="pfm-status">
           <custom-option value="active">Active</custom-option>
           <custom-option value="inactive">Inactive</custom-option>
-          <custom-option value="out_of_stock">Out of
-            stock</custom-option>
-          <custom-option
-            value="discontinued">Discontinued</custom-option>
+          <custom-option value="out_of_stock">Out of stock</custom-option>
+          <custom-option value="discontinued">Discontinued</custom-option>
         </custom-select>
-
-        <p *ngIf="isInvalid('status')"
-          class="error">
-          กรุณาเลือกสถานะ
-        </p>
-
+        <p *ngIf="isInvalid('status')" class="field-error">กรุณาเลือกสถานะ</p>
       </div>
 
-      <div class="md:col-span-2">
-        <label class="label">รายละเอียด</label>
-        <textarea class="input h-24"
-          formControlName="description"
-          placeholder="กรุณากรอกรายละเอียดสินค้า"></textarea>
+      <div class="field md:col-span-2">
+        <label class="label" for="pfm-description">รายละเอียด</label>
+        <textarea id="pfm-description" class="textarea" rows="4" formControlName="description" placeholder="กรุณากรอกรายละเอียดสินค้า"></textarea>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2 class="section-title">หมวดหมู่ / แบรนด์</h2>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label class="label">หมวดหมู่
-          <span class="text-red-600">*</span>
-        </label>
+  <!-- Category / brand -->
+  <section class="card card-body" aria-labelledby="pfm-category-title">
+    <h2 id="pfm-category-title" class="ds-section-title mb-4">หมวดหมู่ / แบรนด์</h2>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="field">
+        <span class="label label-required" id="pfm-category">หมวดหมู่</span>
         <app-custom-select-category
           formControlName="categoryId"
           [categories]="categories"
           placeholder="-- กรุณาเลือกหมวดหมู่ --"
-          [isError]="form.controls['categoryId'].invalid && form.controls['categoryId'].touched">
+          [isError]="form.controls['categoryId'].invalid && form.controls['categoryId'].touched"
+          aria-labelledby="pfm-category"
+        >
         </app-custom-select-category>
-
-        <p *ngIf="isInvalid('categoryId')"
-          class="error">
-          กรุณาเลือกหมวดหมู่
-        </p>
-
+        <p *ngIf="isInvalid('categoryId')" class="field-error">กรุณาเลือกหมวดหมู่</p>
       </div>
 
-      <div *ngIf="isLoadedBrands">
-        <label class="label">แบรนด์
-          <span class="text-red-600">*</span>
-        </label>
-
-        <custom-select
-          formControlName="brandId"
-          placeholder="-- กรุณาเลือกแบรนด์ --"
-          [isError]="isInvalid('brandId')">
-
-          <app-custom-brand-option
-            *ngFor="let brand of brands"
-            [brand]="brand">
-          </app-custom-brand-option>
+      <div *ngIf="isLoadedBrands" class="field">
+        <span class="label label-required" id="pfm-brand">แบรนด์</span>
+        <custom-select formControlName="brandId" placeholder="-- กรุณาเลือกแบรนด์ --" [isError]="isInvalid('brandId')" aria-labelledby="pfm-brand">
+          <app-custom-brand-option *ngFor="let brand of brands" [brand]="brand"> </app-custom-brand-option>
         </custom-select>
-
-        <p *ngIf="isInvalid('brandId')"
-          class="error">
-          กรุณาเลือกแบรนด์
-        </p>
-
+        <p *ngIf="isInvalid('brandId')" class="field-error">กรุณาเลือกแบรนด์</p>
       </div>
     </div>
   </section>
 
-  <section class="card" *ngIf="isVehicleBinding">
-    <app-vehicle-compatibility
-      formControlName="vehicles"
-      mode="product"
-      [class.border-red-500]="isInvalid('vehicles')">
-    </app-vehicle-compatibility>
-
-    <p *ngIf="isInvalid('vehicles')" class="error">
-      กรุณาเลือกรถอย่างน้อย 1 รายการ
-    </p>
+  <!-- Vehicle compatibility (renders its own card) -->
+  <section *ngIf="isVehicleBinding" class="space-y-2" aria-label="รถที่รองรับ">
+    <app-vehicle-compatibility formControlName="vehicles" mode="product" [class.pfm-invalid]="isInvalid('vehicles')"> </app-vehicle-compatibility>
+    <p *ngIf="isInvalid('vehicles')" class="field-error">กรุณาเลือกรถอย่างน้อย 1 รายการ</p>
   </section>
 
-  <section class="card">
-    <h2 class="section-title">
-      ราคาสินค้า
-    </h2>
-
-    <div formGroupName="price" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-      <div>
-        <label class="label">
-          ราคาขายปลีก <span class="text-red-600">*</span>
-        </label>
-
+  <!-- Price -->
+  <section class="card card-body" aria-labelledby="pfm-price">
+    <h2 id="pfm-price" class="ds-section-title mb-4">ราคาสินค้า</h2>
+    <div formGroupName="price" class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div class="field">
+        <label class="label label-required" for="pfm-retail">ราคาขายปลีก</label>
         <input
+          id="pfm-retail"
           type="text"
-          class="input"
+          inputmode="decimal"
+          class="input tabular-nums"
           appPrice
           formControlName="retail"
-          [class.border-red-500]="form.get('price.retail')?.invalid && isFormSubmitted"
-          placeholder="กรุณากรอกราคาขายปลีก" />
-
-        <p
-          *ngIf="form.get('price.retail')?.errors?.['required'] && isFormSubmitted"
-          class="error">
-          กรุณากรอกราคาขายปลีก
-        </p>
-
-        <p
-          *ngIf="form.get('price')?.errors?.['retailLessThanCost'] && isFormSubmitted"
-          class="error">
-          ราคาขายต้องมากกว่าราคาทุน
-        </p>
+          [class.input-invalid]="form.get('price.retail')?.invalid && isFormSubmitted"
+          placeholder="กรุณากรอกราคาขายปลีก"
+        />
+        <p *ngIf="form.get('price.retail')?.errors?.['required'] && isFormSubmitted" class="field-error">กรุณากรอกราคาขายปลีก</p>
+        <p *ngIf="form.get('price')?.errors?.['retailLessThanCost'] && isFormSubmitted" class="field-error">ราคาขายต้องมากกว่าราคาทุน</p>
       </div>
 
-      <div>
-        <label class="label">ราคาขายส่ง</label>
-        <input
-          type="text"
-          class="input"
-          appPrice
-          formControlName="wholesale"
-          placeholder="กรุณากรอกราคาขายส่ง" />
+      <div class="field">
+        <label class="label" for="pfm-wholesale">ราคาขายส่ง</label>
+        <input id="pfm-wholesale" type="text" inputmode="decimal" class="input tabular-nums" appPrice formControlName="wholesale" placeholder="กรุณากรอกราคาขายส่ง" />
       </div>
 
-      <div>
-        <label class="label">
-          ราคาทุน <span class="text-red-600">*</span>
-        </label>
-
+      <div class="field">
+        <label class="label label-required" for="pfm-cost">ราคาทุน</label>
         <input
+          id="pfm-cost"
           type="text"
-          class="input"
+          inputmode="decimal"
+          class="input tabular-nums"
           appPrice
           formControlName="cost"
-          [class.border-red-500]="form.get('price.cost')?.invalid && isFormSubmitted"
-          placeholder="กรุณากรอกราคาทุน" />
-
-        <p
-          *ngIf="form.get('price.cost')?.errors?.['required'] && isFormSubmitted"
-          class="error">
-          กรุณากรอกราคาทุน
-        </p>
+          [class.input-invalid]="form.get('price.cost')?.invalid && isFormSubmitted"
+          placeholder="กรุณากรอกราคาทุน"
+        />
+        <p *ngIf="form.get('price.cost')?.errors?.['required'] && isFormSubmitted" class="field-error">กรุณากรอกราคาทุน</p>
       </div>
-
     </div>
-    <div
-      *ngIf="retailValue !== null && costValue !== null"
-      class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-gray-50 to-white border border-gray-200">
 
-      <div class="flex justify-between items-center">
-        <div>
-          <div class="text-gray-600 text-sm font-medium">
-            กำไรสุทธิ
-          </div>
-          <div class="text-xs text-gray-500 mt-1">
-            Margin {{ marginPercent | number:'1.0-2' }}%
-          </div>
-        </div>
-
-        <div
-          [class.text-green-600]="profit > 0"
-          [class.text-red-600]="profit <= 0"
-          class="font-semibold text-xl">
-
-          {{ profit | number:'1.2-2' }} บาท
-        </div>
+    <div *ngIf="retailValue !== null && costValue !== null" class="mt-4 flex items-center justify-between gap-4 rounded-control border border-line bg-surface-muted p-4" aria-live="polite">
+      <div>
+        <p class="text-sm font-medium text-content-secondary">กำไรสุทธิ</p>
+        <p class="mt-0.5 text-xs text-content-muted">Margin {{ marginPercent | number: '1.0-2' }}%</p>
       </div>
+      <p class="text-xl font-semibold tabular-nums" [class.text-success]="profit > 0" [class.text-danger]="profit <= 0">{{ profit | number: '1.2-2' }} บาท</p>
     </div>
   </section>
 
-  <section class="card">
-    <h2 class="section-title">ข้อมูลจำเพาะ</h2>
-
-    <div formGroupName="spec"
-      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-      <div class=" relative">
-        <label class="label">หน่วย</label>
-        <input
-          class="input pr-12"
-          placeholder="กรุณากรอกหน่วย"
-          formControlName="unit" />
-        <div class="spec-hint"> ตัวอย่าง: ชุด, ชิ้น, อัน </div>
+  <!-- Spec -->
+  <section class="card card-body" aria-labelledby="pfm-spec">
+    <h2 id="pfm-spec" class="ds-section-title mb-4">ข้อมูลจำเพาะ</h2>
+    <div formGroupName="spec" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="field">
+        <label class="label" for="pfm-unit">หน่วย</label>
+        <input id="pfm-unit" class="input" placeholder="กรุณากรอกหน่วย" formControlName="unit" aria-describedby="pfm-unit-hint" />
+        <p id="pfm-unit-hint" class="field-hint">ตัวอย่าง: ชุด, ชิ้น, อัน</p>
       </div>
-
-      <div class="relative">
-        <label class="label">น้ำหนัก</label>
-
-        <input
-          appSpecInput
-          [allowedUnits]="['g','kg']"
-          type="text"
-          class="input"
-          placeholder="กรุณากรอกน้ำหนัก"
-          formControlName="weight" />
-        <div class="spec-hint"> ตัวอย่าง: 2.5 kg, 2500 g </div>
+      <div class="field">
+        <label class="label" for="pfm-weight">น้ำหนัก</label>
+        <input id="pfm-weight" appSpecInput [allowedUnits]="['g', 'kg']" type="text" class="input" placeholder="กรุณากรอกน้ำหนัก" formControlName="weight" aria-describedby="pfm-weight-hint" />
+        <p id="pfm-weight-hint" class="field-hint">ตัวอย่าง: 2.5 kg, 2500 g</p>
       </div>
-
-      <div class="relative">
-        <label class="label">ความกว้าง</label>
-        <input
-          appSpecInput
-          [allowedUnits]="['mm','cm','m','in']"
-          type="text"
-          class="input"
-          placeholder="กรุณากรอกความกว้าง"
-          formControlName="width" />
-        <div class="spec-hint"> ตัวอย่าง: 25 mm, 2.5 cm, 3 m, 1/4 in </div>
+      <div class="field">
+        <label class="label" for="pfm-width">ความกว้าง</label>
+        <input id="pfm-width" appSpecInput [allowedUnits]="['mm', 'cm', 'm', 'in']" type="text" class="input" placeholder="กรุณากรอกความกว้าง" formControlName="width" aria-describedby="pfm-size-hint" />
       </div>
-
-      <div class="relative">
-        <label class="label">ความสูง</label>
-        <input
-          appSpecInput
-          [allowedUnits]="['mm','cm','m','in']"
-          type="text"
-          class="input"
-          placeholder="กรุณากรอกความสูง"
-          formControlName="height" />
-        <div class="spec-hint"> ตัวอย่าง: 25 mm, 2.5 cm, 3 m, 1/4 in </div>
+      <div class="field">
+        <label class="label" for="pfm-height">ความสูง</label>
+        <input id="pfm-height" appSpecInput [allowedUnits]="['mm', 'cm', 'm', 'in']" type="text" class="input" placeholder="กรุณากรอกความสูง" formControlName="height" aria-describedby="pfm-size-hint" />
       </div>
-
-      <div class="relative">
-        <label class="label">ความลึก</label>
-        <input
-          appSpecInput
-          [allowedUnits]="['mm','cm','m','in']"
-          type="text"
-          class="input"
-          placeholder="กรุณากรอกความลึก"
-          formControlName="depth" />
-        <div class="spec-hint"> ตัวอย่าง: 25 mm, 2.5 cm, 3 m, 1/4 in </div>
+      <div class="field">
+        <label class="label" for="pfm-depth">ความลึก</label>
+        <input id="pfm-depth" appSpecInput [allowedUnits]="['mm', 'cm', 'm', 'in']" type="text" class="input" placeholder="กรุณากรอกความลึก" formControlName="depth" aria-describedby="pfm-size-hint" />
       </div>
-
     </div>
+    <p id="pfm-size-hint" class="field-hint mt-2">ขนาดใส่หน่วยได้ เช่น 25 mm, 2.5 cm, 3 m, 1/4 in</p>
   </section>
 
-  <section class="card">
-    <h2 class="section-title">รูปภาพสินค้า
-      <span class="text-red-600">*</span>
-    </h2>
-
-    <app-file-upload
-      (imagesChange)="onImagesChange($event)">
-    </app-file-upload>
-
-    <p *ngIf="isInvalid('images')" class="error">
-      กรุณาอัปโหลดรูปสินค้าอย่างน้อย 1 รูป
-    </p>
-
+  <!-- Images -->
+  <section class="card card-body" aria-labelledby="pfm-images">
+    <h2 id="pfm-images" class="ds-section-title mb-4" [class.label-required]="mode === 'create'">รูปภาพสินค้า</h2>
+    <app-file-upload (imagesChange)="onImagesChange($event)"> </app-file-upload>
+    <p *ngIf="mode === 'create' && isInvalid('images')" class="field-error mt-2">กรุณาอัปโหลดรูปสินค้าอย่างน้อย 1 รูป</p>
   </section>
 
-  <div class="flex justify-end gap-3">
-    <button class="btn-secondary" type="button"
-      (click)="onCancel()">ยกเลิก</button>
-    <button class="btn-primary" type="button" (click)="submit()">
+  <div class="sticky bottom-0 z-10 -mx-4 flex flex-col-reverse gap-2 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+    <button class="btn btn-secondary" type="button" (click)="onCancel()">ยกเลิก</button>
+    <button class="btn btn-primary" type="button" (click)="submit()">
+      <lucide-icon name="save" class="h-4 w-4" aria-hidden="true"></lucide-icon>
       บันทึกสินค้า
     </button>
   </div>
-
 </form>

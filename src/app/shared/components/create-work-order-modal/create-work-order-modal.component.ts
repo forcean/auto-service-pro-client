@@ -22,17 +22,18 @@ import {
   Gauge,
   Search,
   Car,
+  Check,
 } from 'lucide-angular';
 import { ICustomerVehicle } from '../../interface/table-vehicle.interface';
+import { IAppointment } from '../../interface/appointment.interface';
 import { UserList } from '../../interface/table-user-management.interface';
+import { EFuelLevel } from '../../enum/fuel-level.enum';
+import {
+  appointmentNamesVehicle,
+  matchesAppointmentVehicle,
+} from '../../utils/appointment-vehicle.util';
 
-export enum EFuelLevel {
-  EMPTY = 'EMPTY',
-  QUARTER = 'QUARTER',
-  HALF = 'HALF',
-  THREE_QUARTER = 'THREE_QUARTER',
-  FULL = 'FULL',
-}
+export { EFuelLevel } from '../../enum/fuel-level.enum';
 @Component({
   selector: 'app-create-work-order-modal',
   standalone: false,
@@ -46,18 +47,26 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
   @Input() vehicles: ICustomerVehicle[] = [];
   @Input() isLoadingVehicles = false;
   @Input() vehicleIdToSelect: string | null = null;
+  @Input() appointmentContext: IAppointment | null = null;
+  @Input() appointmentContextError = '';
+  /** Shows the "edit appointment" link when the appointment plate is wrong. */
+  @Input() canEditAppointment = false;
   @Input() users: UserList[] = [];
   @Input() isLoadingUsers = false;
 
   @Output() close = new EventEmitter<void>();
   @Output() submitForm = new EventEmitter<any>();
   @Output() createVehicle = new EventEmitter<void>();
+  /** The appointment's own plate is wrong and must be fixed before the work order. */
+  @Output() editAppointment = new EventEmitter<void>();
 
   createForm!: FormGroup;
   vehicleSearch = '';
+  vehicleError = '';
 
   // Icons
   readonly IconX = X;
+  readonly IconCheck = Check;
   readonly IconPlus = Plus;
   readonly IconTrash = Trash2;
   readonly IconFileText = FileText;
@@ -70,13 +79,14 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
   readonly IconGauge = Gauge;
   readonly IconSearch = Search;
   readonly IconCar = Car;
+  readonly EFuelLevel = EFuelLevel;
 
   defaultInspectionItems = [
-    { item: 'Engine Oil (น้ำมันเครื่อง)', status: 'WARNING', remark: '' },
-    { item: 'Air Filter (กรองอากาศ)', status: 'BAD', remark: '' },
-    { item: 'Brake Fluid (น้ำมันเบรก)', status: 'WARNING', remark: '' },
-    { item: 'Tires (ยางรถยนต์)', status: 'WARNING', remark: '' },
-    { item: 'Battery (แบตเตอรี่)', status: 'GOOD', remark: '' },
+    { item: 'Engine Oil (น้ำมันเครื่อง)', status: 'NOT_CHECKED', remark: '' },
+    { item: 'Air Filter (กรองอากาศ)', status: 'NOT_CHECKED', remark: '' },
+    { item: 'Brake Fluid (น้ำมันเบรก)', status: 'NOT_CHECKED', remark: '' },
+    { item: 'Tires (ยางรถยนต์)', status: 'NOT_CHECKED', remark: '' },
+    { item: 'Battery (แบตเตอรี่)', status: 'NOT_CHECKED', remark: '' },
   ];
 
   constructor(private fb: FormBuilder) {}
@@ -89,12 +99,17 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen']?.currentValue === true) {
       this.vehicleSearch = '';
+      this.vehicleError = '';
     }
 
-    if (changes['vehicleIdToSelect']?.currentValue && this.createForm) {
+    if (changes['vehicleIdToSelect'] && this.createForm) {
       this.createForm.patchValue({
-        vehicleId: changes['vehicleIdToSelect'].currentValue,
+        vehicleId: this.vehicleIdToSelect ?? '',
       });
+    }
+
+    if ((changes['vehicles'] || changes['appointmentContext']) && this.createForm) {
+      this.selectAppointmentVehicle();
     }
 
     if (changes['initialData'] && this.createForm) {
@@ -126,6 +141,10 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
     } else {
       this.resetToDefaultForm();
     }
+
+    if (this.vehicleIdToSelect) {
+      this.createForm.patchValue({ vehicleId: this.vehicleIdToSelect });
+    }
   }
 
   get complaintsArray(): FormArray {
@@ -136,11 +155,43 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
     return this.createForm.get('inspections') as FormArray;
   }
 
-  get filteredVehicles(): ICustomerVehicle[] {
-    const keyword = this.vehicleSearch.trim().toLowerCase();
-    if (!keyword) return this.vehicles;
+  // ---- Work order from an appointment: the vehicle is the appointment's vehicle ----
 
-    return this.vehicles.filter((vehicle) =>
+  /** The appointment names a vehicle, so the picker only offers that vehicle. */
+  get isVehicleFromAppointment(): boolean {
+    return appointmentNamesVehicle(this.appointmentContext);
+  }
+
+  /** Vehicles in the system that match the appointment (same rule as the backend). */
+  get appointmentVehicles(): ICustomerVehicle[] {
+    const appointment = this.appointmentContext;
+    if (!appointment || !this.isVehicleFromAppointment) return [];
+    return this.vehicles.filter((vehicle) => matchesAppointmentVehicle(vehicle, appointment));
+  }
+
+  /** Appointment vehicle is not registered yet: offer to register exactly that plate. */
+  get isAppointmentVehicleMissing(): boolean {
+    return this.isVehicleFromAppointment && !this.isLoadingVehicles && this.appointmentVehicles.length === 0;
+  }
+
+  private selectAppointmentVehicle(): void {
+    if (!this.isVehicleFromAppointment) return;
+    const matches = this.appointmentVehicles;
+    const current = this.createForm.get('vehicleId')?.value;
+    if (matches.length === 1 && current !== matches[0]._id) {
+      this.createForm.patchValue({ vehicleId: matches[0]._id });
+      this.vehicleError = '';
+    } else if (current && !matches.some((vehicle) => vehicle._id === current)) {
+      this.createForm.patchValue({ vehicleId: '' });
+    }
+  }
+
+  get filteredVehicles(): ICustomerVehicle[] {
+    const source = this.isVehicleFromAppointment ? this.appointmentVehicles : this.vehicles;
+    const keyword = this.vehicleSearch.trim().toLowerCase();
+    if (!keyword) return source;
+
+    return source.filter((vehicle) =>
       [
         vehicle.licensePlate,
         vehicle.province,
@@ -163,7 +214,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
 
   get selectedAdvisor(): UserList | undefined {
     const advisorId = this.createForm?.get('advisor')?.value;
-    return this.users.find((user) => user.id === advisorId);
+    return this.users.find((user) => String(user.id) === String(advisorId));
   }
 
   getUserLabel(user: UserList): string {
@@ -198,7 +249,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
       customerRemark: data.customerRemark || '',
       internalRemark: data.internalRemark || '',
       expectedFinishDate: data.expectedFinishDate || '',
-      advisor: data.advisorId || data.advisor || '',
+      advisor: this.toAdvisorId(data.advisorId ?? data.advisor),
     });
 
     if (data.complaints && data.complaints.length > 0) {
@@ -219,12 +270,22 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
         this.inspectionsArray.push(
           this.fb.group({
             item: [ins.item || '', Validators.required],
-            status: [ins.status || 'GOOD', Validators.required],
+            status: [ins.status || 'NOT_CHECKED', Validators.required],
             remark: [ins.remark || ''],
           }),
         );
       });
     }
+  }
+
+  private toAdvisorId(value: unknown): string {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') {
+      const reference = value as { _id?: unknown; id?: unknown; publicId?: unknown };
+      return String(reference._id ?? reference.id ?? reference.publicId ?? '');
+    }
+    return String(value);
   }
 
   // รีเซ็ตกลับไปเป็นค่า Default สำหรับการสร้างใหม่ (Create Mode)
@@ -272,7 +333,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
     this.inspectionsArray.push(
       this.fb.group({
         item: ['', Validators.required],
-        status: ['GOOD', Validators.required],
+        status: ['NOT_CHECKED', Validators.required],
         remark: [''],
       }),
     );
@@ -294,7 +355,25 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
     this.vehicleSearch = '';
   }
 
+  onEditAppointment(): void {
+    this.editAppointment.emit();
+  }
+
   onSubmit(): void {
+    // Same check the backend makes; say it here instead of after a failed save.
+    const appointment = this.appointmentContext;
+    if (appointment && this.isVehicleFromAppointment) {
+      const vehicle = this.selectedVehicle;
+      if (!vehicle || !matchesAppointmentVehicle(vehicle, appointment)) {
+        this.vehicleError = this.appointmentVehicles.length
+          ? 'กรุณาเลือกรถทะเบียนเดียวกับนัดหมาย'
+          : 'ยังไม่มีรถทะเบียนนี้ในระบบ กรุณาลงทะเบียนรถคันนี้ก่อนสร้างใบงาน';
+        this.createForm.markAllAsTouched();
+        return;
+      }
+    }
+    this.vehicleError = '';
+
     if (this.createForm.invalid) {
       this.createForm.markAllAsTouched();
       return;
@@ -306,7 +385,7 @@ export class CreateWorkOrderModalComponent implements OnInit, OnChanges {
       delete payload.inspections;
     }
 
-    if (!payload.advisor) delete payload.advisor;
+    if (!payload.advisor) payload.advisor = null;
     if (!payload.expectedFinishDate) delete payload.expectedFinishDate;
 
     // ส่งข้อมูลออกไป (รองรับทั้ง Create และ Edit)

@@ -2,6 +2,14 @@ import { Component } from '@angular/core';
 import { IOptionModalCommon, ModalCommonService } from './modal-common.service';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { CircleAlert, CircleCheck, CircleX, Clock, LucideIconData } from 'lucide-angular';
+
+const TONES: Record<string, { icon: LucideIconData; cls: string }> = {
+  success: { icon: CircleCheck, cls: 'bg-success-soft text-success' },
+  error: { icon: CircleX, cls: 'bg-danger-soft text-danger' },
+  expire: { icon: Clock, cls: 'bg-warning-soft text-warning' },
+  alert: { icon: CircleAlert, cls: 'bg-warning-soft text-warning' },
+};
 
 @Component({
   selector: 'app-modal-common',
@@ -35,6 +43,14 @@ export class ModalCommonComponent {
       this.subscription.unsubscribe();
     }
     document.body.style.overflow = '';
+  }
+
+  toneIcon(): LucideIconData | null {
+    return TONES[this.optionModal?.type ?? '']?.icon ?? null;
+  }
+
+  toneClass(): string {
+    return TONES[this.optionModal?.type ?? '']?.cls ?? '';
   }
 
   onButtonClick() {

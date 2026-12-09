@@ -1,4 +1,4 @@
-<div class="relative w-full custom-select-container" [ngClass]="positionClass">
+<div class="custom-select-container relative w-full" [ngClass]="positionClass">
   <!-- Trigger -->
   <button
     #dropdown
@@ -6,61 +6,63 @@
     class="custom-search-trigger"
     [disabled]="isDisabled"
     [class.border-error]="isError"
-    (click)="toggleDropdown()"
-  >
-    <span class="truncate" [class.text-gray-400]="!selectedLabel">
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isDropdownOpen"
+    [attr.aria-invalid]="isError || null"
+    (click)="toggleDropdown()">
+    <span class="truncate" [class.text-content-muted]="!selectedLabel">
       {{ selectedLabel || placeholder }}
     </span>
-
-    <i
-      class="ml-2 w-4 h-4 bg-center bg-no-repeat bg-[length:16px]"
-      [ngClass]="{
-        'bg-[url(/assets/img/icon.arrowup.svg)]': isDropdownOpen,
-        'bg-[url(/assets/img/icon.arrowdown.svg)]': !isDropdownOpen,
-        'opacity-50': isDisabled,
-      }"
-    >
-    </i>
+    <lucide-icon
+      [img]="chevron"
+      class="ml-auto inline-flex h-4 w-4 shrink-0 text-content-muted transition-transform duration-150"
+      [class.rotate-180]="isDropdownOpen"
+      aria-hidden="true"></lucide-icon>
   </button>
 
   <!-- Dropdown -->
   <div #customOptions *ngIf="isDropdownOpen" class="custom-search-dropdown">
     <!-- Search -->
-    <div class="p-3 border-b border-gray-200">
-      <input
-        #searchInput
-        type="text"
-        class="custom-search-input"
-        [placeholder]="searchPlaceholder"
-        [value]="keyword"
-        (input)="onSearch($event)"
-        (keydown)="onKeyDown($event)"
-      />
+    <div class="border-b border-line p-2">
+      <div class="ds-search">
+        <lucide-icon [img]="searchIcon" aria-hidden="true"></lucide-icon>
+        <input
+          #searchInput
+          type="text"
+          class="input input-sm"
+          role="combobox"
+          aria-autocomplete="list"
+          [attr.aria-expanded]="isDropdownOpen"
+          [attr.aria-label]="searchPlaceholder"
+          [attr.aria-activedescendant]="activeIndex >= 0 ? optionId(activeIndex) : null"
+          [placeholder]="searchPlaceholder"
+          [value]="keyword"
+          (input)="onSearch($event)"
+          (keydown)="onKeyDown($event)" />
+      </div>
     </div>
 
     <!-- Loading -->
-    <div *ngIf="loading" class="loading-state">กำลังค้นหา...</div>
+    <div *ngIf="loading" class="state-text" role="status">กำลังค้นหา...</div>
 
     <!-- Empty -->
-    <div *ngIf="!loading && items.length === 0" class="empty-state">
+    <div *ngIf="!loading && items.length === 0" class="state-text" role="status">
       ไม่พบข้อมูล
     </div>
 
     <!-- Result -->
-    <div *ngIf="!loading && items.length" class="custom-search-options">
+    <div *ngIf="!loading && items.length" class="custom-search-options" role="listbox">
       <div
         *ngFor="let item of items; let i = index"
         class="custom-search-option"
+        role="option"
+        [id]="optionId(i)"
+        [attr.aria-selected]="item[bindValue] === selectedValue"
         [class.active]="activeIndex === i"
-        (click)="selectItem(item)"
-      >
-        <div class="option-label">
-          {{ item[bindLabel] }}
-        </div>
-
-        <div *ngIf="bindSubLabel" class="option-sub-label">
-          {{ item[bindSubLabel] }}
-        </div>
+        [class.selected]="item[bindValue] === selectedValue"
+        (click)="selectItem(item)">
+        <div class="option-label">{{ item[bindLabel] }}</div>
+        <div *ngIf="bindSubLabel" class="option-sub-label">{{ item[bindSubLabel] }}</div>
       </div>
     </div>
   </div>

@@ -1,9 +1,11 @@
-<button
-  type="button"
+<article
   class="product-card"
   [ngClass]="product.status"
   [attr.aria-label]="'ดูรายละเอียด ' + product.name"
-  (click)="onClick()">
+  role="button"
+  tabindex="0"
+  (click)="onClick()"
+  (keydown)="onCardKeydown($event)">
 
   <div class="product-image">
 
@@ -35,7 +37,20 @@
     </h3>
 
     <div class="product-sku">
-      SKU: {{ product.code }}
+      <span class="truncate">SKU: {{ product.sku || product.code }}</span>
+      <button
+        type="button"
+        class="copy-sku-button"
+        [class.copied]="isSkuCopied"
+        [attr.aria-label]="isSkuCopied ? 'คัดลอก SKU แล้ว' : 'คัดลอก SKU'"
+        [title]="isSkuCopied ? 'คัดลอกแล้ว' : 'คัดลอก SKU'"
+        (click)="copySku($event)">
+        <lucide-icon
+          [name]="isSkuCopied ? 'check' : 'copy'"
+          class="h-4 w-4"
+          aria-hidden="true">
+        </lucide-icon>
+      </button>
     </div>
 
     <div class="product-meta">
@@ -66,4 +81,4 @@
 
   </div>
 
-</button>
+</article>

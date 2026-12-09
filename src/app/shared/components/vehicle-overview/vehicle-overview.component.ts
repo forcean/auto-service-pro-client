@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { IVehicleOverviewState } from '../../interface/customer-vehicle-management.interface';
-import { HandleTokenService } from '../../../core/services/handle-token-service/handle-token.service';
-import { ROLE } from '../../enum/role.enum';
+import { PermissionService } from '../../services/permission.service';
 @Component({
   selector: 'app-vehicle-overview',
   standalone: false,
@@ -11,34 +10,19 @@ import { ROLE } from '../../enum/role.enum';
 export class VehicleOverviewComponent {
   @Input() overviewData!: IVehicleOverviewState;
   @Input() mileage: number | string | undefined;
-  currentRole: string = '';
-
-  constructor(private handleTokenService: HandleTokenService) {
-    this.currentRole = this.handleTokenService.getRole();
-  }
+  constructor(private readonly permissionService: PermissionService) {}
 
   formatNumber(value?: number | string | null): string {
     if (value === null || value === undefined) return '0';
     return new Intl.NumberFormat('th-TH').format(Number(value) || 0);
   }
 
-  hasRole(allowedRoles: string[]): boolean {
-    return allowedRoles.includes(this.currentRole);
-  }
-
   get canViewFinancials(): boolean {
-    return this.hasRole([ROLE.SO, ROLE.ADM, ROLE.MNG, ROLE.ACC]);
+    return this.permissionService.isViewVehicleFinancials;
   }
 
   get canViewInternalNoteExplicit(): boolean {
-    return this.hasRole([
-      ROLE.SO,
-      ROLE.ADM,
-      ROLE.MNG,
-      ROLE.SAL,
-      ROLE.STC,
-      ROLE.MEC,
-    ]);
+    return this.permissionService.isViewInternalNote;
   }
   // ฟังก์ชันสลับ Icon ตาม Diagnostic Status
   getHealthIcon(status: string): string {

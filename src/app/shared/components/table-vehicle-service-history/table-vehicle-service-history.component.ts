@@ -8,8 +8,10 @@ import {
 } from '@angular/core';
 import { PaginationModel } from '../../interface/pagination.model';
 import moment from 'moment';
+import { Eye } from 'lucide-angular';
 import {
   IServiceHistoryResultData,
+  IHistoryList,
   ITableHeaderServiceHistory,
 } from '../../interface/table-vehicle-service-history.interface';
 import { VEHICLE_STATUS_OPTIONS } from '../../constant/vehicle-status.constant';
@@ -29,10 +31,11 @@ export class TableVehicleServiceHistoryComponent implements OnInit, OnChanges {
   @Input() sort = '';
   @Input() isLoading = false;
   @Input() isDeleteVehicle = false;
+  @Input() showAction = true;
 
   @Output() sortEmit = new EventEmitter<string[]>();
   @Output() changePage = new EventEmitter<PaginationModel>();
-  @Output() onView = new EventEmitter<string>();
+  @Output() onView = new EventEmitter<IHistoryList>();
 
   sortField = '';
   sortDirection: 'asc' | 'desc' = 'asc';
@@ -83,18 +86,20 @@ export class TableVehicleServiceHistoryComponent implements OnInit, OnChanges {
     return row.id;
   }
 
+  readonly viewIcon = Eye;
+
   readonly statusMap = Object.fromEntries(
     VEHICLE_STATUS_OPTIONS.map((item) => [item.value, item]),
   ) as Record<
     EVehicleStatus,
-    { value: EVehicleStatus; label: string; color: string }
+    { value: EVehicleStatus; label: string; color: string; badge: string }
   >;
 
   getStatus(status: EVehicleStatus) {
     return (
       this.statusMap[status] ?? {
         label: '-',
-        color: '#6B7280',
+        badge: 'badge-neutral',
       }
     );
   }

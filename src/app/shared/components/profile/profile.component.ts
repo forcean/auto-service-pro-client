@@ -14,6 +14,7 @@ import { HandleCookieService } from '../../../core/services/handle-cookie-servic
 import { LoginService } from '../../services/login.service';
 import { AuthenticationService } from '../../../core/services/authentication/authentication.service';
 import { RESPONSE } from '../../enum/response.enum';
+import { ChevronDown, ChevronUp, LogOut, Phone, UserRound } from 'lucide-angular';
 @Component({
   selector: 'app-profile',
   standalone: false,
@@ -25,6 +26,7 @@ export class ProfileComponent implements OnInit, AfterViewInit {
   username = '';
   isNotEmailVerified = false;
   isDropdownOpen = false;
+  readonly icons = { user: UserRound, profile: UserRound, contact: Phone, logout: LogOut, chevronDown: ChevronDown, chevronUp: ChevronUp };
 
   @ViewChild('dropdownMenu') dropdownMenuRef!: ElementRef;
   @ViewChild('arrowDown') arrowDownRef!: ElementRef;

@@ -23,6 +23,8 @@ export class VehicleStepSelectorComponent {
 
   brandCode = '';
   modelCode = '';
+  generation = '';
+  private selectedModelKey = '';
 
   loadingModels = false;
   loadingVehicles = false;
@@ -52,6 +54,8 @@ export class VehicleStepSelectorComponent {
 
     this.brandCode = code;
     this.modelCode = '';
+    this.generation = '';
+    this.selectedModelKey = '';
     this.models = [];
     this.vehicles = [];
     this.loadingModels = true;
@@ -71,22 +75,35 @@ export class VehicleStepSelectorComponent {
     }
   }
 
-  async selectModel(code: any) {
-    if (this.modelCode === code) {
+  modelSelectionValue(model: IModelVehicle): string {
+    return JSON.stringify([model.modelCode, model.generation]);
+  }
+
+  async selectModel(selection: unknown) {
+    if (typeof selection !== 'string') {
       return;
     }
-    this.modelCode = code;
+
+    const selectedModel = this.models.find(
+      (model) => this.modelSelectionValue(model) === selection,
+    );
+    if (!selectedModel) {
+      return;
+    }
+    const selectedModelKey = this.modelSelectionValue(selectedModel);
+    if (this.selectedModelKey === selectedModelKey) {
+      return;
+    }
+    this.selectedModelKey = selectedModelKey;
+    this.modelCode = selectedModel.modelCode;
+    this.generation = selectedModel.generation;
     this.vehicles = [];
     this.loadingVehicles = true;
     try {
-      const generation = this.models.find(
-        (x) => x.modelCode === code,
-      )?.generation;
-
       const response = await this.catalogService.getVehicles({
         brandCode: this.brandCode,
-        modelCode: code,
-        generation,
+        modelCode: this.modelCode,
+        generation: this.generation,
       });
 
       if (response.resultCode === RESPONSE.SUCCESS) {

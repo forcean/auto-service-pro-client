@@ -3,39 +3,17 @@
     <table *ngIf="!isLoading" class="table">
       <thead>
         <tr>
-          <th>ลำดับ</th>
+          <th scope="col">ลำดับ</th>
 
-          <ng-container *ngFor="let h of headers">
-            <th
-              [ngClass]="{ sortable: h.isSort }"
-              (click)="h.isSort ? onSort(h.headerName) : null"
-            >
-              {{ h.i18nKey || h.headerName }}
-
-              <span *ngIf="h.isSort" class="inline-block ml-1">
-                <img
-                  *ngIf="sortField !== h.headerName"
-                  src="assets/img/icons/icon.sort.svg"
-                  class="sort-icon"
-                  alt="sort"
-                />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'asc'"
-                  src="assets/img/icons/icon.sort.up.svg"
-                  class="sort-icon"
-                  alt="sort asc"
-                />
-
-                <img
-                  *ngIf="sortField === h.headerName && sortDirection === 'desc'"
-                  src="assets/img/icons/icon.sort.down.svg"
-                  class="sort-icon"
-                  alt="sort desc"
-                />
-              </span>
-            </th>
-          </ng-container>
+          <th
+            *ngFor="let h of headers"
+            appSortHeader
+            [label]="h.i18nKey || h.headerName"
+            [field]="h.headerName"
+            [sortable]="!!h.isSort"
+            [activeField]="sortField"
+            [direction]="sortDirection"
+            (sort)="onSort($event)"></th>
         </tr>
       </thead>
 
@@ -47,7 +25,7 @@
 
           <td>
             <div class="quotation-no-wrapper">
-              <span class="font-semibold text-slate-800">{{
+              <span class="font-semibold text-content">{{
                 row.quotationNo
               }}</span>
               <span *ngIf="row.isLatest" class="tag-latest">ล่าสุด</span>
@@ -55,7 +33,7 @@
           </td>
 
           <td>
-            <span class="font-mono text-slate-600">
+            <span class="font-mono text-content-secondary">
               {{ row.workOrderNo }}
             </span>
           </td>
@@ -71,70 +49,47 @@
           </td>
 
           <td>
-            <span
-              class="badge"
-              [style.background]="getStatusInfo(row.status).bg"
-              [style.color]="getStatusInfo(row.status).color"
-            >
-              <span
-                class="badge-dot"
-                [style.background]="getStatusInfo(row.status).color"
-              ></span>
-              {{ getStatusInfo(row.status).label }}
-            </span>
+            <span class="badge badge-dot" [ngClass]="getStatusInfo(row.status).tone">{{ getStatusInfo(row.status).label }}</span>
           </td>
 
           <td>
-            <span class="text-slate-600">{{ formatDate(row.createdAt) }}</span>
+            <span class="tabular-nums text-content-secondary">{{ formatDate(row.createdAt) }}</span>
           </td>
 
           <td>
             <div class="action-group">
               <button
-                class="action-btn view-btn"
-                title="ดูรายละเอียด"
-                (click)="onView.emit(row.quotationNo)"
-              >
-                <img
-                  src="assets/img/icons/icon.viewdetail.svg"
-                  class="action-icon"
-                  alt="view"
-                />
+                type="button"
+                class="btn btn-ghost btn-icon btn-sm"
+                [attr.aria-label]="row.status === 'REJECTED' && row.isLatest ? 'เปิดเพื่อสร้างฉบับแก้ไข' : 'ดูรายละเอียด'"
+                [title]="row.status === 'REJECTED' && row.isLatest ? 'เปิดเพื่อสร้างฉบับแก้ไข' : 'ดูรายละเอียด'"
+                (click)="onView.emit(row.quotationNo)">
+                <lucide-icon [img]="icons.view" aria-hidden="true"></lucide-icon>
               </button>
-
               <button
-                class="action-btn edit-btn"
+                *ngIf="canEditQuotation(row)"
+                type="button"
+                class="btn btn-ghost btn-icon btn-sm"
+                aria-label="แก้ไข"
                 title="แก้ไข"
-                (click)="onEdit.emit(row.quotationNo)"
-              >
-                <img
-                  src="assets/img/icons/icon.edit.svg"
-                  class="action-icon"
-                  alt="edit"
-                />
+                (click)="onEdit.emit(row.quotationNo)">
+                <lucide-icon [img]="icons.edit" aria-hidden="true"></lucide-icon>
               </button>
-
               <button
-                class="action-btn delete-btn"
+                type="button"
+                class="btn btn-danger-ghost btn-icon btn-sm"
+                aria-label="ลบ"
                 title="ลบ"
-                (click)="onDelete.emit(row._id)"
-              >
-                <img
-                  src="assets/img/icons/icon.bin.svg"
-                  class="action-icon"
-                  alt="delete"
-                />
+                (click)="onDelete.emit(row._id)">
+                <lucide-icon [img]="icons.remove" aria-hidden="true"></lucide-icon>
               </button>
             </div>
           </td>
         </tr>
 
-        <tr *ngIf="!config?.data || config.data.length === 0">
-          <td
-            class="text-center py-6 text-slate-500"
-            [attr.colspan]="headers.length + 1"
-          >
-            - ไม่พบข้อมูลใบเสนอราคา -
+        <tr *ngIf="!config?.data || config.data.length === 0" class="empty-row">
+          <td [attr.colspan]="headers.length + 1">
+            <app-empty-state title="ไม่พบข้อมูลใบเสนอราคา" [compact]="true"></app-empty-state>
           </td>
         </tr>
       </tbody>
