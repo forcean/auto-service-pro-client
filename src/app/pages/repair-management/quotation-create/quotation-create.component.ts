@@ -8,6 +8,22 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  Calendar,
+  Car,
+  ExternalLink,
+  FileText,
+  Layers,
+  Package,
+  Plus,
+  Search,
+  Sparkles,
+  StickyNote,
+  Trash2,
+  TriangleAlert,
+  User,
+  Wrench,
+} from 'lucide-angular';
+import {
   debounceTime,
   distinctUntilChanged,
   Subject,
@@ -15,8 +31,10 @@ import {
 } from 'rxjs';
 
 import { RESPONSE } from '../../../shared/enum/response.enum';
+import { EWorkOrderStatus } from '../../../shared/enum/work-order.enum';
 import {
   EQuotationItemType,
+  EQuotationStatus,
   ICreateQuotationRequest,
   IQuotationItem,
   IQuotationItemFormValue,
@@ -32,7 +50,15 @@ import {
 import { ProductService } from '../../../shared/services/product.service';
 import { QuotationService } from '../../../shared/services/quotation.service';
 import { QuotationPresetService } from '../../../shared/services/quotation-preset.service';
+import { IWorkOrder } from '../../../shared/interface/work-order.interface';
 import { WorkOrderService } from '../../../shared/services/work-order.service';
+import {
+  workOrderCustomerName,
+  workOrderCustomerPhone,
+  workOrderVehicleModel,
+} from '../../../shared/utils/work-order-display.util';
+import { PermissionService } from '../../../shared/services/permission.service';
+import { multiplyMoney, roundMoney, sumMoney } from '../../../shared/utils/money.util';
 
 @Component({
   selector: 'app-quotation-create',
@@ -41,20 +67,31 @@ import { WorkOrderService } from '../../../shared/services/work-order.service';
   styleUrl: './quotation-create.component.scss',
 })
 export class QuotationCreateComponent implements OnInit, OnDestroy {
+  readonly icons = {
+    Calendar, Car, ExternalLink, FileText, Layers, Package, Plus, Search, Sparkles, StickyNote, Trash2,
+    TriangleAlert, User, Wrench,
+  };
+
+  /** Shown in the header only. */
+  workOrder?: IWorkOrder;
   quotationForm!: FormGroup;
   quotationNo: string | null = null;
   workOrderNo: string | null = null;
   workOrderId: string | null = null;
+  additionalProblemId: string | null = null;
+  additionalProblemDescription: string | null = null;
+  additionalTaskNo: string | null = null;
+  isAdditionalRevisionMode = false;
+  isRejectedAdditionalRevision = false;
 
   isEditMode = false;
   isLoading = false;
   isSubmitting = false;
   isSearching = false;
-
-  additionalTaskNo: string | null = null;
-  additionalPartSummary: string | null = null;
+  submitErrorMessage = '';
 
   itemTypes = Object.values(EQuotationItemType);
+  readonly itemTypeEnum = EQuotationItemType;
 
   productSearchResults: Record<number, IProducts[]> = {};
   activeSearchIndex: number | null = null;
@@ -78,21 +115,34 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     private quotationService: QuotationService,
     private quotationPresetService: QuotationPresetService,
     private workOrderService: WorkOrderService,
+    private permissionService: PermissionService,
   ) {}
+
+  /** Only accounting may choose a VAT exemption. */
+  get isAccountant(): boolean {
+    return this.permissionService.isExemptQuotationVat;
+  }
 
   async ngOnInit(): Promise<void> {
     this.initForm();
     this.setupProductSearch();
+    if (!(await this.permissionService.loadPage())) return;
     void this.loadQuotationPresets();
-
     try {
       this.quotationNo =
         this.route.snapshot.queryParamMap.get('quotationNo') ??
         this.route.snapshot.queryParamMap.get('id');
       this.workOrderNo = this.route.snapshot.queryParamMap.get('workOrderNo');
+      this.additionalProblemId = this.route.snapshot.queryParamMap.get('additionalProblemId');
+      this.additionalProblemDescription = this.route.snapshot.queryParamMap.get('additionalProblemDescription');
+      this.additionalTaskNo = this.route.snapshot.queryParamMap.get('additionalTaskNo');
+
+      if (this.quotationNo && this.additionalProblemId) {
+        await this.loadAdditionalRevision(this.quotationNo);
+        return;
+      }
 
       if (this.quotationNo) {
-        this.isEditMode = true;
         await this.loadQuotation(this.quotationNo);
         return;
       }
@@ -100,7 +150,6 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       if (this.workOrderNo) {
         await this.loadWorkOrder(this.workOrderNo);
         this.addItem();
-        this.prefillAdditionalPartFromRoute();
         return;
       }
 
@@ -122,6 +171,7 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       validUntil: [''],
       includeVat: [true],
       taxPercent: [7, [Validators.required, Validators.min(0)]],
+      taxExemptReason: [''],
       discountAmount: [0, [Validators.min(0)]],
       customerRemark: [''],
       internalRemark: [''],
@@ -174,9 +224,9 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     return group;
   }
 
-  addItem(): void {
+  addItem(itemType?: EQuotationItemType): void {
     try {
-      this.items.push(this.createItemGroup());
+      this.items.push(this.createItemGroup(itemType ? { itemType } : undefined));
     } catch (error) {
       console.error('Failed to add quotation item:', error);
     }
@@ -190,6 +240,61 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Failed to remove quotation item:', error);
     }
+  }
+
+  get customerName(): string {
+    return workOrderCustomerName(this.workOrder);
+  }
+
+  get customerPhone(): string {
+    return workOrderCustomerPhone(this.workOrder);
+  }
+
+  get vehicleModel(): string {
+    return workOrderVehicleModel(this.workOrder);
+  }
+
+  itemTypeLabel(type: EQuotationItemType | string): string {
+    return type === EQuotationItemType.PART ? 'อะไหล่' : type === EQuotationItemType.LABOR ? 'ค่าแรง' : 'บริการ';
+  }
+
+  setItemType(index: number, type: EQuotationItemType): void {
+    const control = this.items.at(index).get('itemType');
+    if (control?.value !== type) control?.setValue(type);
+  }
+
+  /** Line amount, same rule as `subtotal`. Display only. */
+  lineTotal(index: number): number {
+    const item = this.items.at(index);
+    const quantity = Number(item.get('quantity')?.value) || 0;
+    const unitPrice = Number(item.get('unitPrice')?.value) || 0;
+    const discountAmount = Number(item.get('discountAmount')?.value) || 0;
+    return Math.max(0, roundMoney(multiplyMoney(unitPrice, quantity) - discountAmount));
+  }
+
+  /** A part line with typed text but no product picked from the list. */
+  isPartUnlinked(index: number): boolean {
+    const item = this.items.at(index);
+    return item.get('itemType')?.value === EQuotationItemType.PART &&
+      !item.get('productId')?.value && !item.get('sku')?.value &&
+      Boolean(String(item.get('description')?.value ?? '').trim());
+  }
+
+  get itemTypeCounts(): { part: number; labor: number; service: number } {
+    const types = this.items.controls.map((item) => item.get('itemType')?.value);
+    return {
+      part: types.filter((type) => type === EQuotationItemType.PART).length,
+      labor: types.filter((type) => type === EQuotationItemType.LABOR).length,
+      service: types.filter((type) => type === EQuotationItemType.SERVICE).length,
+    };
+  }
+
+  get billDiscount(): number {
+    return Number(this.quotationForm.get('discountAmount')?.value) || 0;
+  }
+
+  get vatAmount(): number {
+    return roundMoney(this.grandTotal - Math.max(0, roundMoney(this.subtotal - this.billDiscount)));
   }
 
   get filteredQuotationPresets(): IQuotationPreset[] {
@@ -291,6 +396,7 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       }
 
       this.workOrderId = workOrderId;
+      this.workOrder = workOrder;
 
       this.quotationForm.patchValue({
         workOrderId,
@@ -303,36 +409,65 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     }
   }
 
-  private prefillAdditionalPartFromRoute(): void {
-    const productId = this.route.snapshot.queryParamMap.get('additionalProductId');
-    const sku = this.route.snapshot.queryParamMap.get('additionalSku');
-    const productName = this.route.snapshot.queryParamMap.get('additionalProductName');
-    const quantity = Number(this.route.snapshot.queryParamMap.get('additionalQuantity'));
+  private async loadAdditionalRevision(baseQuotationRef: string): Promise<void> {
+    this.isLoading = true;
+    try {
+      const response = await this.quotationService.getQuotationDetail(baseQuotationRef);
+      if (response.resultCode !== RESPONSE.SUCCESS) {
+        throw new Error(response.developerMessage || 'ไม่สามารถโหลดใบเสนอราคาฐานได้');
+      }
 
-    if (!productId || !sku || !productName || !Number.isInteger(quantity) || quantity < 1) {
-      return;
+      const quotation = response.resultData;
+      const isRejectedRevision = quotation.status === EQuotationStatus.REJECTED &&
+        quotation.additionalProblemId === this.additionalProblemId;
+      if (!quotation.isLatest ||
+          (quotation.status !== EQuotationStatus.APPROVED && !isRejectedRevision)) {
+        throw new Error('ใบเสนอราคาฐานต้องเป็นฉบับล่าสุดที่ลูกค้าอนุมัติแล้ว หรือเป็นฉบับเพิ่มเติมที่ลูกค้าขอแก้ไข');
+      }
+      if (!quotation.workOrderId || !quotation.workOrderNo) {
+        throw new Error('ไม่พบใบงานที่อ้างอิงจากใบเสนอราคา');
+      }
+
+      const workOrderResponse = await this.workOrderService.getWorkOrderDetail(quotation.workOrderNo);
+      if (workOrderResponse.resultCode !== RESPONSE.SUCCESS) {
+        throw new Error('ไม่สามารถโหลดใบงานที่ต้องการแก้ไขราคาได้');
+      }
+      if (![EWorkOrderStatus.HOLD, EWorkOrderStatus.WAITING_ADDITIONAL_APPROVAL,
+        EWorkOrderStatus.IN_PROGRESS, EWorkOrderStatus.REWORK].includes(workOrderResponse.resultData.status)) {
+        throw new Error('ใบงานไม่ได้อยู่ในสถานะที่จัดการปัญหาเพิ่มเติมได้');
+      }
+
+      this.workOrder = workOrderResponse.resultData;
+      this.isAdditionalRevisionMode = true;
+      this.isRejectedAdditionalRevision = isRejectedRevision;
+      this.quotationNo = quotation.quotationNo;
+      this.workOrderNo = quotation.workOrderNo;
+      this.workOrderId = quotation.workOrderId;
+      this.quotationForm.patchValue({
+        workOrderId: quotation.workOrderId,
+        validUntil: this.formatDateForInput(quotation.validUntil),
+        includeVat: quotation.includeVat,
+        taxPercent: quotation.taxPercent,
+        taxExemptReason: quotation.taxExemptReason ?? '',
+        discountAmount: isRejectedRevision ? quotation.discountAmount : 0,
+        customerRemark: quotation.customerRemark ?? '',
+        internalRemark: quotation.internalRemark ?? '',
+      });
+      if (isRejectedRevision) {
+        for (const item of quotation.items) {
+          this.items.push(this.createItemGroup(item));
+        }
+      } else {
+        this.addItem();
+      }
+    } catch (error) {
+      console.error('Failed to prepare additional quotation revision:', error);
+      this.submitErrorMessage = error instanceof Error
+        ? error.message
+        : 'ไม่สามารถเตรียมใบเสนอราคางานเพิ่มได้';
+    } finally {
+      this.isLoading = false;
     }
-
-    this.additionalTaskNo = this.route.snapshot.queryParamMap.get('additionalTaskNo');
-    const remark = this.route.snapshot.queryParamMap.get('additionalRemark')?.trim();
-    this.additionalPartSummary = `${sku} · ${productName} · ${quantity} ชิ้น`;
-
-    this.items.at(0).patchValue({
-      itemType: EQuotationItemType.PART,
-      productId,
-      sku,
-      description: productName,
-      quantity,
-      remark: remark || undefined,
-    });
-
-    this.quotationForm.patchValue({
-      internalRemark: [
-        'ใบเสนอราคาอะไหล่เพิ่มเติม',
-        this.additionalTaskNo ? `อ้างอิง Task ${this.additionalTaskNo}` : '',
-        remark ?? '',
-      ].filter(Boolean).join(' · '),
-    });
   }
 
   private async loadQuotation(quotationNo: string): Promise<void> {
@@ -348,17 +483,35 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
 
       const quotation: IQuotationListItem = response.resultData;
 
+      if (
+        !quotation.isLatest ||
+        (quotation.status !== EQuotationStatus.DRAFT &&
+          quotation.status !== EQuotationStatus.PENDING_APPROVAL)
+      ) {
+        await this.router.navigate([
+          '/portal/repair/quotation',
+          quotation.quotationNo,
+          'approval',
+        ]);
+        return;
+      }
+
+      this.isEditMode = true;
+
       if (!quotation.workOrderId) {
         throw new Error('Work order id not found');
       }
 
       this.workOrderId = quotation.workOrderId;
+      this.workOrderNo = quotation.workOrderNo ?? this.workOrderNo;
+      if (quotation.workOrderNo) void this.loadHeaderWorkOrder(quotation.workOrderNo);
 
       this.quotationForm.patchValue({
         workOrderId: quotation.workOrderId,
         validUntil: this.formatDateForInput(quotation.validUntil),
         includeVat: quotation.includeVat,
         taxPercent: quotation.taxPercent,
+        taxExemptReason: quotation.taxExemptReason ?? '',
         discountAmount: quotation.discountAmount,
         customerRemark: quotation.customerRemark ?? '',
         internalRemark: quotation.internalRemark ?? '',
@@ -378,6 +531,16 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       await this.navigateBack();
     } finally {
       this.isLoading = false;
+    }
+  }
+
+  /** Customer and vehicle for the header when editing. Failure only hides them. */
+  private async loadHeaderWorkOrder(workOrderNo: string): Promise<void> {
+    try {
+      const response = await this.workOrderService.getWorkOrderDetail(workOrderNo);
+      if (response.resultCode === RESPONSE.SUCCESS) this.workOrder = response.resultData;
+    } catch (error) {
+      console.error('Failed to load work order for quotation header:', error);
     }
   }
 
@@ -522,15 +685,15 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
   }
 
   get subtotal(): number {
-    return this.items.controls.reduce((sum, item) => {
+    return sumMoney(this.items.controls.map((item) => {
       const quantity = Number(item.get('quantity')?.value) || 0;
 
       const unitPrice = Number(item.get('unitPrice')?.value) || 0;
 
       const discountAmount = Number(item.get('discountAmount')?.value) || 0;
 
-      return sum + Math.max(0, quantity * unitPrice - discountAmount);
-    }, 0);
+      return Math.max(0, roundMoney(multiplyMoney(unitPrice, quantity) - discountAmount));
+    }));
   }
 
   get grandTotal(): number {
@@ -541,14 +704,15 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
 
     const includeVat = this.quotationForm.get('includeVat')?.value ?? false;
 
-    const beforeVat = Math.max(0, this.subtotal - discountAmount);
+    const beforeVat = Math.max(0, roundMoney(this.subtotal - discountAmount));
 
-    const vat = includeVat ? (beforeVat * taxPercent) / 100 : 0;
+    const vat = includeVat ? roundMoney((beforeVat * taxPercent) / 100) : 0;
 
-    return beforeVat + vat;
+    return sumMoney([beforeVat, vat]);
   }
 
   async onSubmit(): Promise<void> {
+    this.submitErrorMessage = '';
     try {
       if (this.quotationForm.invalid) {
         this.quotationForm.markAllAsTouched();
@@ -567,6 +731,11 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
 
       const payload = this.buildPayload();
 
+      if (this.isAdditionalRevisionMode && this.quotationNo && this.additionalProblemId) {
+        await this.createAdditionalRevision(this.quotationNo, this.additionalProblemId, payload);
+        return;
+      }
+
       if (this.isEditMode && this.quotationNo) {
         await this.updateQuotation(this.quotationNo, payload);
 
@@ -576,6 +745,9 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       await this.createQuotation(payload);
     } catch (error) {
       console.error('Failed to save quotation:', error);
+      this.submitErrorMessage = error instanceof Error
+        ? error.message
+        : 'บันทึกใบเสนอราคาไม่สำเร็จ กรุณาลองใหม่';
     } finally {
       this.isSubmitting = false;
     }
@@ -588,7 +760,7 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       const response = await this.quotationService.createQuotation(payload);
 
       if (response.resultCode !== RESPONSE.SUCCESS) {
-        throw new Error('Failed to create quotation');
+        throw new Error(response.developerMessage || 'สร้างใบเสนอราคาไม่สำเร็จ');
       }
 
       await this.router.navigate([
@@ -603,6 +775,33 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
     }
   }
 
+  private async createAdditionalRevision(
+    baseQuotationNo: string,
+    additionalProblemId: string,
+    payload: ICreateQuotationRequest,
+  ): Promise<void> {
+    const response = await this.quotationService.createRevision(baseQuotationNo, {
+      additionalProblemId,
+      ...(this.isRejectedAdditionalRevision
+        ? { items: payload.items }
+        : { additionalItems: payload.items }),
+      validUntil: payload.validUntil,
+      includeVat: payload.includeVat,
+      taxPercent: payload.taxPercent,
+      taxExemptReason: payload.taxExemptReason,
+      ...(this.isRejectedAdditionalRevision ? { discountAmount: payload.discountAmount } : {}),
+      customerRemark: payload.customerRemark,
+      internalRemark: payload.internalRemark,
+    });
+    if (response.resultCode !== RESPONSE.SUCCESS) {
+      throw new Error(response.developerMessage || 'สร้างใบเสนอราคางานเพิ่มไม่สำเร็จ');
+    }
+
+    await this.router.navigate([
+      '/portal/repair/quotation', response.resultData.quotationNo, 'approval',
+    ]);
+  }
+
   private async updateQuotation(
     quotationNo: string,
     payload: IUpdateQuotationRequest,
@@ -614,10 +813,14 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       );
 
       if (response.resultCode !== RESPONSE.SUCCESS) {
-        throw new Error('Failed to update quotation');
+        throw new Error(response.developerMessage || 'บันทึกใบเสนอราคาไม่สำเร็จ');
       }
 
-      await this.navigateBack();
+      await this.router.navigate([
+        '/portal/repair/quotation',
+        quotationNo,
+        'approval',
+      ]);
     } catch (error) {
       console.error('Failed to update quotation:', error);
 
@@ -657,6 +860,7 @@ export class QuotationCreateComponent implements OnInit, OnDestroy {
       validUntil: formValue.validUntil || undefined,
       includeVat: Boolean(formValue.includeVat),
       taxPercent: Number(formValue.taxPercent) || 0,
+      taxExemptReason: String(formValue.taxExemptReason ?? '').trim() || undefined,
       discountAmount: Number(formValue.discountAmount) || 0,
       customerRemark: formValue.customerRemark || undefined,
       internalRemark: formValue.internalRemark || undefined,

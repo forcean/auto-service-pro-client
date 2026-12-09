@@ -26,8 +26,11 @@ import {
   IWorkOrderTask,
   TMyAssignmentSchedule,
 } from '../../../shared/interface/repair-flow.interface';
+import { IHomeDashboard } from '../../../shared/interface/operations.interface';
+import { OperationsService } from '../../../shared/services/operations.service';
 import { TaskService } from '../../../shared/services/task.service';
 import { ToastService } from '../../../shared/services/toast.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-my-assignment',
@@ -88,18 +91,28 @@ export class MyAssignmentComponent implements OnInit, OnDestroy {
   editingTask: IWorkOrderTask | null = null;
   isTaskModalOpen = false;
   isSubmittingTaskModal = false;
+  workspace: IHomeDashboard['myWork'] | null = null;
+  isWorkspaceLoading = false;
 
   private querySubscription?: Subscription;
   private latestRequestId = 0;
 
   constructor(
+    private readonly permissionService: PermissionService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly taskService: TaskService,
     private readonly toastService: ToastService,
+    private readonly operationsService: OperationsService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
+    void this.initializeWorkspace();
+  }
+
+  private async initializeWorkspace(): Promise<void> {
+    await this.loadWorkspace();
     this.querySubscription = this.route.queryParams.subscribe((params) => {
       this.keyword = String(params['keyword'] ?? '');
       this.status = this.isTaskStatus(params['status']) ? params['status'] : '';
@@ -107,7 +120,12 @@ export class MyAssignmentComponent implements OnInit, OnDestroy {
       this.schedule = this.isSchedule(params['schedule']) ? params['schedule'] : 'ALL';
       this.page = this.readPositiveNumber(params['page'], 1);
       this.limit = this.readPositiveNumber(params['limit'], 20);
-      void this.loadAssignments();
+      if (this.workspace?.assignmentMode) {
+        void this.loadAssignments();
+      } else {
+        this.assignments = { page: 1, limit: this.limit, total: 0, totalPages: 0, data: [] };
+        this.isLoading = false;
+      }
     });
   }
 
@@ -182,7 +200,14 @@ export class MyAssignmentComponent implements OnInit, OnDestroy {
   }
 
   refresh(): void {
-    void this.loadAssignments();
+    void this.refreshWorkspace();
+  }
+
+  async refreshWorkspace(): Promise<void> {
+    await this.loadWorkspace();
+    if (this.workspace?.assignmentMode) {
+      await this.loadAssignments();
+    }
   }
 
   onPageChange(event: { page: number; pageSize: number }): void {
@@ -295,7 +320,7 @@ export class MyAssignmentComponent implements OnInit, OnDestroy {
   actionLabel(status: ETaskStatus): string | null {
     const labels: Partial<Record<ETaskStatus, string>> = {
       [ETaskStatus.ASSIGNED]: 'เริ่มงาน',
-      [ETaskStatus.IN_PROGRESS]: 'ทำเสร็จแล้ว',
+      [ETaskStatus.IN_PROGRESS]: 'ส่งตรวจ QC',
       [ETaskStatus.PAUSED]: 'ทำงานต่อ',
     };
     return labels[status] ?? null;
@@ -334,6 +359,23 @@ export class MyAssignmentComponent implements OnInit, OnDestroy {
     }
   }
 
+  private async loadWorkspace(): Promise<void> {
+    this.isWorkspaceLoading = true;
+    try {
+      const response = await this.operationsService.getHomeDashboard();
+      if (response.resultCode === RESPONSE.SUCCESS) {
+        this.workspace = response.resultData.myWork;
+        this.feedback = '';
+      } else {
+        this.setFeedback(response.developerMessage || 'ไม่สามารถโหลดพื้นที่งานของคุณได้', true);
+      }
+    } catch {
+      this.setFeedback('ไม่สามารถโหลดพื้นที่งานของคุณได้ กรุณาลองใหม่อีกครั้ง', true);
+    } finally {
+      this.isWorkspaceLoading = false;
+    }
+  }
+
   private updateUrl(): void {
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -351,14 +393,16 @@ export class MyAssignmentComponent implements OnInit, OnDestroy {
   private nextStatus(status: ETaskStatus): ETaskStatus | null {
     const nextStatuses: Partial<Record<ETaskStatus, ETaskStatus>> = {
       [ETaskStatus.ASSIGNED]: ETaskStatus.IN_PROGRESS,
-      [ETaskStatus.IN_PROGRESS]: ETaskStatus.FINISHED,
+      [ETaskStatus.IN_PROGRESS]: ETaskStatus.QUALITY_CHECK,
       [ETaskStatus.PAUSED]: ETaskStatus.IN_PROGRESS,
     };
     return nextStatuses[status] ?? null;
   }
 
   private actionSuccessMessage(status: ETaskStatus): string {
-    return status === ETaskStatus.IN_PROGRESS ? 'เริ่มดำเนินการงานแล้ว' : 'บันทึกว่างานเสร็จแล้ว';
+    if (status === ETaskStatus.IN_PROGRESS) return 'เริ่มดำเนินการงานแล้ว';
+    if (status === ETaskStatus.QUALITY_CHECK) return 'ส่งงานเข้ารอ QC แล้ว';
+    return 'อัปเดตสถานะงานแล้ว';
   }
 
   private isTaskStatus(value: unknown): value is ETaskStatus {

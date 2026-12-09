@@ -18,6 +18,7 @@ import {
 import { EWorkOrderStatus } from '../../../shared/enum/work-order.enum';
 import { RESPONSE } from '../../../shared/enum/response.enum';
 import { PermissionService } from '../../../shared/services/permission.service';
+import { TaskService } from '../../../shared/services/task.service';
 import { Subscription } from 'rxjs';
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
 import { LoadingBarService } from '@ngx-loading-bar/core';
@@ -33,6 +34,8 @@ interface IQuotationDashboardSummary {
   totalApprovedValue: number;
 }
 
+import { Car, ExternalLink, ListChecks, Plus, TriangleAlert, User } from 'lucide-angular';
+
 @Component({
   selector: 'app-quotation',
   standalone: false,
@@ -40,6 +43,8 @@ interface IQuotationDashboardSummary {
   styleUrl: './quotation.component.scss',
 })
 export class QuotationComponent implements OnInit {
+  readonly icons = { car: Car, user: User, plus: Plus, alert: TriangleAlert, external: ExternalLink, preset: ListChecks };
+
   @ViewChild(ModalConditionComponent)
   modalConditionComponent!: ModalConditionComponent;
   quotationId!: string;
@@ -62,14 +67,9 @@ export class QuotationComponent implements OnInit {
   isLoading = false;
   isLoadingDelete: boolean = false;
 
-  // Permissions
-  permissions!: PermissionService;
-  isRoleSO: boolean = false;
-  isRoleAMD: boolean = false;
-  isRoleMNG: boolean = false;
-  isPasswordInvalid: boolean = false;
-  isResetPassword: boolean = false;
-  isViewUserList: boolean = false;
+  additionalProblemTotal = 0;
+  isLoadingAdditionalProblems = false;
+  additionalProblemError = '';
 
   headers: ITableHeaderQuotation[] = [
     {
@@ -123,38 +123,24 @@ export class QuotationComponent implements OnInit {
     private route: ActivatedRoute,
     private workOrderService: WorkOrderService,
     private quotationService: QuotationService,
-    private permissionService: PermissionService,
     private modalCommonService: ModalCommonService,
     private loadingBarService: LoadingBarService,
     private modalConditionService: ModalConditionService,
+    private readonly permissionService: PermissionService,
+    private readonly taskService: TaskService,
   ) {}
 
-  ngOnInit(): void {
-    this.initializePermissions();
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
+    this.route.queryParams.subscribe((params) => this.updateQueryParams(params));
+  }
+
+  get canManageAdditionalProblemQueue(): boolean {
+    return this.permissionService.isManageAdditionalProblems;
   }
 
   goToPresetManagement(): void {
     void this.router.navigate(['/portal/repair/presets']);
-  }
-
-  private async initializePermissions() {
-    try {
-      // this.permissions = await this.permissionService.permissions();
-      // this.isViewUserList = this.permissionService.isViewUserList;
-      // this.isResetPassword = this.permissionService.isResetPassword;
-      // if (!this.isViewUserList) {
-      //   this.router.navigate(['/not-found']);
-      // } else {
-      this.route.queryParams.subscribe((params) =>
-        this.updateQueryParams(params),
-      );
-      // }
-    } catch (error) {
-      // const errorObject = error as { message: string };
-      // if (errorObject.message !== '504') {
-      //   this.handleCommonError();
-      // }
-    }
   }
 
   async fetchQuotations(): Promise<void> {
@@ -202,6 +188,35 @@ export class QuotationComponent implements OnInit {
     }
   }
 
+  async fetchPendingAdditionalProblems(): Promise<void> {
+    if (!this.canManageAdditionalProblemQueue) return;
+
+    this.isLoadingAdditionalProblems = true;
+    this.additionalProblemError = '';
+    try {
+      const response = await this.taskService.getPendingAdditionalProblems({
+        page: 1,
+        limit: 1,
+      });
+      if (response.resultCode !== RESPONSE.SUCCESS) {
+        this.additionalProblemTotal = 0;
+        this.additionalProblemError = response.developerMessage || 'ไม่สามารถโหลดรายการปัญหาที่รอจัดการได้';
+        return;
+      }
+      this.additionalProblemTotal = response.resultData.total;
+    } catch (error) {
+      console.error('Failed to load pending additional problems:', error);
+      this.additionalProblemTotal = 0;
+      this.additionalProblemError = 'ไม่สามารถโหลดรายการปัญหาที่รอจัดการได้';
+    } finally {
+      this.isLoadingAdditionalProblems = false;
+    }
+  }
+
+  openAdditionalProblemQueue(): void {
+    void this.router.navigate(['/portal/operations/control-center']);
+  }
+
   async deleteQuotation(id: string) {
     this.isLoadingDelete = true;
     const loader = this.loadingBarService.useRef();
@@ -230,6 +245,7 @@ export class QuotationComponent implements OnInit {
     this.sortList = params['sort'] || '';
     this.fetchQuotations();
     this.fetchUnquotedWorkOrders();
+    void this.fetchPendingAdditionalProblems();
   }
 
   private calculateSummary(): void {
@@ -304,6 +320,19 @@ export class QuotationComponent implements OnInit {
   }
 
   onEditQuotation(quotationNo: string): void {
+    const quotation = this.quotationResultData?.data.find(
+      (item) => item.quotationNo === quotationNo,
+    );
+    const editableStatuses = [
+      EQuotationStatus.DRAFT,
+      EQuotationStatus.PENDING_APPROVAL,
+    ];
+
+    if (!quotation?.isLatest || !editableStatuses.includes(quotation.status)) {
+      this.viewDetail(quotationNo);
+      return;
+    }
+
     this.router.navigate(['portal/repair/quotation/create'], {
       queryParams: { quotationNo },
     });

@@ -24,11 +24,14 @@ import { RESPONSE } from '../../../shared/enum/response.enum';
 import { WorkOrderService } from '../../../shared/services/work-order.service';
 import { UserManagementService } from '../../../shared/services/user-management.service';
 import { IResponseUserDetail } from '../../../shared/interface/user-management.interface';
+import { UserList } from '../../../shared/interface/table-user-management.interface';
 import { IWorkOrder } from '../../../shared/interface/work-order.interface';
+import { EFuelLevel } from '../../../shared/enum/fuel-level.enum';
 import { EWorkOrderStatus } from '../../../shared/enum/work-order.enum';
 import { WORK_ORDER_STATUS_CONFIG } from '../../../shared/constant/work-order-status.constant';
 import { ModalConditionComponent } from '../../../shared/components/modal-condition/modal-condition.component';
 import { ModalConditionService } from '../../../shared/components/modal-condition/modal-condition.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-work-order-detail',
@@ -74,6 +77,8 @@ export class WorkOrderDetailComponent implements OnInit {
   isLoadingDelete: boolean = false;
   workOrder!: IWorkOrder;
   advisorUser: IResponseUserDetail | null = null;
+  advisorUsers: UserList[] = [];
+  isLoadingAdvisorUsers = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -83,10 +88,54 @@ export class WorkOrderDetailComponent implements OnInit {
     private readonly workOrderService: WorkOrderService,
     private modalConditionService: ModalConditionService,
     private readonly userManagementService: UserManagementService,
+    private readonly permissionService: PermissionService,
   ) {}
 
-  ngOnInit(): void {
+  get showCustomerIdentity(): boolean {
+    return true;
+  }
+
+  get showCustomerPhone(): boolean {
+    return this.permissionService.isViewCustomerPhone;
+  }
+
+  get canOpenVehicleServiceHistory(): boolean {
+    return this.permissionService.isViewVehicleServiceHistory
+      && Boolean(this.workOrder?.vehicle?.licensePlate && this.workOrder.vehicle.province);
+  }
+
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     this.initializePermissions();
+    void this.loadAdvisorUsers();
+  }
+
+  private async loadAdvisorUsers(): Promise<void> {
+    this.isLoadingAdvisorUsers = true;
+    try {
+      const advisorRoles = ['ADM', 'MNG', 'SO'] as const;
+      const responses = await Promise.allSettled(
+        advisorRoles.map((role) =>
+          this.userManagementService.getListUser({ page: 1, limit: 100, role }),
+        ),
+      );
+      const usersById = new Map<string, UserList>();
+      for (const result of responses) {
+        if (result.status !== 'fulfilled') continue;
+        const response = result.value;
+        if (response.resultCode !== RESPONSE.SUCCESS && response.resultCode !== RESPONSE.CREATED) continue;
+        for (const user of response.resultData?.users ?? []) {
+          if (user.activeFlag !== false && advisorRoles.includes(user.role as typeof advisorRoles[number])) {
+            usersById.set(String(user.id), user);
+          }
+        }
+      }
+      this.advisorUsers = [...usersById.values()];
+    } catch {
+      this.advisorUsers = [];
+    } finally {
+      this.isLoadingAdvisorUsers = false;
+    }
   }
 
   private async initializePermissions() {
@@ -126,8 +175,9 @@ export class WorkOrderDetailComponent implements OnInit {
         this.workOrder = response.resultData;
         this.advisorUser = null;
 
-        if (this.workOrder.advisorId) {
-          await this.loadAdvisor(this.workOrder.advisorId);
+        const advisorId = this.workOrder.advisorId ?? this.workOrder.advisor?._id;
+        if (advisorId) {
+          await this.loadAdvisor(advisorId);
         }
       } else {
         this.handleFailResponse();
@@ -153,11 +203,66 @@ export class WorkOrderDetailComponent implements OnInit {
 
   get advisorDisplayName(): string {
     const advisor = this.advisorUser ?? this.workOrder?.advisor;
+    const listedAdvisor = this.findListedAdvisor();
+    if (!advisor && !listedAdvisor) return this.workOrder?.advisorId || '-';
+
+    if (!advisor && listedAdvisor) {
+      return [listedAdvisor.firstname, listedAdvisor.lastname]
+        .filter(Boolean)
+        .join(' ') || listedAdvisor.publicId || '-';
+    }
     if (!advisor) return '-';
 
-    return [advisor.firstname, advisor.lastname]
-      .filter(Boolean)
-      .join(' ') || advisor.publicId || '-';
+    const fullName = [advisor.firstname, advisor.lastname].filter(Boolean).join(' ');
+    const displayName = 'name' in advisor ? advisor.name : undefined;
+    return fullName || displayName || advisor.publicId || '-';
+  }
+
+  get advisorPublicId(): string {
+    return this.advisorUser?.publicId
+      ?? this.workOrder?.advisor?.publicId
+      ?? this.findListedAdvisor()?.publicId
+      ?? this.workOrder?.advisorId
+      ?? '';
+  }
+
+  get advisorRole(): string {
+    return this.advisorUser?.role
+      ?? this.workOrder?.advisor?.role
+      ?? this.findListedAdvisor()?.role
+      ?? '';
+  }
+
+  private findListedAdvisor(): UserList | undefined {
+    const advisorRef = this.workOrder?.advisorId;
+    if (!advisorRef) return undefined;
+    return this.advisorUsers.find(
+      (user) => user.id === advisorRef || user.publicId === advisorRef,
+    );
+  }
+
+  fuelLevelPercent(level?: EFuelLevel): number {
+    return {
+      [EFuelLevel.EMPTY]: 0,
+      [EFuelLevel.QUARTER]: 25,
+      [EFuelLevel.HALF]: 50,
+      [EFuelLevel.THREE_QUARTER]: 75,
+      [EFuelLevel.FULL]: 100,
+    }[level ?? EFuelLevel.EMPTY];
+  }
+
+  fuelLevelLabel(level?: EFuelLevel): string {
+    return {
+      [EFuelLevel.EMPTY]: 'EMPTY',
+      [EFuelLevel.QUARTER]: '1/4 ถัง',
+      [EFuelLevel.HALF]: '1/2 ถัง',
+      [EFuelLevel.THREE_QUARTER]: '3/4 ถัง',
+      [EFuelLevel.FULL]: 'FULL',
+    }[level ?? EFuelLevel.EMPTY];
+  }
+
+  fuelGaugeRotation(level?: EFuelLevel): number {
+    return this.fuelLevelPercent(level) * 1.8 - 90;
   }
 
   async deleteUser(id: string) {
@@ -233,6 +338,7 @@ export class WorkOrderDetailComponent implements OnInit {
       case EWorkOrderStatus.WAITING_ASSIGNMENT:
       case EWorkOrderStatus.IN_PROGRESS:
       case EWorkOrderStatus.WAITING_ADDITIONAL_APPROVAL:
+      case EWorkOrderStatus.HOLD:
       case EWorkOrderStatus.REWORK:
         return 3;
       case EWorkOrderStatus.WAITING_QC:
@@ -276,6 +382,16 @@ export class WorkOrderDetailComponent implements OnInit {
 
   openTeamAssignment(): void {
     void this.router.navigate(['/portal/repair/team-assignment', this.workOrderId]);
+  }
+
+  openVehicleServiceHistory(): void {
+    const vehicle = this.workOrder?.vehicle;
+    if (!vehicle?.licensePlate || !vehicle.province || !this.canOpenVehicleServiceHistory) return;
+
+    void this.router.navigate(
+      ['/portal/vehicle', vehicle.licensePlate, vehicle.province],
+      { queryParams: { tab: 'history' } },
+    );
   }
 
   isComplaintCompleted(complaint: any): boolean {

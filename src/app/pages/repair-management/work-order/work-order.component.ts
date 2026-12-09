@@ -37,15 +37,23 @@ import {
   IWorkOrderResult,
 } from '../../../shared/interface/work-order.interface';
 import { ICustomerVehicle } from '../../../shared/interface/table-vehicle.interface';
+import { IAppointment } from '../../../shared/interface/appointment.interface';
+import {
+  matchesAppointmentVehicle,
+  normalizePlateKey,
+  normalizeProvinceKey,
+} from '../../../shared/utils/appointment-vehicle.util';
 import { UserList } from '../../../shared/interface/table-user-management.interface';
 import { WorkOrderService } from '../../../shared/services/work-order.service';
 import { VehicleManagementService } from '../../../shared/services/vehicle-management.service';
 import { UserManagementService } from '../../../shared/services/user-management.service';
+import { AppointmentService } from '../../../shared/services/appointment.service';
 import { EWorkOrderStatus } from '../../../shared/enum/work-order.enum';
 import { WORK_ORDER_STATUS_CONFIG } from '../../../shared/constant/work-order-status.constant';
 import { LoadingBarService } from '@ngx-loading-bar/core';
 import { RESPONSE } from '../../../shared/enum/response.enum';
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-work-order',
@@ -80,6 +88,7 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
   searchQuery = '';
   selectedStatus: EWorkOrderStatus = EWorkOrderStatus.ALL;
   selectedDate = '';
+  myOnly = false;
 
   // Modal State
 
@@ -91,6 +100,19 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     waitingQc: 0,
     qcApproved: 0,
   };
+
+  /** KPI cards above the list (labels/counts unchanged; tones are theme-aware). */
+  metrics(): { label: string; value: number; icon: typeof FileText; tone: string }[] {
+    const c = this.statusCounts;
+    return [
+      { label: 'ทั้งหมด', value: c.all, icon: FileText, tone: 'bg-primary-soft text-primary-emphasis' },
+      { label: 'รอลูกค้าอนุมัติ', value: c.awaitingApproval, icon: Clock, tone: 'bg-amber-50 text-amber-700' },
+      { label: 'รอมอบหมายงาน', value: c.awaitingAssignment, icon: Clock, tone: 'bg-blue-50 text-blue-700' },
+      { label: 'กำลังซ่อม', value: c.inProgress, icon: Wrench, tone: 'bg-purple-50 text-purple-700' },
+      { label: 'รอตรวจ QC', value: c.waitingQc, icon: ShieldCheck, tone: 'bg-violet-50 text-violet-700' },
+      { label: 'QC ผ่าน', value: c.qcApproved, icon: CheckCircle, tone: 'bg-emerald-50 text-emerald-700' },
+    ];
+  }
 
   selectedOrderForPrint: IWorkOrder | null = null;
   currentDate = new Date();
@@ -104,8 +126,12 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
   customerVehicles: ICustomerVehicle[] = [];
   isLoadingVehicles = false;
   vehicleIdToSelect: string | null = null;
+  appointmentContext: IAppointment | null = null;
+  appointmentContextError = '';
   users: UserList[] = [];
   isLoadingUsers = false;
+  private appointmentIdToLink = '';
+  private appointmentLoadRequest = 0;
 
   private vehicleCreateWindow: Window | null = null;
   private readonly vehicleCreatedMessageHandler = (event: MessageEvent) => {
@@ -133,9 +159,26 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     private modalCommonService: ModalCommonService,
     private vehicleManagementService: VehicleManagementService,
     private userManagementService: UserManagementService,
+    private readonly appointmentService: AppointmentService,
+    private readonly permissionService: PermissionService,
   ) {}
 
+  get canNotifyCustomer(): boolean {
+    return this.permissionService.isNotifyCustomer;
+  }
+
+  /** Only roles that manage appointments can fix a wrong plate on the appointment. */
+  /** The "my work orders" filter. */
+  get canFilterMyWorkOrders(): boolean {
+    return this.permissionService.isViewMyWorkOrders;
+  }
+
+  get canEditAppointment(): boolean {
+    return this.permissionService.isManageAppointments;
+  }
+
   async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     window.addEventListener('message', this.vehicleCreatedMessageHandler);
     window.addEventListener('focus', this.windowFocusHandler);
     void this.loadCustomerVehicles();
@@ -180,6 +223,15 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     this.sortList = params['sort'] || '';
     this.searchQuery = params['search'] || '';
     this.selectedDate = params['date'] || '';
+    this.myOnly = this.canFilterMyWorkOrders && params['myOnly'] === 'true';
+    const appointmentId = params['appointmentId'] || '';
+    if (appointmentId !== this.appointmentIdToLink) {
+      this.appointmentIdToLink = appointmentId;
+      this.appointmentContext = null;
+      this.appointmentContextError = '';
+      this.vehicleIdToSelect = null;
+      if (appointmentId) void this.loadAppointmentContext(appointmentId);
+    }
 
     this.selectedStatus =
       (params['status'] as EWorkOrderStatus) || EWorkOrderStatus.ALL;
@@ -195,6 +247,7 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
           ? this.selectedStatus
           : null,
       date: this.selectedDate || null,
+      myOnly: this.canFilterMyWorkOrders && this.myOnly ? 'true' : null,
       sort: this.sortList || null,
     };
 
@@ -237,6 +290,11 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     this.updateQueryParams();
   }
 
+  onMyOnlyChange(): void {
+    this.page = 1;
+    this.updateQueryParams();
+  }
+
   onPageChange(e: any): void {
     this.page = e.page;
     this.limit = e.pageSize;
@@ -259,6 +317,7 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
             ? undefined
             : this.selectedStatus,
         date: this.selectedDate || undefined,
+        myOnly: this.canFilterMyWorkOrders ? this.myOnly : undefined,
       };
 
       const response = await this.workOrderService.getListWorkOrder(params);
@@ -330,6 +389,7 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     try {
       this.customerVehicles =
         await this.vehicleManagementService.getAllCustomerVehicles();
+      this.syncAppointmentVehicleSelection();
     } catch (error) {
       console.error('Error fetching customer vehicles:', error);
       this.customerVehicles = [];
@@ -342,21 +402,24 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
   async loadAdvisorUsers(): Promise<void> {
     this.isLoadingUsers = true;
     try {
-      const response = await this.userManagementService.getListUser({
-        page: 1,
-        limit: 100,
-      });
-
-      if (
-        response.resultCode === RESPONSE.SUCCESS ||
-        response.resultCode === RESPONSE.CREATED
-      ) {
-        this.users = (response.resultData?.users ?? []).filter(
-          (user) => user.activeFlag !== false,
-        );
-      } else {
-        this.users = [];
+      const advisorRoles = ['ADM', 'MNG', 'SO'] as const;
+      const responses = await Promise.allSettled(
+        advisorRoles.map((role) =>
+          this.userManagementService.getListUser({ page: 1, limit: 100, role }),
+        ),
+      );
+      const usersById = new Map<string, UserList>();
+      for (const result of responses) {
+        if (result.status !== 'fulfilled') continue;
+        const response = result.value;
+        if (response.resultCode !== RESPONSE.SUCCESS && response.resultCode !== RESPONSE.CREATED) continue;
+        for (const user of response.resultData?.users ?? []) {
+          if (user.activeFlag !== false && advisorRoles.includes(user.role as typeof advisorRoles[number])) {
+            usersById.set(String(user.id), user);
+          }
+        }
       }
+      this.users = [...usersById.values()];
     } catch (error) {
       console.error('Error fetching advisor users:', error);
       this.users = [];
@@ -367,8 +430,17 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
   }
 
   openCustomerVehicleCreate(): void {
+    if (this.vehicleCreateWindow && !this.vehicleCreateWindow.closed) {
+      this.vehicleCreateWindow.focus();
+      return;
+    }
+
+    // From an appointment, the vehicle form loads the appointment itself and locks the
+    // plate and province to it, so the new vehicle always matches the work order.
     const url = this.router.serializeUrl(
-      this.router.createUrlTree(['/portal/vehicle/create']),
+      this.router.createUrlTree(['/portal/vehicle/create'], {
+        queryParams: this.appointmentContext ? { appointmentId: this.appointmentContext.id } : {},
+      }),
     );
 
     this.vehicleCreateWindow = window.open(
@@ -376,7 +448,6 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
       'create-customer-vehicle',
       'popup,width=1280,height=900,resizable=yes,scrollbars=yes',
     );
-
     if (!this.vehicleCreateWindow) {
       this.modalCommonService.open({
         type: 'alert',
@@ -396,27 +467,92 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
   }): Promise<void> {
     await this.loadCustomerVehicles();
 
+    // From an appointment the selection always follows the appointment's vehicle.
+    if (this.appointmentContext) {
+      this.syncAppointmentVehicleSelection();
+      this.cdr.detectChanges();
+      return;
+    }
+
     const created = this.customerVehicles.find(
       (vehicle) =>
-        vehicle.licensePlate === createdVehicle.licensePlate &&
-        vehicle.province === createdVehicle.province,
+        normalizePlateKey(vehicle.licensePlate) === normalizePlateKey(createdVehicle.licensePlate) &&
+        normalizeProvinceKey(vehicle.province) === normalizeProvinceKey(createdVehicle.province),
     );
 
     this.vehicleIdToSelect = created?._id ?? null;
     this.cdr.detectChanges();
   }
 
+  private async loadAppointmentContext(appointmentId: string): Promise<void> {
+    const requestId = ++this.appointmentLoadRequest;
+
+    try {
+      const response = await this.appointmentService.getAppointmentById(appointmentId);
+      if (requestId !== this.appointmentLoadRequest || this.appointmentIdToLink !== appointmentId) return;
+
+      if (response.resultCode === RESPONSE.SUCCESS || response.resultCode === RESPONSE.CREATED) {
+        this.appointmentContext = response.resultData;
+        this.syncAppointmentVehicleSelection();
+      } else {
+        this.appointmentContextError = response.developerMessage || 'โหลดรายละเอียดนัดหมายไม่สำเร็จ';
+      }
+    } catch (error) {
+      console.error('Error loading appointment for work order:', error);
+      if (requestId === this.appointmentLoadRequest && this.appointmentIdToLink === appointmentId) {
+        this.appointmentContextError = 'โหลดรายละเอียดนัดหมายไม่สำเร็จ ระบบจะยังตรวจสอบทะเบียนอีกครั้งก่อนสร้างใบงาน';
+      }
+    } finally {
+      if (requestId === this.appointmentLoadRequest && this.appointmentIdToLink === appointmentId) {
+        if (!this.isCreateModalOpen) this.openCreateModal(this.vehicleIdToSelect);
+        this.cdr.detectChanges();
+      }
+    }
+  }
+
+  private syncAppointmentVehicleSelection(): void {
+    const appointment = this.appointmentContext;
+    if (!appointment || !this.customerVehicles.length) return;
+
+    const matches = this.customerVehicles.filter((vehicle) =>
+      matchesAppointmentVehicle(vehicle, appointment),
+    );
+    this.vehicleIdToSelect = matches.length === 1 ? matches[0]._id : null;
+  }
+
+  /** The appointment's plate is wrong: fix it on the home calendar, then create the work order again. */
+  openAppointmentForEdit(): void {
+    if (!this.appointmentContext || !this.canEditAppointment) return;
+    void this.router.navigate(['/portal/landing'], {
+      queryParams: { editAppointmentId: this.appointmentContext.id },
+    });
+  }
+
   async handleCreateWorkOrder(
     formData: ICreateWorkOrderRequest,
   ): Promise<void> {
     try {
-      const response = await this.workOrderService.createWorkOrder(formData);
+      const response = this.appointmentIdToLink
+        ? await this.appointmentService.createWorkOrder(this.appointmentIdToLink, formData)
+        : await this.workOrderService.createWorkOrder(formData);
 
       if (
         response.resultCode === RESPONSE.SUCCESS ||
         response.resultCode === RESPONSE.CREATED
       ) {
         const isMileageSynced = await this.syncVehicleMileage(formData);
+        if (this.appointmentIdToLink) {
+          this.appointmentIdToLink = '';
+          this.appointmentContext = null;
+          this.appointmentContextError = '';
+          this.vehicleIdToSelect = null;
+          await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { appointmentId: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
+        }
         this.closeCreateModal();
         if (isMileageSynced) {
           this.handleCommonSuccess();
@@ -424,9 +560,12 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
           this.handleMileageSyncWarning();
         }
         await this.fetchWorkOrders();
+      } else {
+        this.handleFailResponse();
       }
     } catch (error) {
       console.error('Error creating work order:', error);
+      this.handleFailResponse();
     }
   }
 
@@ -487,8 +626,37 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     this.router.navigate(['/portal/repair/work-orders', workOrderNo]);
   }
 
-  handleNotifyCustomer(order: IWorkOrder): void {
-    console.log('Notify customer:', order);
+  async handleNotifyCustomer(order: IWorkOrder): Promise<void> {
+    if (!this.canNotifyCustomer) return;
+    try {
+      const response = await this.workOrderService.recordCustomerPhoneContact(order.workOrderNo);
+      if (response.resultCode !== RESPONSE.SUCCESS) {
+        this.modalCommonService.open({
+          type: 'error',
+          title: 'บันทึกการโทรไม่สำเร็จ',
+          subtitle: response.developerMessage || 'ไม่สามารถบันทึกประวัติการโทรได้',
+          buttonText: 'ยืนยัน',
+        });
+        return;
+      }
+
+      const current = this.workOrders?.data?.find((item) => item.workOrderNo === order.workOrderNo);
+      if (current) current.customerContactLogs = response.resultData.customerContactLogs;
+      this.modalCommonService.open({
+        type: 'success',
+        title: 'บันทึกการโทรแล้ว',
+        subtitle: `บันทึกว่าโทรแจ้งลูกค้าสำหรับใบงาน ${order.workOrderNo} เรียบร้อยแล้ว`,
+        buttonText: 'ยืนยัน',
+      });
+    } catch (error) {
+      console.error('Failed to record customer phone contact:', error);
+      this.modalCommonService.open({
+        type: 'error',
+        title: 'บันทึกการโทรไม่สำเร็จ',
+        subtitle: 'ไม่สามารถบันทึกประวัติการโทรได้ โปรดลองใหม่อีกครั้ง',
+        buttonText: 'ยืนยัน',
+      });
+    }
   }
 
   trackByWorkOrderId(index: number, item: IWorkOrder): string {
@@ -499,6 +667,7 @@ export class WorkOrderComponent implements OnInit, OnDestroy {
     this.searchQuery = '';
     this.selectedStatus = EWorkOrderStatus.ALL;
     this.selectedDate = '';
+    this.myOnly = false;
     this.page = 1;
 
     this.updateQueryParams();

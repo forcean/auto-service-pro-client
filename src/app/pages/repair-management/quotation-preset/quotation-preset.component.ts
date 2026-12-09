@@ -11,6 +11,7 @@ import {
 } from '../../../shared/interface/quotation-preset.interface';
 import { ProductService } from '../../../shared/services/product.service';
 import { QuotationPresetService } from '../../../shared/services/quotation-preset.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-quotation-preset',
@@ -36,6 +37,7 @@ export class QuotationPresetComponent implements OnInit, OnDestroy {
   private productSearchSubscription?: Subscription;
 
   constructor(
+    private readonly permissionService: PermissionService,
     private readonly fb: FormBuilder,
     private readonly productService: ProductService,
     private readonly quotationPresetService: QuotationPresetService,
@@ -44,6 +46,7 @@ export class QuotationPresetComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.initForm();
     this.setupProductSearch();
+    if (!(await this.permissionService.loadPage())) return;
     await this.loadPresets();
   }
 

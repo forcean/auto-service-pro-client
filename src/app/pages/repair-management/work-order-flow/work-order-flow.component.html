@@ -1,29 +1,24 @@
-<section class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 shadow-sm sm:mt-6 sm:rounded-3xl">
+<section class="mt-4 overflow-hidden rounded-card border border-line bg-surface-muted shadow-sm sm:mt-6 sm:rounded-dialog">
 
   <!-- ─── Header ──────────────────────────────────────────────────────────── -->
-  <header class="flex flex-col gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5 sm:py-5">
-    <div class="min-w-0">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-600">Work management · Team assignment</p>
-      <h2 class="mt-1 text-lg font-bold text-slate-900 sm:text-xl">พื้นที่ทำงานของใบแจ้งซ่อม</h2>
-      <p class="mt-1 text-sm leading-6 text-slate-500">อัปเดตเฉพาะขั้นตอนถัดไปของงานนี้จาก board ด้านล่าง</p>
-    </div>
+  <header class="flex justify-end border-b border-line bg-surface px-4 py-3 sm:px-5">
     <button
       type="button"
       (click)="refreshWorkspace()"
       [disabled]="isLoadingTasks"
-      class="min-h-10 w-full shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+      class="min-h-10 w-full shrink-0 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-content-secondary transition hover:bg-surface-muted disabled:opacity-50 sm:w-auto"
     >
       {{ isLoadingTasks ? 'กำลังรีเฟรช…' : 'รีเฟรชข้อมูล' }}
     </button>
   </header>
 
   <!-- ─── Workflow step progress bar ──────────────────────────────────────── -->
-  <div class="border-b border-slate-200 bg-white px-4 py-5 sm:px-8 sm:py-6">
+  <div class="border-b border-line bg-surface px-4 py-5 sm:px-8 sm:py-6">
     <div class="relative mx-auto w-full max-w-4xl">
       <!-- Background & Active Progress Line -->
-      <div class="absolute top-4 left-4 right-4 h-0.5 -translate-y-1/2 bg-slate-200" aria-hidden="true">
+      <div class="workflow-progress-track absolute top-4 left-4 right-4 h-0.5 -translate-y-1/2 bg-line" aria-hidden="true">
         <div
-          class="h-full bg-emerald-600 transition-all duration-500 ease-in-out"
+          class="workflow-progress-fill h-full transition-all duration-500 ease-in-out"
           [style.width.%]="workflowSteps.length > 1 ? (currentStageIndex / (workflowSteps.length - 1)) * 100 : 0"
         ></div>
       </div>
@@ -33,19 +28,20 @@
         <li
           *ngFor="let step of workflowSteps; let i = index"
           class="flex flex-col items-center group cursor-default"
+          [attr.aria-current]="isStepCurrent(i) ? 'step' : null"
         >
           <!-- Circle Node -->
           <div
-            class="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all duration-300"
+            class="workflow-step-node flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 motion-reduce:transition-none"
             [ngClass]="{
-              'bg-emerald-600 text-white ring-4 ring-emerald-100 shadow-md scale-110': isStepCurrent(i),
-              'bg-emerald-600 text-white': isStepCompleted(i),
-              'bg-slate-100 text-slate-400 border border-slate-200': !isStepActive(i)
+              'workflow-step-node--current text-white scale-110': isStepCurrent(i),
+              'workflow-step-node--complete bg-primary text-white': isStepCompleted(i),
+              'bg-surface-muted text-content-muted border border-line': !isStepActive(i)
             }"
           >
             <ng-container *ngIf="isStepCompleted(i); else stepNumber">
-              <svg class="h-4 w-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              <svg class="workflow-step-check h-4 w-4 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path class="workflow-step-check-path" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </ng-container>
             <ng-template #stepNumber>
@@ -55,11 +51,11 @@
 
           <!-- Label -->
           <p
-            class="mt-2 text-center text-[10px] sm:text-xs leading-tight transition-colors duration-200"
+            class="workflow-step-label mt-2 text-center text-2xs sm:text-xs leading-tight transition-all duration-300 motion-reduce:transition-none"
             [ngClass]="{
-              'text-emerald-700 font-bold scale-105': isStepCurrent(i),
-              'text-slate-700 font-semibold': isStepCompleted(i),
-              'text-slate-400 font-medium': !isStepActive(i)
+              'text-primary-emphasis font-bold scale-105': isStepCurrent(i),
+              'text-content-secondary font-semibold': isStepCompleted(i),
+              'text-content-muted font-medium': !isStepActive(i)
             }"
           >
             {{ step.shortLabel }}
@@ -76,74 +72,74 @@
     <main class="flex-1 min-w-0 space-y-5">
 
       <!-- ── Next action card ──────────────────────────────────────────────── -->
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section class="rounded-card border border-line bg-surface p-4 sm:p-5">
         <div class="flex items-start gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg font-bold text-emerald-700">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-lg font-bold text-primary-emphasis">
             {{ currentStageIndex + 1 }}
           </div>
           <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Next action</p>
+            <p class="text-xs font-bold uppercase tracking-wider text-primary-emphasis">Next action</p>
 
             <ng-container [ngSwitch]="workOrder.status">
 
               <div *ngSwitchCase="statuses.OPEN">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">เริ่มตรวจเช็คสภาพรถ</h3>
-                <p class="mt-1 text-sm text-slate-500">ยืนยันว่าได้รับรถและข้อมูลอาการครบก่อนเริ่มประเมินงาน</p>
+                <h3 class="mt-1 text-lg font-bold text-content">เริ่มตรวจเช็คสภาพรถ</h3>
+                <p class="mt-1 text-sm text-content-muted">ยืนยันว่าได้รับรถและข้อมูลอาการครบก่อนเริ่มประเมินงาน</p>
                 <button
                   type="button"
                   (click)="moveWorkOrder(statuses.INSPECTING)"
                   [disabled]="isSubmitting"
-                  class="mt-4 min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50 sm:w-auto"
+                  class="btn btn-primary mt-4 min-h-11 w-full sm:w-auto"
                 >
                   เริ่มตรวจเช็ค
                 </button>
               </div>
 
               <div *ngSwitchCase="statuses.INSPECTING">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">ส่งต่อจัดทำใบเสนอราคา</h3>
-                <p class="mt-1 text-sm text-slate-500">เมื่อประเมินงานเรียบร้อย ให้ส่งงานเข้าสู่คิวเสนอราคา</p>
+                <h3 class="mt-1 text-lg font-bold text-content">ส่งต่อจัดทำใบเสนอราคา</h3>
+                <p class="mt-1 text-sm text-content-muted">เมื่อประเมินงานเรียบร้อย ให้ส่งงานเข้าสู่คิวเสนอราคา</p>
                 <button
                   type="button"
                   (click)="moveWorkOrder(statuses.WAITING_QUOTATION)"
                   [disabled]="isSubmitting"
-                  class="mt-4 min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50 sm:w-auto"
+                  class="btn btn-primary mt-4 min-h-11 w-full sm:w-auto"
                 >
                   พร้อมจัดทำใบเสนอราคา
                 </button>
               </div>
 
               <div *ngSwitchCase="statuses.WAITING_QUOTATION">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">จัดทำใบเสนอราคา</h3>
-                <p class="mt-1 text-sm text-slate-500">สร้างใบเสนอราคาที่ผูกกับใบแจ้งซ่อมนี้โดยตรง</p>
+                <h3 class="mt-1 text-lg font-bold text-content">จัดทำใบเสนอราคา</h3>
+                <p class="mt-1 text-sm text-content-muted">สร้างใบเสนอราคาที่ผูกกับใบแจ้งซ่อมนี้โดยตรง</p>
                 <button
                   type="button"
                   (click)="openQuotation(true)"
-                  class="mt-4 min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 sm:w-auto"
+                  class="btn btn-primary mt-4 min-h-11 w-full sm:w-auto"
                 >
                   สร้างใบเสนอราคา
                 </button>
               </div>
 
               <div *ngSwitchCase="statuses.WAITING_APPROVAL">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">รอผลการตัดสินใจของลูกค้า</h3>
-                <p class="mt-1 text-sm text-slate-500">ตรวจสอบใบเสนอราคาในเมนูใบเสนอราคา ไม่ต้องกรอกเลขเอกสารหรือ ID ในหน้านี้</p>
+                <h3 class="mt-1 text-lg font-bold text-content">รอผลการตัดสินใจของลูกค้า</h3>
+                <p class="mt-1 text-sm text-content-muted">ตรวจสอบใบเสนอราคาในเมนูใบเสนอราคา ไม่ต้องกรอกเลขเอกสารหรือ ID ในหน้านี้</p>
                 <button
                   type="button"
                   (click)="openQuotation()"
-                  class="mt-4 min-h-11 w-full rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 sm:w-auto"
+                  class="mt-4 min-h-11 w-full rounded-xl border border-primary/25 bg-surface px-4 py-2.5 text-sm font-bold text-primary-emphasis transition hover:bg-primary-soft sm:w-auto"
                 >
                   ไปที่ใบเสนอราคา
                 </button>
               </div>
 
               <div *ngSwitchCase="statuses.WAITING_ASSIGNMENT">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">มอบหมายงานให้ทีมช่าง</h3>
-                <p class="mt-1 text-sm text-slate-500">สร้างงานและเลือกช่างจากรายชื่อผู้ใช้งานในระบบ</p>
+                <h3 class="mt-1 text-lg font-bold text-content">มอบหมายงานให้ทีมช่าง</h3>
+                <p class="mt-1 text-sm text-content-muted">สร้างงานและเลือกช่างจากรายชื่อผู้ใช้งานในระบบ</p>
                 <button
                   *ngIf="canManageTeamAssignment"
                   type="button"
                   (click)="openCreateTaskModal()"
-                  class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 sm:w-auto w-full"
+                  class="btn btn-primary mt-4 inline-flex min-h-11 items-center justify-center gap-2 sm:w-auto w-full"
                 >
                   <span class="text-base font-bold">+</span>
                   <span>วางแผนและมอบหมายงาน</span>
@@ -153,57 +149,76 @@
               <div *ngSwitchCase="statuses.IN_PROGRESS">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <h3 class="mt-1 text-lg font-bold text-slate-900">ติดตามงานซ่อม</h3>
-                    <p class="mt-1 text-sm text-slate-500">ช่างอัปเดตงานที่ได้รับมอบหมาย เบิกอะไหล่จากงาน และแจ้งปัญหาเพิ่มได้</p>
+                    <h3 class="mt-1 text-lg font-bold text-content">ติดตามงานซ่อม</h3>
+                    <p class="mt-1 text-sm text-content-muted">ช่างอัปเดตงานที่ได้รับมอบหมาย เบิกอะไหล่จากงาน และแจ้งปัญหาเพิ่มได้</p>
                   </div>
                   <button
                     *ngIf="canManageTeamAssignment"
                     type="button"
                     (click)="openCreateTaskModal()"
-                    class="mt-2 sm:mt-0 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 shrink-0"
+                    class="mt-2 sm:mt-0 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-primary/35 bg-primary-soft px-4 py-2 text-xs font-bold text-primary-emphasis transition hover:bg-primary-soft shrink-0"
                   >
                     <span class="font-bold">+</span>
                     <span>มอบหมายงานเพิ่ม</span>
                   </button>
                 </div>
+                <div *ngIf="hasPendingAdditionalProblems" class="mt-3 rounded-xl border border-warning/35 bg-warning-soft px-4 py-3 text-sm text-content">
+                  <p class="font-bold">มี Task พักรอพิจารณาปัญหาเพิ่มเติม</p>
+                  <p class="mt-1">พักเฉพาะ Task ที่แจ้งปัญหา งานอื่นในใบงานทำต่อได้ เมื่อปิดเรื่องนี้แล้วจึงแจ้งปัญหาเพิ่มรายการถัดไป</p>
+                  <button *ngIf="canManageTeamAssignment" type="button" (click)="openQuotation()" class="mt-2 font-bold text-warning underline">เปิดคิวปัญหาและใบเสนอราคา</button>
+                </div>
               </div>
 
               <div *ngSwitchCase="statuses.WAITING_ADDITIONAL_APPROVAL">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">รออนุมัติงานซ่อมเพิ่ม</h3>
-                <p class="mt-1 text-sm text-slate-500">จัดทำและอนุมัติใบเสนอราคางานเพิ่มจากเมนูใบเสนอราคา ก่อนกลับมาดำเนินงาน</p>
+                <h3 class="mt-1 text-lg font-bold text-content">ใบงานติดปัญหา · HOLD</h3>
+                <p class="mt-1 text-sm text-content-muted">ตรวจสาเหตุที่แจ้งในแต่ละการ์ด แล้วตัดสินใจว่าจะเสนอราคางานเพิ่มหรือให้ทีมทำงานเดิมต่อ</p>
                 <button
                   type="button"
                   (click)="openQuotation()"
-                  class="mt-4 min-h-11 w-full rounded-xl border border-amber-200 bg-white px-4 py-2.5 text-sm font-bold text-amber-700 transition hover:bg-amber-50 sm:w-auto"
+                  class="mt-4 min-h-11 w-full rounded-xl border border-warning/35 bg-surface px-4 py-2.5 text-sm font-bold text-warning transition hover:bg-warning-soft sm:w-auto"
                 >
-                  จัดการใบเสนอราคา
+                  เปิดคิวปัญหาในหน้าใบเสนอราคา
+                </button>
+              </div>
+
+              <div *ngSwitchCase="statuses.HOLD">
+                <h3 class="mt-1 text-lg font-bold text-content">ใบงานติดปัญหา · HOLD</h3>
+                <p class="mt-1 text-sm text-content-muted">
+                  <ng-container *ngIf="hasPendingAdditionalProblems; else generalHoldMessage">
+                    ทีมพักงานไว้แล้ว รอ SO/ผู้จัดการตรวจสาเหตุและตัดสินใจว่าจะเสนอราคางานเพิ่มหรือให้ทำงานเดิมต่อ
+                  </ng-container>
+                  <ng-template #generalHoldMessage>ใบงานนี้ถูกพักไว้ งานจะเริ่มต่อได้เมื่อปลดสถานะพักงาน</ng-template>
+                </p>
+                <button
+                  *ngIf="canManageTeamAssignment && hasPendingAdditionalProblems"
+                  type="button"
+                  (click)="openQuotation()"
+                  class="mt-4 min-h-11 w-full rounded-xl border border-warning/35 bg-surface px-4 py-2.5 text-sm font-bold text-warning transition hover:bg-warning-soft sm:w-auto"
+                >
+                  เปิดคิวปัญหาในหน้าใบเสนอราคา
                 </button>
               </div>
 
               <div *ngSwitchCase="statuses.REWORK">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">มอบหมายงานแก้ไขจาก QC</h3>
-                <p class="mt-1 text-sm text-slate-500">สร้างงานแก้ไขใหม่และเลือกช่างผู้รับผิดชอบ</p>
-                <button
-                  *ngIf="canManageTeamAssignment"
-                  type="button"
-                  (click)="openCreateTaskModal()"
-                  class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 sm:w-auto w-full"
-                >
-                  <span class="text-base font-bold">+</span>
-                  <span>มอบหมายงานแก้ไข (Rework)</span>
-                </button>
+                <h3 class="mt-1 text-lg font-bold text-content">ตัดสินผล QC ที่เหลือ</h3>
+                <p class="mt-1 text-sm text-content-muted">เลือก QC ผ่านหรือส่งกลับแก้ไขแยกตามการ์ด งานที่ไม่ผ่านจะกลับไปทำต่อใน Task เดิม</p>
+                <div *ngIf="hasPendingAdditionalProblems" class="mt-3 rounded-xl border border-warning/35 bg-warning-soft px-4 py-3 text-sm text-content">
+                  <p class="font-bold">มี Task พักรอพิจารณาปัญหาเพิ่มเติม</p>
+                  <p class="mt-1">พักเฉพาะ Task ที่แจ้งปัญหา งานอื่นในใบงานทำต่อได้ เมื่อปิดเรื่องนี้แล้วจึงแจ้งปัญหาเพิ่มรายการถัดไป</p>
+                  <button *ngIf="canManageTeamAssignment" type="button" (click)="openQuotation()" class="mt-2 font-bold text-warning underline">เปิดคิวปัญหาและใบเสนอราคา</button>
+                </div>
               </div>
 
               <div *ngSwitchCase="statuses.WAITING_QC">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">ตรวจสอบคุณภาพงาน</h3>
-                <p class="mt-1 text-sm text-slate-500">ตรวจงานทั้งหมดก่อนตัดสินใจผ่าน QC หรือส่งกลับแก้ไข</p>
+                <h3 class="mt-1 text-lg font-bold text-content">ตรวจสอบคุณภาพงาน</h3>
+                <p class="mt-1 text-sm text-content-muted">ตัดสินผลทีละการ์ด กด QC ผ่านหรือระบุเหตุผลเพื่อส่งเฉพาะงานนั้นกลับไปแก้</p>
               </div>
 
               <div *ngSwitchCase="statuses.QC_APPROVED">
-                <h3 class="mt-1 text-lg font-bold text-slate-900">QC ผ่านแล้ว</h3>
-                <p class="mt-1 text-sm text-slate-500">
+                <h3 class="mt-1 text-lg font-bold text-content">QC ผ่านแล้ว</h3>
+                <p class="mt-1 text-sm text-content-muted">
                   <ng-container *ngIf="canManageTeamAssignment; else restrictedQcApproved">
-                    ยืนยันว่ารถพร้อมส่งมอบก่อนเปิดคิว Billing ระบบจะตรวจเงื่อนไขใบเสนอราคา งานช่าง และอะไหล่ที่จ่ายจริงอีกครั้ง
+                    ยืนยันงานซ่อมเสร็จและพร้อมส่งมอบรถก่อนเปิดคิว Billing ระบบจะตรวจใบเสนอราคา งานช่าง และอะไหล่ที่จ่ายจริงอีกครั้ง
                   </ng-container>
                   <ng-template #restrictedQcApproved>งานผ่านการตรวจคุณภาพแล้ว</ng-template>
                 </p>
@@ -212,45 +227,64 @@
                   type="button"
                   (click)="moveWorkOrder(statuses.READY_DELIVERY)"
                   [disabled]="isSubmitting"
-                  class="mt-4 min-h-11 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50 sm:w-auto"
+                  class="btn btn-primary mt-4 min-h-11 w-full sm:w-auto"
                 >
-                  ยืนยันพร้อมส่งมอบและไปออกบิล
+                  ยืนยันงานเสร็จและพร้อมส่งมอบ
                 </button>
               </div>
 
               <div *ngSwitchCase="statuses.READY_DELIVERY">
                 <ng-container *ngIf="canManageTeamAssignment; else restrictedReadyDelivery">
-                  <h3 class="mt-1 text-lg font-bold text-slate-900">พร้อมส่งมอบ · รอออกบิล</h3>
-                  <p class="mt-1 text-sm text-slate-500">สร้างใบแจ้งหนี้จากยอดอะไหล่ที่จ่ายจริง ค่าแรงจริง และรายการในใบเสนอราคาที่อนุมัติแล้ว</p>
-                  <button
-                    type="button"
-                    (click)="openBilling()"
-                    class="mt-4 min-h-11 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 sm:w-auto"
-                  >
-                    ไปที่ Billing และรับชำระ
-                  </button>
+                  <ng-container *ngIf="workOrder.billingExempt; else billableReadyDelivery">
+                    <h3 class="mt-1 text-lg font-bold text-content">งานรับประกันพร้อมส่งมอบ · ไม่ต้องออกบิล</h3>
+                    <p class="mt-1 text-sm text-content-muted">ใบงานรับประกันไม่คิดค่าบริการลูกค้า ข้ามขั้นตอน Billing แล้วนัดลูกค้ามารับรถได้เลย</p>
+                    <button
+                      *ngIf="!workOrder.pickupAppointmentId; else warrantyPickupScheduled"
+                      type="button"
+                      (click)="openWarrantyPickupModal()"
+                      class="btn btn-primary mt-4 min-h-11 w-full sm:w-auto"
+                    >
+                      นัดลูกค้ารับรถ
+                    </button>
+                    <ng-template #warrantyPickupScheduled>
+                      <p class="mt-4 rounded-xl border border-primary/35 bg-primary-soft px-4 py-3 text-sm font-semibold text-primary-emphasis">
+                        นัดรับรถถูกบันทึกแล้ว · ยืนยันส่งมอบจากหน้าแรกในวันนัด
+                      </p>
+                    </ng-template>
+                  </ng-container>
+                  <ng-template #billableReadyDelivery>
+                    <h3 class="mt-1 text-lg font-bold text-content">พร้อมส่งมอบ · รอออกบิล</h3>
+                    <p class="mt-1 text-sm text-content-muted">สร้างใบแจ้งหนี้จากยอดอะไหล่ที่จ่ายจริง ค่าแรงจริง และรายการในใบเสนอราคาที่อนุมัติแล้ว</p>
+                    <button
+                      type="button"
+                      (click)="openBilling()"
+                      class="mt-4 btn btn-primary min-h-11 w-full sm:w-auto"
+                    >
+                      ไปที่ Billing และรับชำระ
+                    </button>
+                  </ng-template>
                 </ng-container>
                 <ng-template #restrictedReadyDelivery>
-                  <h3 class="mt-1 text-lg font-bold text-slate-900">พร้อมส่งมอบ</h3>
-                  <p class="mt-1 text-sm text-slate-500">ใบงานอยู่ระหว่างรอดำเนินการในขั้นตอนถัดไป</p>
+                  <h3 class="mt-1 text-lg font-bold text-content">พร้อมส่งมอบ</h3>
+                  <p class="mt-1 text-sm text-content-muted">ใบงานอยู่ระหว่างรอดำเนินการในขั้นตอนถัดไป</p>
                 </ng-template>
               </div>
 
               <div *ngSwitchCase="statuses.COMPLETED">
                 <ng-container *ngIf="canManageTeamAssignment; else restrictedCompleted">
-                  <h3 class="mt-1 text-lg font-bold text-slate-900">ปิดงานและบันทึกประวัติแล้ว</h3>
-                  <p class="mt-1 text-sm text-slate-500">งานจะปิดเมื่อ Invoice ชำระครบ ระบบได้สร้าง Service History ของรถคันนี้ไว้เรียบร้อยแล้ว</p>
+                  <h3 class="mt-1 text-lg font-bold text-content">ปิดงานและบันทึกประวัติแล้ว</h3>
+                  <p class="mt-1 text-sm text-content-muted">ใบงานปิดหลังยืนยันส่งมอบรถตามนัด โดย Invoice ต้องชำระครบ และระบบบันทึก Service History แล้ว</p>
                   <button
                     type="button"
                     (click)="openBilling()"
-                    class="mt-4 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+                    class="mt-4 min-h-11 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-bold text-content-secondary transition hover:bg-surface-muted sm:w-auto"
                   >
                     ดูเอกสาร Billing
                   </button>
                 </ng-container>
                 <ng-template #restrictedCompleted>
-                  <h3 class="mt-1 text-lg font-bold text-slate-900">ปิดงานแล้ว</h3>
-                  <p class="mt-1 text-sm text-slate-500">ระบบได้บันทึกประวัติของใบงานนี้เรียบร้อยแล้ว</p>
+                  <h3 class="mt-1 text-lg font-bold text-content">ปิดงานแล้ว</h3>
+                  <p class="mt-1 text-sm text-content-muted">ระบบได้บันทึกประวัติของใบงานนี้เรียบร้อยแล้ว</p>
                 </ng-template>
               </div>
 
@@ -259,15 +293,15 @@
         </div>
       </section>
 
-      <section *ngIf="canRecordPrepayment" class="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm">
-        <div class="flex flex-col gap-4 border-b border-sky-100 bg-sky-50/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div class="min-w-0"><p class="text-xs font-bold uppercase tracking-wider text-sky-700">Customer payment credit</p><h3 class="mt-1 text-lg font-bold text-slate-900">เงินมัดจำและชำระระหว่างซ่อม</h3><p class="mt-1 text-sm leading-6 text-slate-600">บันทึกเป็นเครดิตของใบงานนี้ แล้วระบบจะหักจาก Invoice ยอดจริงโดยอัตโนมัติเมื่อพร้อมส่งมอบ</p></div>
-          <button type="button" (click)="openPrepaymentModal()" [disabled]="isSubmitting" class="min-h-11 shrink-0 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-sky-800 disabled:opacity-50">รับชำระเงิน</button>
+      <section *ngIf="canRecordPrepayment" class="overflow-hidden rounded-card border border-info/35 bg-surface shadow-sm">
+        <div class="flex flex-col gap-4 border-b border-info/20 bg-info-soft p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div class="min-w-0"><p class="text-xs font-bold uppercase tracking-wider text-info">Customer payment credit</p><h3 class="mt-1 text-lg font-bold text-content">เงินมัดจำและชำระระหว่างซ่อม</h3><p class="mt-1 text-sm leading-6 text-content-secondary">บันทึกเป็นเครดิตของใบงานนี้ แล้วระบบจะหักจาก Invoice ยอดจริงโดยอัตโนมัติเมื่อพร้อมส่งมอบ</p></div>
+          <button type="button" (click)="openPrepaymentModal()" [disabled]="isSubmitting" class="btn btn-primary min-h-11 shrink-0">รับชำระเงิน</button>
         </div>
-        <div class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5"><div class="rounded-xl bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-500">รับชำระสะสม</p><p class="mt-1 text-xl font-bold text-slate-900">฿{{ totalPrepayment | number:'1.2-2' }}</p></div><div class="rounded-xl bg-emerald-50 p-3"><p class="text-xs font-semibold text-emerald-700">เครดิตที่ยังรอหัก Invoice</p><p class="mt-1 text-xl font-bold text-emerald-800">฿{{ availablePrepayment | number:'1.2-2' }}</p></div></div>
-        <div *ngIf="isLoadingPrepayments" class="px-4 pb-4 text-sm text-slate-500 sm:px-5">กำลังโหลดประวัติรับชำระ…</div>
-        <div *ngIf="!isLoadingPrepayments && prepayments.length" class="border-t border-slate-100"><div *ngFor="let payment of prepayments | slice:0:4" class="flex flex-col gap-2 border-b border-slate-100 px-4 py-3 text-sm last:border-0 sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><p class="font-mono text-xs font-bold text-slate-700">{{ payment.paymentNo }}</p><p class="mt-0.5 text-xs text-slate-500">{{ prepaymentTypeLabel(payment.type) }} · {{ paymentMethodLabel(payment.method) }}<span *ngIf="payment.reference"> · {{ payment.reference }}</span></p></div><div class="text-left sm:text-right"><p class="font-bold text-slate-900">฿{{ payment.amount | number:'1.2-2' }}</p><p *ngIf="payment.allocatedAmount" class="text-xs text-slate-500">หัก Invoice แล้ว ฿{{ payment.allocatedAmount | number:'1.2-2' }}</p></div></div></div>
-        <p *ngIf="!isLoadingPrepayments && !prepayments.length" class="px-4 pb-4 text-sm text-slate-500 sm:px-5">ยังไม่มีการรับชำระล่วงหน้าสำหรับใบงานนี้</p>
+        <div class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5"><div class="rounded-xl bg-surface-muted p-3"><p class="text-xs font-semibold text-content-muted">รับชำระสะสม</p><p class="mt-1 text-xl font-bold text-content">฿{{ totalPrepayment | number:'1.2-2' }}</p></div><div class="rounded-xl bg-primary-soft p-3"><p class="text-xs font-semibold text-primary-emphasis">เครดิตที่ยังรอหัก Invoice</p><p class="mt-1 text-xl font-bold text-primary-emphasis">฿{{ availablePrepayment | number:'1.2-2' }}</p></div></div>
+        <div *ngIf="isLoadingPrepayments" class="px-4 pb-4 text-sm text-content-muted sm:px-5">กำลังโหลดประวัติรับชำระ…</div>
+        <div *ngIf="!isLoadingPrepayments && prepayments.length" class="border-t border-line"><div *ngFor="let payment of prepayments | slice:0:4" class="flex flex-col gap-2 border-b border-line px-4 py-3 text-sm last:border-0 sm:flex-row sm:items-center sm:justify-between sm:px-5"><div><p class="font-mono text-xs font-bold text-content-secondary">{{ payment.paymentNo }}</p><p class="mt-0.5 text-xs text-content-muted">{{ prepaymentTypeLabel(payment.type) }} · {{ paymentMethodLabel(payment.method) }}<span *ngIf="payment.reference"> · {{ payment.reference }}</span></p></div><div class="text-left sm:text-right"><p class="font-bold text-content">฿{{ payment.amount | number:'1.2-2' }}</p><p *ngIf="payment.allocatedAmount" class="text-xs text-content-muted">หัก Invoice แล้ว ฿{{ payment.allocatedAmount | number:'1.2-2' }}</p></div></div></div>
+        <p *ngIf="!isLoadingPrepayments && !prepayments.length" class="px-4 pb-4 text-sm text-content-muted sm:px-5">ยังไม่มีการรับชำระล่วงหน้าสำหรับใบงานนี้</p>
       </section>
 
       <app-work-order-payment-modal
@@ -282,29 +316,30 @@
       <!-- ─── Create Task Modal Popup ─────────────────────────────────────────── -->
       <div
         *ngIf="canManageTeamAssignment && isCreateTaskModalOpen"
-        class="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-slate-900/50 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-overlay/50 p-4 backdrop-blur-sm"
         role="presentation"
         (click)="closeCreateTaskModal()"
       >
         <div
-          class="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white text-slate-800 shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+          class="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-dialog border border-line bg-surface text-content shadow-overlay animate-in fade-in zoom-in-95 duration-200"
           role="dialog"
+    (keydown.escape)="closeCreateTaskModal()"
           aria-modal="true"
           aria-labelledby="create-task-modal-title"
           (click)="$event.stopPropagation()"
         >
           <!-- Modal Header -->
-          <div class="flex flex-shrink-0 items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4">
+          <div class="flex flex-shrink-0 items-center justify-between border-b border-line bg-surface-muted px-6 py-4">
             <div>
-              <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Task planner</p>
-              <h3 id="create-task-modal-title" class="mt-0.5 text-lg font-bold text-slate-900">วางแผนและมอบหมายงาน</h3>
-              <p class="mt-0.5 text-xs text-slate-500">สร้างกลุ่มงานก่อน แล้วแตกเป็นงานย่อยเพื่อให้ช่างทำพร้อมกันได้</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-primary-emphasis">Task planner</p>
+              <h3 id="create-task-modal-title" class="mt-0.5 text-lg font-bold text-content">วางแผนและมอบหมายงาน</h3>
+              <p class="mt-0.5 text-xs text-content-muted">สร้างกลุ่มงานก่อน แล้วแตกเป็นงานย่อยเพื่อให้ช่างทำพร้อมกันได้</p>
             </div>
             <button
               type="button"
               (click)="closeCreateTaskModal()"
               [disabled]="isSubmitting"
-              class="rounded-xl p-2 text-xl leading-none text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700 disabled:opacity-40"
+              class="rounded-xl p-2 text-xl leading-none text-content-muted transition-colors hover:bg-line hover:text-content-secondary disabled:opacity-40"
               aria-label="ปิดหน้าต่าง"
             >×</button>
           </div>
@@ -313,17 +348,17 @@
           <div class="modal-scroll flex-1 space-y-4 overflow-y-auto p-6">
             <div class="grid gap-3.5 sm:grid-cols-2">
               <!-- Title -->
-              <label class="block text-xs font-semibold text-slate-700 sm:col-span-2">
+              <label class="block text-xs font-semibold text-content-secondary sm:col-span-2">
                 ชื่องาน *
                 <input
                   [(ngModel)]="taskForm.title"
                   placeholder="เช่น ตรวจช่วงล่างด้านหน้า"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                  class="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
                 />
               </label>
 
               <!-- Task type -->
-              <label class="block text-xs font-semibold text-slate-700">
+              <label class="block text-xs font-semibold text-content-secondary">
                 รูปแบบงาน
                 <custom-select [(ngModel)]="taskForm.taskType" class="mt-1.5 block w-full">
                   <custom-option [value]="taskTypes.GROUP">กลุ่มงาน (ไม่คิดเป็นงานช่าง)</custom-option>
@@ -332,7 +367,7 @@
               </label>
 
               <!-- Parent task group -->
-              <label *ngIf="!isGroupForm()" class="block text-xs font-semibold text-slate-700">
+              <label *ngIf="!isGroupForm()" class="block text-xs font-semibold text-content-secondary">
                 กลุ่มงาน
                 <custom-select [(ngModel)]="taskForm.parentTaskNo" placeholder="ไม่จัดกลุ่มงาน" class="mt-1.5 block w-full">
                   <custom-option value="">ไม่จัดกลุ่มงาน</custom-option>
@@ -341,82 +376,138 @@
               </label>
 
               <!-- Mechanic select -->
-              <label *ngIf="!isGroupForm()" class="block text-xs font-semibold text-slate-700 sm:col-span-2">
-                ช่างผู้รับผิดชอบ <span class="font-normal text-slate-400">(เลือกได้หลายคน)</span>
-                <select
-                  multiple
+              <label *ngIf="!isGroupForm()" class="block text-xs font-semibold text-content-secondary sm:col-span-2">
+                ช่างผู้รับผิดชอบ <span class="font-normal text-content-muted">(เลือกได้หลายคน หรือมอบหมายภายหลัง)</span>
+                <custom-select
                   [(ngModel)]="taskForm.mechanicIds"
-                  size="4"
-                  class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                  [multiple]="true"
+                  placeholder="เลือกช่างผู้รับผิดชอบ"
+                  class="mt-1.5 block w-full"
                 >
-                  <option *ngIf="!mechanics.length" value="">ไม่พบช่างที่เลือกได้</option>
-                  <option *ngFor="let mechanic of mechanics" [value]="mechanic.id">
+                  <custom-option *ngFor="let mechanic of mechanics" [value]="mechanic.id">
                     {{ mechanic.firstname || mechanic.publicId }} {{ mechanic.lastname || '' }} · {{ mechanic.publicId }}
-                  </option>
-                </select>
+                  </custom-option>
+                </custom-select>
+                <div *ngIf="selectedMechanics.length" class="mt-2 flex flex-wrap gap-1.5">
+                  <span *ngFor="let mechanic of selectedMechanics" class="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary-emphasis">
+                    {{ mechanic.firstname || mechanic.publicId }} {{ mechanic.lastname || '' }}
+                  </span>
+                </div>
+                <!-- Keep the multi-select semantics explicit for keyboard and screen-reader users. -->
+                <span
+                  *ngIf="!mechanics.length"
+                  class="mt-1 block rounded-xl border border-dashed border-line-strong bg-surface-muted p-3 text-center text-xs font-normal text-content-muted"
+                >ไม่พบช่างที่เลือกได้</span>
+                <span class="mt-1 block font-normal text-content-muted">ยังไม่เลือกช่างได้ งานจะอยู่ในคอลัมน์ “รอมอบหมาย” จนกว่าจะระบุช่าง</span>
               </label>
 
               <!-- Description -->
-              <label class="block text-xs font-semibold text-slate-700 sm:col-span-2">
+              <label class="block text-xs font-semibold text-content-secondary sm:col-span-2">
                 รายละเอียดงาน
                 <input
                   [(ngModel)]="taskForm.description"
                   placeholder="อาการหรือขอบเขตงาน (ไม่บังคับ)"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                  class="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
                 />
               </label>
 
               <!-- Priority & Estimate -->
-              <label class="block text-xs font-semibold text-slate-700">
+              <label class="block text-xs font-semibold text-content-secondary">
                 ความสำคัญ
                 <custom-select [(ngModel)]="taskForm.priority" class="mt-1.5 block w-full">
                   <custom-option *ngFor="let priority of priorities" [value]="priority">{{ priority }}</custom-option>
                 </custom-select>
               </label>
-              <label class="block text-xs font-semibold text-slate-700">
-                เวลาประเมิน (นาที)
-                <input
-                  [(ngModel)]="taskForm.estimateMinute"
-                  type="number"
-                  min="0"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
-                />
-              </label>
+              <div class="block text-xs font-semibold text-content-secondary">
+                เวลาประเมิน
+                <div class="mt-1.5 flex items-center gap-2">
+                  <div class="relative min-w-0 flex-1">
+                    <input
+                      [ngModel]="estimateHoursPart"
+                      (ngModelChange)="setTaskDuration('estimateMinute', $event, estimateRemainderPart)"
+                      type="number"
+                      min="0"
+                      step="1"
+                      aria-label="เวลาประเมิน ชั่วโมง"
+                      class="min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 pr-12 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
+                    />
+                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">ชม.</span>
+                  </div>
+                  <span class="text-content-muted" aria-hidden="true">+</span>
+                  <div class="relative min-w-0 flex-1">
+                    <input
+                      [ngModel]="estimateRemainderPart"
+                      (ngModelChange)="setTaskDuration('estimateMinute', estimateHoursPart, $event)"
+                      type="number"
+                      min="0"
+                      max="59"
+                      step="15"
+                      aria-label="เวลาประเมิน นาที"
+                      class="min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 pr-14 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
+                    />
+                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">นาที</span>
+                  </div>
+                </div>
+                <span class="mt-1 block text-xs font-normal text-content-muted">รวม {{ formatDuration(taskForm.estimateMinute) }}</span>
+              </div>
 
               <!-- Planned dates -->
-              <label class="block text-xs font-semibold text-slate-700">
+              <label class="block text-xs font-semibold text-content-secondary">
                 กำหนดเริ่ม
                 <input
                   [(ngModel)]="taskForm.plannedStartDate"
                   type="datetime-local"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                  class="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
                 />
               </label>
-              <label class="block text-xs font-semibold text-slate-700">
+              <label class="block text-xs font-semibold text-content-secondary">
                 กำหนดเสร็จ
                 <input
                   [(ngModel)]="taskForm.plannedFinishDate"
                   type="datetime-local"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                  class="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
                 />
               </label>
 
               <!-- Actual time & Remark -->
-              <label class="block text-xs font-semibold text-slate-700">
-                เวลาที่ใช้จริง (นาที)
-                <input
-                  [(ngModel)]="taskForm.actualMinute"
-                  type="number"
-                  min="0"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
-                />
-              </label>
-              <label class="block text-xs font-semibold text-slate-700">
+              <div class="block text-xs font-semibold text-content-secondary">
+                เวลาที่ใช้จริง
+                <div class="mt-1.5 flex items-center gap-2">
+                  <div class="relative min-w-0 flex-1">
+                    <input
+                      [ngModel]="actualHoursPart"
+                      (ngModelChange)="setTaskDuration('actualMinute', $event, actualRemainderPart)"
+                      type="number"
+                      min="0"
+                      step="1"
+                      aria-label="เวลาที่ใช้จริง ชั่วโมง"
+                      class="min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 pr-12 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
+                    />
+                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">ชม.</span>
+                  </div>
+                  <span class="text-content-muted" aria-hidden="true">+</span>
+                  <div class="relative min-w-0 flex-1">
+                    <input
+                      [ngModel]="actualRemainderPart"
+                      (ngModelChange)="setTaskDuration('actualMinute', actualHoursPart, $event)"
+                      type="number"
+                      min="0"
+                      max="59"
+                      step="15"
+                      aria-label="เวลาที่ใช้จริง นาที"
+                      class="min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 pr-14 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
+                    />
+                    <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-content-muted">นาที</span>
+                  </div>
+                </div>
+                <span class="mt-1 block text-xs font-normal text-content-muted">รวม {{ formatDuration(taskForm.actualMinute) }}</span>
+              </div>
+              <label class="block text-xs font-semibold text-content-secondary">
                 หมายเหตุภายใน
                 <input
                   [(ngModel)]="taskForm.remark"
                   placeholder="ไม่บังคับ"
-                  class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20"
+                  class="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm font-normal outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/30"
                 />
               </label>
             </div>
@@ -424,30 +515,30 @@
             <!-- Required Checkbox -->
             <label
               *ngIf="!isGroupForm()"
-              class="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs font-semibold leading-5 text-slate-700"
+              class="flex items-start gap-2 rounded-xl border border-line bg-surface-muted p-3 text-xs font-semibold leading-5 text-content-secondary"
             >
               <input
                 [(ngModel)]="taskForm.isRequired"
                 type="checkbox"
-                class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20"
+                class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-primary-emphasis focus:ring-primary/30"
               />
               เป็นงานหลักที่ต้องเสร็จก่อนส่ง QC
             </label>
             <p
               *ngIf="!isGroupForm() && !isLoadingMechanics && !mechanics.length"
-              class="text-xs text-amber-700"
+              class="text-xs text-warning"
             >
               ไม่พบรายชื่อช่างที่เลือกได้จาก API ผู้ใช้งาน
             </p>
           </div>
 
           <!-- Modal Footer -->
-          <div class="flex flex-shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-6 py-4">
+          <div class="flex flex-shrink-0 justify-end gap-3 border-t border-line bg-surface px-6 py-4">
             <button
               type="button"
               (click)="closeCreateTaskModal()"
               [disabled]="isSubmitting"
-              class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              class="rounded-xl border border-line-strong bg-surface px-5 py-2.5 text-sm font-semibold text-content-secondary transition-colors hover:bg-surface-muted disabled:opacity-50"
             >
               ยกเลิก
             </button>
@@ -455,7 +546,7 @@
               type="button"
               (click)="createTask()"
               [disabled]="isSubmitting"
-              class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50 shadow-xs"
+              class="btn btn-primary"
             >
               {{ isSubmitting ? 'กำลังบันทึก…' : (isGroupForm() ? 'สร้างกลุ่มงาน' : 'สร้างและมอบหมายงาน') }}
             </button>
@@ -464,45 +555,45 @@
       </div>
 
       <!-- ── Work breakdown (task groups) ─────────────────────────────────── -->
-      <section *ngIf="taskGroups.length" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section *ngIf="taskGroups.length" class="rounded-card border border-line bg-surface p-4 shadow-sm sm:p-5">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Work breakdown</p>
-            <h3 class="mt-1 font-bold text-slate-900">ภาพรวมกลุ่มงาน</h3>
+            <p class="text-xs font-bold uppercase tracking-wider text-primary-emphasis">Work breakdown</p>
+            <h3 class="mt-1 font-bold text-content">ภาพรวมกลุ่มงาน</h3>
           </div>
-          <span class="text-xs leading-5 text-slate-500">ความคืบหน้าคำนวณจากงานย่อยที่เป็นงานหลัก</span>
+          <span class="text-xs leading-5 text-content-muted">ความคืบหน้ากลุ่มคำนวณจากงานย่อยในกลุ่มนี้</span>
         </div>
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <article *ngFor="let group of taskGroups" class="rounded-xl border border-slate-200 bg-slate-50/50 p-3 shadow-xs">
+          <article *ngFor="let group of taskGroups" class="rounded-xl border border-line bg-surface-muted p-3 shadow-xs">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="font-mono text-[11px] text-slate-400">{{ group.taskNo }}</p>
-                <h4 class="mt-1 break-words text-sm font-bold text-slate-900">{{ group.title }}</h4>
+                <p class="font-mono text-xs text-content-muted">{{ group.taskNo }}</p>
+                <h4 class="mt-1 break-words text-sm font-bold text-content">{{ group.title }}</h4>
               </div>
               <button
                 type="button"
                 (click)="startEditTask(group)"
-                class="min-h-9 shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50"
+                class="min-h-9 shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-primary-emphasis transition hover:bg-primary-soft"
               >
                 แก้ไข
               </button>
             </div>
-            <p class="mt-1 text-xs text-slate-500">{{ childTasks(group).length }} งานย่อย · {{ taskProgress(group) }}%</p>
-            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200/80">
-              <div class="h-full rounded-full bg-indigo-500" [style.width.%]="taskProgress(group)"></div>
+            <p class="mt-1 text-xs text-content-muted">{{ groupProgressSummary(group) }}</p>
+            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+              <div class="h-full rounded-full bg-primary" [style.width.%]="taskProgress(group)"></div>
             </div>
           </article>
         </div>
       </section>
 
       <!-- ── Task board ─────────────────────────────────────────────────────── -->
-      <section *ngIf="tasks.length || isLoadingTasks" class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section *ngIf="tasks.length || isLoadingTasks" class="overflow-hidden rounded-card border border-line bg-surface">
         <!-- Board header -->
-        <div class="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div class="flex flex-col gap-3 border-b border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Task board</p>
-            <h3 class="mt-1 font-bold text-slate-900">กระดานงานช่าง</h3>
-            <p class="mt-1 text-xs leading-5 text-slate-500">
+            <p class="text-xs font-bold uppercase tracking-wider text-primary-emphasis">Task board</p>
+            <h3 class="mt-1 font-bold text-content">กระดานงานช่าง</h3>
+            <p class="mt-1 text-xs leading-5 text-content-muted">
               {{ taskSummary }} · ลาก card เพื่อย้ายตามขั้นตอนที่ระบบอนุญาต
             </p>
           </div>
@@ -513,7 +604,7 @@
                 type="button"
                 (click)="toggleBoardGuide($event)"
                 class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 shadow-2xs"
-                [ngClass]="showBoardGuide ? 'border-amber-300 bg-amber-50 text-amber-900 ring-2 ring-amber-200/50' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300'"
+                [ngClass]="showBoardGuide ? 'border-warning/35 bg-warning-soft text-content ring-2 ring-warning/30' : 'border-line bg-surface text-content-secondary hover:bg-surface-muted hover:border-line-strong'"
               >
                 <span class="text-xs">💡</span>
                 <span>คำแนะนำการย้ายงาน</span>
@@ -523,21 +614,21 @@
               <div
                 *ngIf="showBoardGuide"
                 (click)="$event.stopPropagation()"
-                class="absolute right-0 top-full mt-2.5 z-50 w-72 sm:w-[390px] rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl ring-1 ring-slate-900/5 animate-in fade-in zoom-in-95 duration-200"
+                class="absolute right-0 top-full mt-2.5 z-50 w-72 sm:w-[390px] rounded-card border border-line bg-surface p-4 shadow-overlay ring-1 ring-line animate-in fade-in zoom-in-95 duration-200"
               >
                 <!-- Pointer Triangle (pointing up towards the button) -->
-                <div class="absolute -top-2 right-6 h-3.5 w-3.5 rotate-45 border-l border-t border-slate-200 bg-white"></div>
+                <div class="absolute -top-2 right-6 h-3.5 w-3.5 rotate-45 border-l border-t border-line bg-surface"></div>
 
                 <!-- Popover Header -->
-                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div class="flex items-center justify-between border-b border-line pb-2.5">
                   <div class="flex items-center gap-1.5">
-                    <span class="flex h-5 w-5 items-center justify-center rounded-md bg-amber-100 text-xs font-bold text-amber-800">💡</span>
-                    <h4 class="font-bold text-slate-900 text-xs">คู่มือขั้นตอน & เงื่อนไขการย้ายงาน</h4>
+                    <span class="flex h-5 w-5 items-center justify-center rounded-md bg-warning-soft text-xs font-bold text-warning">💡</span>
+                    <h4 class="font-bold text-content text-xs">คู่มือขั้นตอน & เงื่อนไขการย้ายงาน</h4>
                   </div>
                   <button
                     type="button"
                     (click)="showBoardGuide = false"
-                    class="rounded-md p-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                    class="rounded-md p-1 text-xs text-content-muted hover:bg-surface-muted hover:text-content-secondary transition"
                   >
                     ✕
                   </button>
@@ -547,56 +638,63 @@
                 <div class="mt-3 space-y-3 text-xs">
                   <!-- Flow Diagram -->
                   <div>
-                    <p class="text-[11px] font-bold text-slate-700">ลำดับขั้นตอนที่ย้ายได้:</p>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]">
-                      <span class="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 border border-slate-200">1. รอมอบหมาย</span>
-                      <span class="text-slate-300">➔</span>
-                      <span class="rounded bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 border border-indigo-100">2. พร้อมเริ่ม</span>
-                      <span class="text-slate-300">➔</span>
-                      <span class="rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-700 border border-amber-100">3. กำลังทำ</span>
-                      <span class="text-slate-300">⇆</span>
-                      <span class="rounded bg-rose-50 px-2 py-0.5 font-semibold text-rose-700 border border-rose-100">4. ติดปัญหา</span>
-                      <span class="text-slate-300">➔</span>
-                      <span class="rounded bg-purple-50 px-2 py-0.5 font-semibold text-purple-700 border border-purple-100">5. รอ QC</span>
-                      <span class="text-slate-300">➔</span>
-                      <span class="rounded bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 border border-emerald-100">6. เสร็จแล้ว</span>
+                    <p class="text-xs font-bold text-content-secondary">สถานะของแต่ละ Task:</p>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1 text-2xs">
+                      <span class="rounded bg-surface-muted px-2 py-0.5 font-semibold text-content-secondary border border-line">1. รอมอบหมาย</span>
+                      <span class="text-content-muted">➔</span>
+                      <span class="rounded bg-primary-soft px-2 py-0.5 font-semibold text-primary-emphasis border border-primary/20">2. พร้อมเริ่ม</span>
+                      <span class="text-content-muted">➔</span>
+                      <span class="rounded bg-warning-soft px-2 py-0.5 font-semibold text-warning border border-warning/20">3. กำลังทำ</span>
+                      <span class="text-content-muted">➔</span>
+                      <span class="rounded bg-primary-soft px-2 py-0.5 font-semibold text-primary-emphasis border border-primary/20">5. รอ QC</span>
+                      <span class="text-content-muted">➔</span>
+                      <span class="rounded bg-primary-soft px-2 py-0.5 font-semibold text-primary-emphasis border border-primary/25">6. ยืนยันงานเสร็จ</span>
                     </div>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1 text-2xs">
+                      <span class="text-content-muted">ปัญหา:</span>
+                      <span class="rounded border border-warning/20 bg-warning-soft px-2 py-0.5 font-semibold text-warning">3. กำลังทำ</span>
+                      <span class="text-content-muted">➔</span>
+                      <span class="rounded border border-danger/35 bg-danger-soft px-2 py-0.5 font-semibold text-danger">4. ติดปัญหา · พัก Task นี้</span>
+                      <span class="text-content-muted">➔</span>
+                      <span class="rounded border border-warning/20 bg-warning-soft px-2 py-0.5 font-semibold text-warning">3. ทำต่อหลังจัดการแล้ว</span>
+                    </div>
+                    <p class="mt-1 text-2xs leading-relaxed text-content-muted">QC ไม่ผ่าน: 5 กลับไปทำต่อใน Task เดิม · ปัญหาค้างอยู่จะยังปิดใบงานไม่ได้</p>
                   </div>
 
                   <!-- Rules List -->
-                  <div class="space-y-2 rounded-xl bg-slate-50/80 p-2.5 text-[11px] leading-relaxed border border-slate-100">
+                  <div class="space-y-2 rounded-xl bg-surface-muted p-2.5 text-xs leading-relaxed border border-line">
                     <div class="flex items-start gap-2">
-                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">✓</span>
-                      <span><strong class="text-slate-800">วิธีขยับ:</strong> ลากการ์ด (Drag & Drop) หรือกดปุ่มแอคชันที่การ์ด</span>
+                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xs font-bold text-primary-emphasis">✓</span>
+                      <span><strong class="text-content">วิธีขยับ:</strong> กดปุ่มแอคชันบนการ์ด หรือใช้ลากเพื่อย้ายสถานะ/จัดลำดับในสถานะที่ระบบอนุญาต</span>
                     </div>
                     <div class="flex items-start gap-2">
-                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-rose-100 text-[10px] font-bold text-rose-700">🚫</span>
-                      <span><strong class="text-slate-800">การ์ดที่ล็อก:</strong> สถานะ "เสร็จแล้ว" หรือ "ยกเลิก" จะถูกล็อกย้ายไม่ได้</span>
+                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger-soft text-2xs font-bold text-danger">🚫</span>
+                      <span><strong class="text-content">รอ QC:</strong> QC ผ่านจึงนับว่า Task เสร็จ ถ้าไม่ผ่าน Task เดิมจะกลับไปทำต่อ</span>
                     </div>
                     <div class="flex items-start gap-2">
-                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-700">⏳</span>
-                      <span><strong class="text-slate-800">รออนุมัติซ่อมเพิ่ม:</strong> ปุ่มย้ายสถานะจะระงับชั่วคราวจนกว่าจะอนุมัติราคาใหม่</span>
+                      <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-warning-soft text-2xs font-bold text-warning">⏳</span>
+                      <span><strong class="text-content">แจ้งปัญหาหรืองานซ่อมเพิ่ม:</strong> พักเฉพาะ Task นี้ งานอื่นทำต่อได้ SO/ผู้จัดการจะสร้างใบเสนอราคาเพิ่มหรือปิดเรื่องให้ทำงานเดิมต่อ เมื่อจัดการแล้วจึงกลับมาทำ Task นี้ได้ และยังปิดใบงานไม่ได้ขณะมีปัญหาค้าง</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <span class="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-              {{ requiredExecutionTasks.length }} งานหลัก
+            <span class="w-fit rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-content-secondary">
+              {{ requiredExecutionTasks.length }} งานซ่อม
             </span>
             <ng-container *ngIf="!isLoadingTasks">
               <button
                 type="button"
                 (click)="scrollTaskBoard(-1)"
-                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-content-secondary transition hover:border-primary/35 hover:bg-primary-soft hover:text-primary-emphasis"
                 aria-label="เลื่อนกระดานไปทางซ้าย"
                 title="เลื่อนไปทางซ้าย"
               >‹</button>
               <button
                 type="button"
                 (click)="scrollTaskBoard(1)"
-                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-lg font-bold text-content-secondary transition hover:border-primary/35 hover:bg-primary-soft hover:text-primary-emphasis"
                 aria-label="เลื่อนไปทางขวา"
                 title="เลื่อนไปทางขวา"
               >›</button>
@@ -605,7 +703,7 @@
         </div>
 
         <!-- Loading -->
-        <div *ngIf="isLoadingTasks" class="p-5 text-sm text-slate-500">กำลังโหลดงาน…</div>
+        <div *ngIf="isLoadingTasks" class="p-5 text-sm text-content-muted">กำลังโหลดงาน…</div>
 
         <!-- Board scroller -->
         <div *ngIf="!isLoadingTasks" class="task-board-wrapper">
@@ -613,12 +711,12 @@
             #taskBoardScroller
             tabindex="0"
             (wheel)="onTaskBoardWheel($event, taskBoardScroller)"
-            class="task-board-scroll w-full max-w-full touch-pan-x overflow-x-auto overscroll-x-contain scroll-smooth p-3 pb-5 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-300 sm:p-4"
+            class="task-board-scroll w-full max-w-full touch-pan-x overflow-x-auto overscroll-x-contain scroll-smooth p-3 pb-5 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/30 sm:p-4"
           >
           <div class="grid w-max snap-x snap-mandatory grid-flow-col auto-cols-[260px] gap-3 sm:auto-cols-[300px] sm:gap-4 lg:auto-cols-[280px]">
             <section
-              *ngFor="let column of taskBoardColumns"
-              class="snap-start rounded-2xl border p-3"
+              *ngFor="let column of visibleTaskBoardColumns"
+              class="snap-start rounded-card border p-3"
               [ngClass]="column.accentClass"
               (dragover)="allowTaskDrop($event)"
               (drop)="onTaskDrop($event, column)"
@@ -626,16 +724,20 @@
               <!-- Column header -->
               <div class="mb-3 flex items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-sm font-bold text-slate-800">{{ column.label }}</h4>
-                  <p class="mt-0.5 text-[11px] text-slate-500">{{ column.hint }}</p>
+                  <h4 class="text-sm font-bold text-content">
+                    {{ workOrder.status === statuses.REWORK && column.status === taskStatuses.QUALITY_CHECK ? 'รอผล QC' : column.label }}
+                  </h4>
+                  <p class="mt-0.5 text-xs text-content-muted">
+                    {{ workOrder.status === statuses.REWORK && column.status === taskStatuses.QUALITY_CHECK ? 'ตัดสินผลแยกตามการ์ด' : column.hint }}
+                  </p>
                 </div>
-                <span class="rounded-full bg-white/80 px-2 py-1 text-xs font-bold text-slate-600">
+                <span class="rounded-full bg-surface px-2 py-1 text-xs font-bold text-content-secondary">
                   {{ tasksForColumn(column).length }}
                 </span>
               </div>
 
               <!-- Empty column -->
-              <p *ngIf="!tasksForColumn(column).length" class="rounded-xl border border-dashed border-slate-300 bg-white/60 p-3 text-center text-xs text-slate-400">
+              <p *ngIf="!tasksForColumn(column).length" class="rounded-xl border border-dashed border-line-strong bg-surface p-3 text-center text-xs text-content-muted">
                 ยังไม่มีงาน
               </p>
 
@@ -646,77 +748,97 @@
                   draggable="true"
                   (dragstart)="onTaskDragStart(task)"
                   (dragend)="onTaskDragEnd()"
-                  class="cursor-grab rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-indigo-200 hover:shadow active:cursor-grabbing"
+                  class="cursor-grab rounded-xl border border-line bg-surface p-3 shadow-sm transition hover:border-primary/35 hover:shadow active:cursor-grabbing"
                 >
                   <!-- Task header -->
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                      <p class="font-mono text-[11px] text-slate-400">{{ task.taskNo }}</p>
-                      <h5 class="mt-1 break-words text-sm font-bold text-slate-900">{{ task.title }}</h5>
+                      <p class="font-mono text-xs text-content-muted">{{ task.taskNo }}</p>
+                      <h5 class="mt-1 break-words text-sm font-bold text-content">{{ task.title }}</h5>
                     </div>
-                    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600">
+                    <span class="shrink-0 rounded-full bg-surface-muted px-2 py-1 text-2xs font-bold text-content-secondary">
                       {{ task.priority }}
                     </span>
                   </div>
 
                   <!-- Parent task -->
-                  <p *ngIf="parentTaskTitle(task) as parentTitle" class="mt-1 truncate text-[11px] font-semibold text-sky-700">
+                  <p *ngIf="parentTaskTitle(task) as parentTitle" class="mt-1 truncate text-xs font-semibold text-info">
                     ↳ {{ parentTitle }}
                   </p>
 
                   <!-- Mechanic -->
-                  <p class="mt-2 text-xs text-slate-600">
-                    {{ task.mechanics?.[0]?.mechanicName || 'ยังไม่ได้ระบุช่าง' }}
+                  <p class="mt-2 text-xs text-content-secondary">
+                    {{ task.mechanics.length ? (task.mechanics[0].mechanicName || 'ยังไม่ได้ระบุช่าง') : 'ยังไม่ได้ระบุช่าง' }}
+                  </p>
+                  <p *ngIf="task.status === taskStatuses.WAITING && task.mechanics.length === 0" class="mt-1 text-xs font-medium text-warning">
+                    เลือก “แก้ไขใน card” เพื่อระบุช่าง ก่อนยืนยันมอบหมาย
                   </p>
 
                   <!-- Description -->
-                  <p *ngIf="task.description" class="mt-1 line-clamp-2 text-xs text-slate-500">
+                  <p *ngIf="task.description" class="mt-1 line-clamp-2 text-xs text-content-muted">
                     {{ task.description }}
                   </p>
 
                   <!-- Time info -->
-                  <div class="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-500">
-                    <span>ประเมิน {{ task.estimateMinute || 0 }} นาที</span>
-                    <span>ใช้จริง {{ task.actualMinute || 0 }} นาที</span>
+                  <div class="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-content-muted">
+                    <span>ประเมิน {{ formatDuration(task.estimateMinute) }}</span>
+                    <span>ใช้จริง {{ formatDuration(task.actualMinute) }}</span>
                     <span *ngIf="task.plannedStartDate">เริ่ม {{ task.plannedStartDate | date: 'dd/MM HH:mm' }}</span>
                     <span *ngIf="task.plannedFinishDate">ครบกำหนด {{ task.plannedFinishDate | date: 'dd/MM HH:mm' }}</span>
                   </div>
 
                   <!-- Progress bar -->
                   <div class="mt-2">
-                    <div class="flex justify-between text-[11px] text-slate-500">
+                    <div class="flex justify-between text-xs text-content-muted">
                       <span>ความคืบหน้า</span>
                       <strong>{{ taskProgress(task) }}%</strong>
                     </div>
-                    <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                      <div class="h-full rounded-full bg-indigo-500" [style.width.%]="taskProgress(task)"></div>
+                    <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                      <div class="h-full rounded-full bg-primary" [style.width.%]="taskProgress(task)"></div>
                     </div>
                   </div>
 
                   <!-- Blocked reason -->
-                  <label *ngIf="task.status === taskStatuses.PAUSED" class="mt-2 block rounded-md bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700">
+                  <label *ngIf="task.status === taskStatuses.PAUSED" class="mt-2 block rounded-md bg-danger-soft px-2 py-1.5 text-xs font-semibold text-danger">
                     ติดปัญหา
+                    <p *ngIf="hasPendingAdditionalProblem(task)" class="mt-1 font-medium text-danger">รอ ADM/MNG พิจารณาปัญหาเพิ่มเติม · พักเฉพาะ Task นี้</p>
                     <custom-select
+                      *ngIf="!hasPendingAdditionalProblem(task)"
                       [(ngModel)]="task.blockedReason"
-                      (change)="updateTaskBlockedReason(task)"
+                      (change)="updateTaskBlockedReason(task, $event)"
                       [isDisabled]="isSubmitting"
                       class="mt-1 block w-full"
                     >
-                      <custom-option *ngFor="let reason of blockerOptions" [value]="reason">{{ reason }}</custom-option>
+                      <custom-option *ngFor="let reason of blockerOptions" [value]="reason">{{ blockedReasonLabel(reason) }}</custom-option>
                     </custom-select>
                   </label>
 
-                  <!-- Remark -->
-                  <p *ngIf="task.remark" class="mt-2 rounded-md bg-slate-50 px-2 py-1 text-[11px] text-slate-500">
-                    บันทึก: {{ task.remark }}
+                  <!-- QC review history -->
+                  <ng-container *ngIf="qcHistoryForTask(task) as qcHistory">
+                    <div *ngIf="qcHistory.length" class="mt-2 space-y-1.5">
+                      <div *ngFor="let review of qcHistory" class="rounded-md bg-primary-soft px-2 py-1.5 text-xs text-content">
+                        <p class="font-semibold" [ngClass]="review.result === qcResults.FAIL ? 'text-danger' : 'text-primary-emphasis'">
+                          QC {{ review.result === qcResults.FAIL ? 'ไม่ผ่าน' : 'ผ่าน' }}
+                          <span *ngIf="review.reviewedAt" class="font-normal text-content-muted">· {{ review.reviewedAt | date: 'dd/MM HH:mm' }}</span>
+                          <span *ngIf="review.reviewedBy" class="font-normal text-content-muted">· {{ review.reviewedBy }}</span>
+                          <span *ngIf="review.source === 'LEGACY_REMARK'" class="font-normal text-content-muted">· ประวัติเดิม</span>
+                        </p>
+                        <p *ngIf="review.reason" class="mt-0.5 whitespace-pre-line">{{ review.reason }}</p>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- General task remark -->
+                  <p *ngIf="taskRemark(task) as cleanRemark" class="mt-2 rounded-md bg-surface-muted px-2 py-1 text-xs text-content-muted">
+                    บันทึก: {{ cleanRemark }}
                   </p>
 
                   <!-- Edit button -->
                   <button
-                    *ngIf="task.status !== taskStatuses.FINISHED && task.status !== taskStatuses.CANCELLED"
+                    *ngIf="task.status !== taskStatuses.FINISHED && task.status !== taskStatuses.CANCELLED && !isTaskMutationBlocked(task)"
                     type="button"
                     (click)="startEditTask(task); $event.stopPropagation()"
-                    class="mt-3 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 hover:text-indigo-800"
+                    class="mt-3 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-primary-emphasis hover:bg-primary-soft hover:text-primary-emphasis"
                   >
                     ✎ แก้ไขใน card
                   </button>
@@ -727,8 +849,8 @@
                       *ngIf="nextTaskStatus(task)"
                       type="button"
                       (click)="updateTaskStatus(task, nextTaskStatus(task)!)"
-                      [disabled]="isSubmitting || workOrder.status === statuses.WAITING_ADDITIONAL_APPROVAL"
-                      class="min-h-10 flex-1 rounded-lg bg-slate-800 px-2.5 py-2 text-xs font-bold text-white transition hover:bg-slate-700 disabled:opacity-50 sm:flex-none"
+                      [disabled]="isSubmitting || isTaskMutationBlocked(task) || (task.status === taskStatuses.WAITING && task.mechanics.length === 0)"
+                      class="btn btn-primary btn-sm min-h-10 flex-1 sm:flex-none"
                     >
                       {{ taskActionLabel(task) }}
                     </button>
@@ -736,49 +858,112 @@
                       *ngIf="workOrder.status === statuses.IN_PROGRESS && task.status !== taskStatuses.FINISHED && task.status !== taskStatuses.CANCELLED"
                       type="button"
                       (click)="openParts(task)"
-                      class="min-h-10 flex-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 sm:flex-none"
+                      [disabled]="isTaskMutationBlocked(task)"
+                      class="min-h-10 flex-1 rounded-lg border border-line px-2.5 py-2 text-xs font-bold text-content-secondary transition hover:bg-surface-muted sm:flex-none"
                     >
                       เบิกอะไหล่
                     </button>
                   </div>
 
+                  <div *ngIf="canReviewTaskQc(task)" class="mt-3 space-y-2 rounded-lg border border-primary/20 bg-primary-soft p-2.5">
+                    <p class="text-xs font-bold text-primary-emphasis">ตัดสินผล QC ของงานนี้</p>
+                    <button
+                      type="button"
+                      (click)="approveTaskQualityCheck(task)"
+                      [disabled]="isSubmitting"
+                      class="btn btn-primary btn-sm min-h-9 w-full"
+                    >
+                      QC ผ่าน
+                    </button>
+                    <input
+                      [(ngModel)]="qcFailureReasons[task.taskNo]"
+                      placeholder="ระบุจุดที่ไม่ผ่าน QC"
+                      maxlength="1000"
+                      [disabled]="isSubmitting"
+                      class="min-h-9 w-full rounded-lg border border-primary/35 bg-surface px-2.5 py-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+                    />
+                    <button
+                      type="button"
+                      (click)="rejectTaskQualityCheck(task)"
+                      [disabled]="isSubmitting"
+                      class="min-h-9 w-full rounded-lg border border-primary/35 bg-surface px-2.5 py-2 text-xs font-bold text-primary-emphasis transition hover:bg-primary-soft disabled:opacity-50"
+                    >
+                      ส่งการ์ดนี้กลับแก้ไข
+                    </button>
+                  </div>
+
                   <!-- Report additional problem -->
                   <div
-                    *ngIf="workOrder.status === statuses.IN_PROGRESS && task.status !== taskStatuses.FINISHED && task.status !== taskStatuses.CANCELLED"
-                    class="mt-3 border-t border-slate-100 pt-3"
+                    *ngIf="(workOrder.status === statuses.IN_PROGRESS || workOrder.status === statuses.REWORK) && task.status === taskStatuses.IN_PROGRESS && !hasPendingAdditionalProblems"
+                    class="mt-3 border-t border-line pt-3"
                   >
+                    <p class="mb-2 text-2xs leading-4 text-content-muted">
+                      เมื่อแจ้งปัญหาหรืองานซ่อมเพิ่มเติม ระบบจะพักเฉพาะ Task นี้ให้ SO/ผู้จัดการพิจารณา งานอื่นทำต่อได้
+                    </p>
                     <input
                       [(ngModel)]="additionalProblemText[task.taskNo]"
-                      placeholder="แจ้งปัญหางานเพิ่ม"
-                      class="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs"
+                      placeholder="ระบุปัญหาหรืองานซ่อมที่ต้องการเพิ่ม"
+                      class="w-full rounded-lg border border-line px-2.5 py-2 text-xs"
                     />
                     <button
                       type="button"
                       (click)="reportAdditionalProblem(task)"
                       [disabled]="isSubmitting"
-                      class="mt-2 w-full rounded-lg border border-amber-200 px-2.5 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+                      class="mt-2 w-full rounded-lg border border-warning/35 px-2.5 py-2 text-xs font-bold text-warning hover:bg-warning-soft disabled:opacity-50"
                     >
-                      ส่งขออนุมัติ
+                      แจ้งปัญหาและพัก Task นี้
                     </button>
                   </div>
+                  <p
+                    *ngIf="(workOrder.status === statuses.IN_PROGRESS || workOrder.status === statuses.REWORK) && task.status === taskStatuses.IN_PROGRESS && hasPendingAdditionalProblems && !hasPendingAdditionalProblem(task)"
+                    class="mt-3 border-t border-line pt-3 text-2xs leading-4 text-content-muted"
+                  >
+                    มีปัญหาเพิ่มเติมอีก Task ที่รอพิจารณาอยู่ จัดการรายการนั้นก่อนแจ้งปัญหาเพิ่ม
+                  </p>
 
                   <!-- Additional problems list -->
                   <div
-                    *ngIf="workOrder.status === statuses.WAITING_ADDITIONAL_APPROVAL && task.additionalProblems?.length"
-                    class="mt-3 space-y-2 border-t border-amber-100 pt-3"
+                    *ngIf="task.additionalProblems?.length"
+                    class="mt-3 space-y-2 border-t border-warning/20 pt-3"
                   >
-                    <div *ngFor="let problem of task.additionalProblems" class="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+                    <div *ngFor="let problem of task.additionalProblems" class="rounded-lg bg-warning-soft p-2.5 text-xs text-content">
                       <p>{{ problem.description }}</p>
                       <button
-                        *ngIf="problem.status === 'PENDING'"
+                        *ngIf="canManageTeamAssignment && canCreateAdditionalQuotation(problem)"
+                        type="button"
+                        (click)="openAdditionalQuotation(task, problem)"
+                        class="mt-2 rounded-md bg-warning-soft px-3 py-2 font-bold text-warning hover:bg-warning-soft/70"
+                      >
+                        สร้างใบเสนอราคางานเพิ่ม
+                      </button>
+                      <button
+                        *ngIf="canManageTeamAssignment && canConfirmAdditionalProblem(problem)"
                         type="button"
                         (click)="approveAdditionalProblem(task, problem._id)"
                         [disabled]="isSubmitting"
-                        class="mt-2 rounded-md border border-amber-300 bg-white px-2 py-1.5 font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                        class="mt-2 rounded-md border border-warning/35 bg-surface px-2 py-1.5 font-bold text-warning hover:bg-warning-soft disabled:opacity-50"
                       >
-                        ยืนยันหลังใบเสนอราคาอนุมัติ
+                        ยืนยันหลังลูกค้าอนุมัติใบเสนอราคา
                       </button>
-                      <p *ngIf="problem.status !== 'PENDING'" class="mt-1 font-semibold">{{ problem.status }}</p>
+                      <p *ngIf="canManageTeamAssignment && canReviewAdditionalProblems && problem.status === 'PENDING'" class="mt-2 text-xs text-content-secondary">
+                        หากไม่ต้องเสนอราคา ให้ระบุเหตุผลและปิดเรื่องเพื่อกลับไปทำงานเดิม
+                      </p>
+                      <div *ngIf="canManageTeamAssignment && canReviewAdditionalProblems && problem.status === 'PENDING'" class="mt-2">
+                        <input
+                          [(ngModel)]="additionalProblemRejectionReasons[problem._id]"
+                          placeholder="เหตุผลที่ไม่เสนอราคา / ให้ทำงานเดิมต่อ"
+                          class="w-full rounded-md border border-warning/35 bg-surface px-2 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          (click)="rejectAdditionalProblem(task, problem._id)"
+                          [disabled]="isSubmitting || !(additionalProblemRejectionReasons[problem._id] || '').trim()"
+                          class="mt-2 rounded-md border border-danger/35 bg-surface px-2 py-1.5 font-bold text-danger hover:bg-danger-soft disabled:opacity-50"
+                        >
+                          ปิดเรื่องและทำงานเดิมต่อ
+                        </button>
+                      </div>
+                      <p *ngIf="problem.status !== 'PENDING'" class="mt-1 font-semibold">{{ additionalProblemStatusLabel(problem.status) }}</p>
                     </div>
                   </div>
 
@@ -805,10 +990,14 @@
         [isOpen]="!!selectedPartTask"
         [task]="selectedPartTask"
         [mode]="partRequestMode"
+        [isWarranty]="workOrder.billingExempt === true"
         [quotationParts]="quotationParts"
-        [selectedQuotationPart]="selectedQuotationPart"
+        [selectedQuotationParts]="selectedQuotationParts"
+        [partQuantities]="partQuantities"
         [productResults]="productResults"
         [selectedProduct]="selectedProduct"
+        [selectedProducts]="selectedProducts"
+        [productQuantities]="productQuantities"
         [productSearch]="productSearch"
         [isLoadingQuotationParts]="isLoadingQuotationParts"
         [isSearchingProducts]="isSearchingProducts"
@@ -819,42 +1008,33 @@
         (modeChange)="setPartRequestMode($event)"
         (search)="searchProducts($event)"
         (productSelected)="selectProduct($event)"
+        (productQuantityChanged)="updateProductQuantity($event)"
         (quotationPartSelected)="selectQuotationPart($event)"
+        (quotationPartQuantityChanged)="updatePartQuantity($event)"
         (submitQuoted)="createPartIssue()"
         (submitComplimentary)="createComplimentaryAdditionalIssue()"
         (submitCharged)="beginChargedAdditionalFlow()"
       ></app-part-issue-modal>
 
       <!-- ── QC section ─────────────────────────────────────────────────────── -->
-      <section *ngIf="workOrder.status === statuses.WAITING_QC" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section
+        *ngIf="workOrder.status === statuses.WAITING_QC || (workOrder.status === statuses.REWORK && hasTasksAwaitingQcDecision)"
+        class="rounded-card border border-line bg-surface p-4 shadow-sm sm:p-5"
+      >
         <div class="flex items-center gap-2">
-          <span class="rounded-md bg-purple-50 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-purple-700 border border-purple-100">Quality control</span>
+          <span class="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-emphasis border border-primary/20">Quality control</span>
         </div>
-        <h3 class="mt-2 text-lg font-bold text-slate-900">ตัดสินผลการตรวจคุณภาพ</h3>
-        <p class="mt-1 text-sm leading-6 text-slate-500">ตรวจสอบว่า {{ taskSummary }} ก่อนยืนยันผล QC</p>
-        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <button
-            type="button"
-            (click)="moveWorkOrder(statuses.QC_APPROVED)"
-            [disabled]="isSubmitting"
-            class="min-h-11 rounded-xl bg-purple-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-purple-800 disabled:opacity-50 w-full sm:w-auto shadow-xs"
-          >
-            QC ผ่าน
-          </button>
-          <input
-            [(ngModel)]="reworkTitle"
-            placeholder="รายการที่ต้องแก้ไข หาก QC ไม่ผ่าน"
-            class="min-h-11 flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm outline-none focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20"
-          />
-          <button
-            type="button"
-            (click)="failQcAndCreateRework()"
-            [disabled]="isSubmitting"
-            class="min-h-11 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 w-full sm:w-auto"
-          >
-            ส่งกลับแก้ไข
-          </button>
-        </div>
+        <h3 class="mt-2 text-lg font-bold text-content">ตัดสินผลการตรวจคุณภาพ</h3>
+        <p class="mt-1 text-sm leading-6 text-content-muted">เลือก QC ผ่านหรือส่งกลับแก้ไขในแต่ละการ์ด ระบบจะส่งกลับเฉพาะการ์ดที่ไม่ผ่าน</p>
+        <button
+          *ngIf="workOrder.status === statuses.WAITING_QC && canFinalizeQualityCheck"
+          type="button"
+          (click)="finalizeQualityCheck()"
+          [disabled]="isSubmitting"
+          class="btn btn-primary mt-4 min-h-11 w-full sm:w-auto"
+        >
+          ยืนยันผล QC ผ่านทั้งหมด
+        </button>
       </section>
 
     </main>
@@ -863,49 +1043,33 @@
     <aside class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:w-72 lg:shrink-0 xl:w-80 lg:sticky lg:top-4">
 
       <!-- Work order info -->
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Work order</p>
-        <p class="mt-2 break-all font-mono text-sm font-bold text-slate-900">{{ workOrder.workOrderNo }}</p>
+      <section class="rounded-card border border-line bg-surface p-4 shadow-sm sm:p-5">
+        <p class="text-xs font-bold uppercase tracking-wider text-content-muted">Work order</p>
+        <p class="mt-2 break-all font-mono text-sm font-bold text-content">{{ workOrder.workOrderNo }}</p>
         <dl class="mt-4 grid gap-3 text-sm">
           <div class="flex items-start justify-between gap-3">
-            <dt class="shrink-0 text-slate-500">ทะเบียน</dt>
-            <dd class="text-right font-medium text-slate-800">
-              {{ workOrder.vehicle?.licensePlate || '-' }} {{ workOrder.vehicle?.province || '' }}
+            <dt class="shrink-0 text-content-muted">ทะเบียน</dt>
+            <dd class="text-right font-medium text-content">
+              {{ workOrder.vehicle?.licensePlate || '-' }} {{ workOrder.vehicle?.province || '' | province}}
             </dd>
           </div>
           <div class="flex items-start justify-between gap-3">
-            <dt class="text-slate-500">ระยะทาง</dt>
-            <dd class="text-right font-medium text-slate-800">{{ workOrder.mileage | number }} กม.</dd>
+            <dt class="text-content-muted">ระยะทาง</dt>
+            <dd class="text-right font-medium text-content">{{ workOrder.mileage | number }} กม.</dd>
           </div>
           <div class="flex items-start justify-between gap-3">
-            <dt class="text-slate-500">สถานะ</dt>
-            <dd class="max-w-[65%] break-words rounded-full bg-emerald-50 px-2 py-0.5 text-right text-xs font-bold text-emerald-700">
+            <dt class="text-content-muted">สถานะ</dt>
+            <dd class="max-w-[65%] break-words rounded-full bg-primary-soft px-2 py-0.5 text-right text-xs font-bold text-primary-emphasis">
               {{ workOrder.status }}
             </dd>
           </div>
         </dl>
       </section>
 
-      <!-- Repair summary / progress -->
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div class="flex items-end justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Repair summary</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900">{{ calculatedProgress }}%</p>
-          </div>
-          <span class="rounded-xl bg-emerald-50 px-2.5 py-1.5 text-right text-xs font-bold text-emerald-700">
-            {{ taskSummary }}
-          </span>
-        </div>
-        <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-          <div class="h-full rounded-full bg-emerald-500 transition-all" [style.width.%]="calculatedProgress"></div>
-        </div>
-      </section>
-
       <!-- Scope note -->
-      <section class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 sm:col-span-2 lg:col-span-1">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">ขอบเขตเมนู</p>
-        <p class="mt-1 text-xs leading-5 text-slate-600">
+      <section class="rounded-card border border-line bg-surface-muted p-4 sm:p-5 sm:col-span-2 lg:col-span-1">
+        <p class="text-xs font-bold uppercase tracking-wider text-content-muted">ขอบเขตเมนู</p>
+        <p class="mt-1 text-xs leading-5 text-content-secondary">
           ใบแจ้งซ่อมและใบเสนอราคาอยู่ใน Repair Management ส่วนมอบหมายงานและ QC อยู่ใน Work Management
           หน้านี้ไม่สร้างข้อมูลแทน API ที่ backend ยังไม่มี
         </p>
@@ -915,3 +1079,14 @@
 
   </div>
 </section>
+
+<app-appointment-modal
+  *ngIf="isWarrantyPickupModalOpen"
+  [isSaving]="isSavingWarrantyPickup"
+  [form]="appointmentForm"
+  [fixedAppointmentType]="'VEHICLE_PICKUP'"
+  [showAdvancedFields]="true"
+  [provinces]="provinces"
+  (closed)="closeWarrantyPickupModal()"
+  (saveRequested)="saveWarrantyPickupAppointment()"
+></app-appointment-modal>

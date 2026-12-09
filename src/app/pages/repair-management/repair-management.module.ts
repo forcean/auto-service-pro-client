@@ -14,6 +14,7 @@ import { QuotationApprovalComponent } from './quotation-approval/quotation-appro
 import { TeamAssignmentComponent } from './team-assignment/team-assignment.component';
 import { MyAssignmentComponent } from './my-assignment/my-assignment.component';
 import { QuotationPresetComponent } from './quotation-preset/quotation-preset.component';
+import { ProvincePipe } from '../../shared/pipes/province.pipe';
 
 @NgModule({
   declarations: [WorkOrderComponent, QuotationComponent, WorkOrderDetailComponent, QuotationCreateComponent, WorkOrderFlowComponent, QuotationApprovalComponent, TeamAssignmentComponent, MyAssignmentComponent, QuotationPresetComponent],
@@ -23,7 +24,8 @@ import { QuotationPresetComponent } from './quotation-preset/quotation-preset.co
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
-    SharedModule
+    SharedModule,
+    ProvincePipe
 ],
 })
 export class RepairManagementModule {}

@@ -1,25 +1,13 @@
-<div class="min-h-screen bg-slate-50 p-4 md:p-6">
+<div class="ds-page">
   <!-- =====================================================
        HEADER
        ===================================================== -->
-  <div
-    class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-  >
-    <div>
-      <app-content-title title="Quotation Management"></app-content-title>
-
-      <p class="mt-1.5 text-sm text-slate-500">
-        จัดการและติดตามสถานะใบเสนอราคาในระบบ
-      </p>
-    </div>
-    <button
-      type="button"
-      (click)="goToPresetManagement()"
-      class="inline-flex items-center justify-center rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
-    >
+  <app-page-header title="Quotation Management" subtitle="จัดการและติดตามสถานะใบเสนอราคาในระบบ">
+    <button actions type="button" (click)="goToPresetManagement()" class="btn btn-secondary">
+      <lucide-icon [img]="icons.preset" aria-hidden="true"></lucide-icon>
       จัดการ Preset งานประเมิน
     </button>
-  </div>
+  </app-page-header>
 
   <!-- =====================================================
        SUMMARY
@@ -29,113 +17,113 @@
   >
     <!-- Total -->
     <div
-      class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,0.07)]"
+      class="group flex items-center gap-4 card p-4 transition-all duration-200 hover:-translate-y-0.5"
     >
       <div
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-500"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info"
       >
         <lucide-icon name="receipt" class="h-5 w-5"></lucide-icon>
       </div>
 
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-slate-500">
+        <p class="truncate text-xs font-semibold text-content-muted">
           ใบเสนอราคาทั้งหมด
         </p>
 
-        <p class="mt-1 text-2xl font-bold leading-none text-slate-800">
+        <p class="mt-1 text-2xl font-bold leading-none text-content">
           {{ summary.totalCount }}
         </p>
 
-        <p class="mt-1 text-[11px] text-slate-400">Quotations in system</p>
+        <p class="mt-1 text-xs text-content-muted">Quotations in system</p>
       </div>
     </div>
 
     <!-- Pending -->
     <div
-      class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,0.07)]"
+      class="group flex items-center gap-4 card p-4 transition-all duration-200 hover:-translate-y-0.5"
     >
       <div
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning"
       >
         <lucide-icon name="clock" class="h-5 w-5"></lucide-icon>
       </div>
 
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-slate-500">รออนุมัติ</p>
+        <p class="truncate text-xs font-semibold text-content-muted">รออนุมัติ</p>
 
-        <p class="mt-1 text-2xl font-bold leading-none text-slate-800">
+        <p class="mt-1 text-2xl font-bold leading-none text-content">
           {{ summary.pendingCount }}
         </p>
 
-        <p class="mt-1 text-[11px] text-slate-400">ในหน้าปัจจุบัน</p>
+        <p class="mt-1 text-xs text-content-muted">ในหน้าปัจจุบัน</p>
       </div>
     </div>
 
     <!-- Approved -->
     <div
-      class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,0.07)]"
+      class="group flex items-center gap-4 card p-4 transition-all duration-200 hover:-translate-y-0.5"
     >
       <div
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-500"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success"
       >
         <lucide-icon name="check-circle-2" class="h-5 w-5"></lucide-icon>
       </div>
 
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-slate-500">อนุมัติแล้ว</p>
+        <p class="truncate text-xs font-semibold text-content-muted">อนุมัติแล้ว</p>
 
-        <p class="mt-1 text-2xl font-bold leading-none text-slate-800">
+        <p class="mt-1 text-2xl font-bold leading-none text-content">
           {{ summary.approvedCount }}
         </p>
 
-        <p class="mt-1 text-[11px] text-slate-400">ในหน้าปัจจุบัน</p>
+        <p class="mt-1 text-xs text-content-muted">ในหน้าปัจจุบัน</p>
       </div>
     </div>
 
     <!-- Unquoted -->
     <div
-      class="group flex cursor-pointer items-center gap-4 rounded-2xl border border-amber-200 bg-gradient-to-br from-white to-amber-50 p-4 shadow-[0_4px_18px_rgba(245,158,11,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-[0_10px_28px_rgba(245,158,11,0.1)]"
+      class="group flex cursor-pointer items-center gap-4 rounded-card border border-warning/35 bg-warning-soft/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-warning/35"
       (click)="toggleUnquotedPanel()"
     >
       <div
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning"
       >
         <lucide-icon name="alert-triangle" class="h-5 w-5"></lucide-icon>
       </div>
 
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-amber-700">
+        <p class="truncate text-xs font-semibold text-warning">
           รอสร้างใบเสนอราคา
         </p>
 
-        <p class="mt-1 text-2xl font-bold leading-none text-amber-600">
+        <p class="mt-1 text-2xl font-bold leading-none text-warning">
           {{ summary.unquotedWorkOrderCount }}
         </p>
 
-        <p class="mt-1 text-[11px] text-amber-600/70">ใน 100 รายการล่าสุด</p>
+        <p class="mt-1 text-xs text-warning">ใน 100 รายการล่าสุด</p>
       </div>
     </div>
 
     <!-- Approved Value -->
     <div
-      class="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(15,23,42,0.07)]"
+      class="group flex items-center gap-4 card p-4 transition-all duration-200 hover:-translate-y-0.5"
     >
       <div
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-500"
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-emphasis"
       >
         <lucide-icon name="wallet" class="h-5 w-5"></lucide-icon>
       </div>
 
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-slate-500">
+        <p class="truncate text-xs font-semibold text-content-muted">
           ยอดรวมอนุมัติ
         </p>
 
-        <p class="mt-1 truncate text-xl font-bold leading-none text-slate-800">
+        <p class="mt-1 truncate text-xl font-bold leading-none text-content">
           ฿{{ summary.totalApprovedValue | number: "1.0-0" }}
         </p>
 
-        <p class="mt-1 text-[11px] text-slate-400">ในหน้าปัจจุบัน</p>
+        <p class="mt-1 text-xs text-content-muted">ในหน้าปัจจุบัน</p>
       </div>
     </div>
   </div>
@@ -145,34 +133,34 @@
        ===================================================== -->
   <section
     *ngIf="unquotedWorkOrders && unquotedWorkOrders.length > 0"
-    class="mb-6 overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-[0_4px_18px_rgba(245,158,11,0.06)]"
+    class="mb-6 overflow-hidden rounded-card border border-warning/35 bg-surface"
   >
     <!-- Panel Header -->
     <div
-      class="flex cursor-pointer items-center justify-between gap-4 border-b border-amber-100 bg-amber-50/70 px-4 py-4 md:px-5"
+      class="flex cursor-pointer items-center justify-between gap-4 border-b border-warning/20 bg-warning-soft px-4 py-4 md:px-5"
       (click)="toggleUnquotedPanel()"
     >
       <div class="flex min-w-0 items-center gap-3">
         <div
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning"
         >
           <lucide-icon name="alert-circle" class="h-5 w-5"></lucide-icon>
         </div>
 
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-sm font-bold text-amber-900 md:text-base">
+            <h3 class="text-sm font-bold text-content md:text-base">
               ใบแจ้งซ่อมที่รอสร้างใบเสนอราคา
             </h3>
 
             <span
-              class="rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700"
+              class="rounded-full border border-warning/35 bg-warning-soft px-2 py-0.5 text-xs font-bold text-warning"
             >
               {{ unquotedWorkOrders.length }} รายการ
             </span>
           </div>
 
-          <p class="mt-0.5 text-xs text-amber-800/70">
+          <p class="mt-0.5 text-xs text-warning">
             เฉพาะสถานะรอใบเสนอราคา จาก 100 ใบแจ้งซ่อมล่าสุด
           </p>
         </div>
@@ -180,7 +168,7 @@
 
       <button
         type="button"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-amber-600 transition-colors hover:bg-amber-100"
+        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-warning transition-colors hover:bg-warning-soft"
         (click)="$event.stopPropagation(); toggleUnquotedPanel()"
       >
         <lucide-icon
@@ -195,31 +183,31 @@
       <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         <div
           *ngFor="let wo of unquotedWorkOrders"
-          class="flex flex-col justify-between gap-4 rounded-xl border border-amber-100 bg-[#FDFBF7] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-[0_6px_18px_rgba(245,158,11,0.08)]"
+          class="flex flex-col justify-between gap-4 rounded-xl border border-warning/20 bg-warning-soft p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-warning/35"
         >
           <!-- WO Info -->
           <div>
             <div class="mb-3 flex items-center justify-between gap-3">
-              <span class="truncate font-mono text-sm font-bold text-amber-800">
+              <span class="truncate font-mono text-sm font-bold text-warning">
                 {{ wo.workOrderNo }}
               </span>
 
-              <span class="shrink-0 text-[10px] text-amber-700">
+              <span class="shrink-0 text-2xs text-warning">
                 {{ wo.createdAt | date: "dd/MM/yyyy HH:mm" }}
               </span>
             </div>
 
             <!-- Vehicle -->
             <div class="flex items-start gap-2.5">
-              <i class="fa-solid fa-car mt-0.5 text-xs text-slate-400"></i>
+              <lucide-icon [img]="icons.car" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-content-muted" aria-hidden="true"></lucide-icon>
 
               <div class="min-w-0">
-                <p class="truncate text-xs font-bold text-slate-800">
+                <p class="truncate text-xs font-bold text-content">
                   {{ wo.vehicle?.licensePlate || '-' }}
-                  {{ wo.vehicle?.province || '' }}
+                  {{ wo.vehicle?.province || '' | province }}
                 </p>
 
-                <p class="truncate text-[11px] text-slate-500">
+                <p class="truncate text-xs text-content-muted">
                   {{ wo.vehicle?.vehicle?.model || '-' }}
                 </p>
               </div>
@@ -227,9 +215,9 @@
 
             <!-- Customer -->
             <div
-              class="mt-2.5 flex items-center gap-2.5 text-xs text-slate-500"
+              class="mt-2.5 flex items-center gap-2.5 text-xs text-content-muted"
             >
-              <i class="fa-solid fa-user text-[10px] text-slate-400"></i>
+              <lucide-icon [img]="icons.user" class="h-3.5 w-3.5 shrink-0 text-content-muted" aria-hidden="true"></lucide-icon>
 
               <span class="truncate">
                 {{ wo.customer?.name || '-' }}
@@ -240,10 +228,10 @@
           <!-- Action -->
           <button
             type="button"
-            class="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-amber-500 px-3 text-xs font-semibold text-white transition-all duration-200 hover:bg-amber-600 hover:shadow-md"
+            class="btn btn-primary btn-sm w-full"
             (click)="$event.stopPropagation(); goToCreate(wo.workOrderNo)"
           >
-            <i class="fa-solid fa-plus text-[10px]"></i>
+            <lucide-icon [img]="icons.plus" aria-hidden="true"></lucide-icon>
             <span>สร้างใบเสนอราคา</span>
           </button>
         </div>
@@ -251,27 +239,53 @@
     </div>
   </section>
 
+  <section
+    *ngIf="canManageAdditionalProblemQueue"
+    class="mb-6 flex flex-col gap-4 rounded-card border border-danger/35 bg-danger-soft p-4 sm:flex-row sm:items-center sm:justify-between md:px-5"
+  >
+    <div class="flex min-w-0 items-start gap-3">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-danger-soft text-danger"><lucide-icon [img]="icons.alert" class="h-5 w-5" aria-hidden="true"></lucide-icon></span>
+      <div class="min-w-0">
+        <h3 class="text-sm font-bold text-content md:text-base">ปัญหาเพิ่มเติมที่รอจัดการ</h3>
+        <p class="mt-0.5 text-xs text-danger">จัดการรายการ Task ที่พักไว้ได้ในศูนย์ควบคุม</p>
+        <p *ngIf="additionalProblemError" class="mt-1 text-xs font-medium text-danger" role="alert">
+          {{ additionalProblemError }}
+          <button type="button" class="ml-1 font-bold underline" (click)="fetchPendingAdditionalProblems()">ลองอีกครั้ง</button>
+        </p>
+      </div>
+    </div>
+    <div class="flex shrink-0 items-center gap-3 sm:ml-auto">
+      <span class="rounded-full border border-danger/35 bg-surface px-3 py-1.5 text-xs font-bold text-danger" aria-live="polite">
+        <ng-container *ngIf="isLoadingAdditionalProblems; else additionalProblemCount">กำลังโหลด</ng-container>
+        <ng-template #additionalProblemCount>{{ additionalProblemTotal }} รายการ</ng-template>
+      </span>
+      <button type="button" (click)="openAdditionalProblemQueue()" class="btn btn-danger">
+        ไปจัดการ <lucide-icon [img]="icons.external" aria-hidden="true"></lucide-icon>
+      </button>
+    </div>
+  </section>
+
   <!-- =====================================================
        QUOTATION TABLE
        ===================================================== -->
   <section
-    class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)]"
+    class="overflow-hidden card"
   >
     <!-- Table Header -->
     <div
-      class="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-5"
+      class="flex flex-col gap-3 border-b border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-5"
     >
       <div class="flex items-center gap-3">
         <div
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-600"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success-soft text-success"
         >
           <lucide-icon name="file-text" class="h-4 w-4"></lucide-icon>
         </div>
 
         <div>
-          <h3 class="text-sm font-bold text-slate-800">รายการใบเสนอราคา</h3>
+          <h3 class="text-sm font-bold text-content">รายการใบเสนอราคา</h3>
 
-          <p class="mt-0.5 text-[11px] text-slate-400">
+          <p class="mt-0.5 text-xs text-content-muted">
             แสดงข้อมูลรายการใบเสนอราคาและการจัดการในระบบ
           </p>
         </div>
@@ -279,13 +293,13 @@
 
       <!-- Count -->
       <div
-        class="inline-flex w-fit items-baseline gap-1 rounded-full bg-green-50 px-4 py-1.5 text-green-600"
+        class="inline-flex w-fit items-baseline gap-1 rounded-full bg-success-soft px-4 py-1.5 text-success"
       >
         <strong class="text-base font-bold">
           {{ quotationResultData?.total || 0 }}
         </strong>
 
-        <span class="text-[11px] font-semibold"> รายการ </span>
+        <span class="text-xs font-semibold"> รายการ </span>
       </div>
     </div>
 

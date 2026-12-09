@@ -12,39 +12,48 @@ import { QuotationPresetComponent } from './quotation-preset/quotation-preset.co
 const routes: Routes = [
   { 
     path: 'work-orders', 
-    component: WorkOrderComponent 
+    component: WorkOrderComponent,
+    data: { permission: 'view:work-orders' },
   },
   { 
     path: 'work-orders/:id', 
-    component: WorkOrderDetailComponent
+    component: WorkOrderDetailComponent,
+    data: { permission: 'view:work-orders' },
   },
   {
     path: 'team-assignment',
     component: TeamAssignmentComponent,
+    data: { permission: 'menu:team-assignment' },
   },
   {
     path: 'team-assignment/:id',
     component: TeamAssignmentComponent,
+    data: { permission: 'menu:team-assignment' },
   },
   {
     path: 'my-assignment',
     component: MyAssignmentComponent,
+    data: { permission: 'view:tasks' },
   },
   { 
     path: 'quotation/create', 
-    component: QuotationCreateComponent
+    component: QuotationCreateComponent,
+    data: { permission: 'create:quotation' },
   },
   {
     path: 'quotation/:quotationNo/approval',
     component: QuotationApprovalComponent,
+    data: { permission: 'view:quotations' },
   },
   {
     path: 'presets',
     component: QuotationPresetComponent,
+    data: { permission: 'view:quotations' },
   },
   { 
     path: 'quotation', 
-    component: QuotationComponent
+    component: QuotationComponent,
+    data: { permission: 'view:quotations' },
   },
 
 ];

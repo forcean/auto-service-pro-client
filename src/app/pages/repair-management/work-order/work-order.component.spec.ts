@@ -28,6 +28,8 @@ describe('WorkOrderComponent', () => {
       modalCommonService as any,
       vehicleManagementService as any,
       {} as any,
+      {} as any,
+      {} as any,
     );
 
     return { component, workOrderService, vehicleManagementService, modalCommonService };

@@ -1,197 +1,419 @@
-<section class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+<main class="ds-page">
   <button
     type="button"
-    class="mb-5 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+    class="btn btn-ghost btn-sm -ml-2 self-start"
     (click)="backToQuotations()"
   >
-    <span aria-hidden="true">←</span>
+    <span class="text-lg leading-none" aria-hidden="true">←</span>
     กลับรายการใบเสนอราคา
   </button>
 
-  <div *ngIf="isLoading" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500 shadow-sm">
-    กำลังโหลดใบเสนอราคา…
-  </div>
+  <section
+    *ngIf="isLoading"
+    class="rounded-dialog border border-line bg-surface p-10 text-center shadow-sm"
+    aria-live="polite"
+  >
+    <span class="mx-auto mb-4 block h-9 w-9 animate-spin rounded-full border-4 border-line border-t-primary"></span>
+    <p class="font-semibold text-content-secondary">กำลังโหลดใบเสนอราคา</p>
+    <p class="mt-1 text-sm text-content-muted">กำลังเตรียมรายละเอียดและสถานะล่าสุด</p>
+  </section>
 
-  <div *ngIf="!isLoading && errorMessage && !quotation" class="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700">
-    {{ errorMessage }}
-    <button type="button" class="ml-2 font-semibold underline" (click)="loadQuotation()">ลองใหม่</button>
-  </div>
+  <section
+    *ngIf="!isLoading && errorMessage && !quotation"
+    class="rounded-dialog border border-danger/35 bg-surface p-6 shadow-sm sm:p-8"
+    role="alert"
+  >
+    <div class="flex items-start gap-4">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-danger-soft text-xl font-bold text-danger" aria-hidden="true">!</span>
+      <div>
+        <h1 class="text-lg font-bold text-content">โหลดใบเสนอราคาไม่สำเร็จ</h1>
+        <p class="mt-1 text-sm text-content-secondary">{{ errorMessage }}</p>
+        <button type="button" class="btn btn-primary mt-4" (click)="loadQuotation()">ลองโหลดอีกครั้ง</button>
+      </div>
+    </div>
+  </section>
 
   <ng-container *ngIf="!isLoading && quotation">
-    <header class="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between">
-      <div>
-        <p class="text-sm font-medium text-slate-500">บันทึกการตัดสินใจของลูกค้า</p>
-        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{{ quotation.quotationNo }}</h1>
-        <p class="mt-2 text-sm text-slate-600">Work order: <button type="button" class="font-semibold text-blue-600 hover:underline" (click)="continueToWorkOrder()">{{ quotation.workOrderNo || '-' }}</button></p>
+    <!-- Summary: whose quotation, how much, where it stands --------------------------------- -->
+    <header class="ds-hero">
+      <div class="ds-hero-grid" aria-hidden="true"></div>
+
+      <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="ds-hero-chip">
+              <lucide-angular [img]="icons.FileText" class="h-3.5 w-3.5" aria-hidden="true"></lucide-angular>
+              ใบเสนอราคา · เวอร์ชัน {{ quotation.version }}
+            </span>
+            <span class="ds-hero-status"
+              [ngClass]="isApproved ? 'ds-hero-status-success' : isRejected ? 'ds-hero-status-danger' : isDraft ? '' : 'ds-hero-status-warning'">
+              <span class="ds-hero-status-dot" aria-hidden="true"></span>
+              {{ statusLabel(quotation.status) }}
+            </span>
+          </div>
+
+          <h1 class="mt-3 break-words font-mono text-3xl font-bold tracking-tight sm:text-4xl">{{ quotation.quotationNo }}</h1>
+
+          <dl *ngIf="customerName || workOrder?.vehicle?.licensePlate" class="mt-4 flex flex-wrap gap-2">
+            <div *ngIf="customerName" class="ds-hero-fact">
+              <dt class="sr-only">ลูกค้า</dt>
+              <lucide-angular [img]="icons.User" class="h-4 w-4 shrink-0 opacity-80" aria-hidden="true"></lucide-angular>
+              <dd class="min-w-0">
+                <span class="font-semibold">{{ customerName }}</span>
+                <span *ngIf="customerPhone" class="ds-hero-muted ml-1.5 tabular-nums">{{ customerPhone }}</span>
+              </dd>
+            </div>
+            <div *ngIf="workOrder?.vehicle?.licensePlate" class="ds-hero-fact">
+              <dt class="sr-only">รถ</dt>
+              <lucide-angular [img]="icons.Car" class="h-4 w-4 shrink-0 opacity-80" aria-hidden="true"></lucide-angular>
+              <dd class="min-w-0">
+                <span class="font-semibold">{{ workOrder?.vehicle?.licensePlate }} {{ (workOrder?.vehicle?.province || '') | province }}</span>
+                <span *ngIf="vehicleModel" class="ds-hero-muted ml-1.5">{{ vehicleModel }}</span>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="ds-hero-muted mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <button *ngIf="quotation.workOrderNo" type="button" class="ds-hero-link" (click)="continueToWorkOrder()">
+              ใบงาน {{ quotation.workOrderNo }}
+              <lucide-angular [img]="icons.ExternalLink" class="h-3.5 w-3.5" aria-hidden="true"></lucide-angular>
+            </button>
+            <span>สร้าง {{ formatDocumentDate(quotation.createdAt) }}</span>
+            <span *ngIf="quotation.validUntil">ใช้ได้ถึง {{ formatDocumentDate(quotation.validUntil) }}</span>
+          </div>
+        </div>
+
+        <div class="shrink-0 lg:text-right">
+          <p class="ds-hero-muted text-sm font-semibold">ยอดสุทธิที่เสนอ</p>
+          <p class="qa-hero-total">
+            {{ quotation.grandTotal | number : '1.2-2' }}<span class="ds-hero-muted ml-2 text-lg font-semibold">บาท</span>
+          </p>
+          <p class="ds-hero-muted mt-1 text-sm">
+            {{ quotation.items.length }} รายการ · {{ quotation.includeVat ? 'รวม VAT ' + quotation.taxPercent + '%' : 'ไม่รวม VAT' }}
+          </p>
+        </div>
       </div>
-      <span
-        class="inline-flex w-fit rounded-full px-3 py-1 text-sm font-semibold"
-        [class.bg-emerald-100]="isApproved"
-        [class.text-emerald-700]="isApproved"
-        [class.bg-amber-100]="!isApproved"
-        [class.text-amber-800]="!isApproved"
-      >
-        {{ statusLabel(quotation.status) }}
-      </span>
+
+      <div class="relative mt-6 flex flex-col gap-4 border-t pt-4 md:flex-row md:items-center md:justify-between ds-hero-rule">
+        <ol *ngIf="steps.length" class="ds-hero-steps" aria-label="ขั้นตอนใบเสนอราคา">
+          <li *ngFor="let step of steps; let i = index" class="ds-hero-step" [ngClass]="'ds-hero-step-' + step.state"
+            [attr.aria-current]="step.state === 'current' ? 'step' : null">
+            <span class="ds-hero-step-dot" aria-hidden="true">{{ step.state === 'done' || step.state === 'approved' ? '✓' : step.state === 'rejected' ? '✕' : i + 1 }}</span>
+            <span class="ds-hero-step-label">{{ step.label }}</span>
+          </li>
+        </ol>
+        <span *ngIf="!steps.length"></span>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" (click)="exportQuotation()" class="ds-hero-chip ds-hero-action py-1.5">
+            <lucide-angular [img]="icons.Printer" class="h-4 w-4" aria-hidden="true"></lucide-angular>
+            พิมพ์ / PDF ส่งลูกค้า
+          </button>
+          <button type="button" (click)="exportQuotation(true)" class="ds-hero-chip ds-hero-action py-1.5">
+            <lucide-angular [img]="icons.FileText" class="h-4 w-4" aria-hidden="true"></lucide-angular>
+            ฉบับภายใน
+          </button>
+        </div>
+      </div>
     </header>
 
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-      <div class="space-y-6">
-        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 class="font-semibold text-slate-900">รายการประเมิน</h2>
-            <span class="text-sm text-slate-500">เวอร์ชัน {{ quotation.version }}</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
-              <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th class="px-5 py-3">รายการ</th>
-                  <th class="px-4 py-3 text-right">จำนวน</th>
-                  <th class="px-4 py-3 text-right">ราคา/หน่วย</th>
-                  <th class="px-5 py-3 text-right">รวม</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-700">
-                <tr *ngFor="let item of quotation.items">
-                  <td class="px-5 py-3">
-                    <p class="font-medium text-slate-900">{{ item.description || item.sku || '-' }}</p>
-                    <p *ngIf="item.remark" class="mt-0.5 text-xs text-slate-500">{{ item.remark }}</p>
-                  </td>
-                  <td class="px-4 py-3 text-right">{{ item.quantity | number }}</td>
-                  <td class="px-4 py-3 text-right">{{ item.unitPrice | number : '1.2-2' }}</td>
-                  <td class="px-5 py-3 text-right font-medium">{{ item.totalAmount | number : '1.2-2' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="border-t border-slate-100 bg-slate-50 px-5 py-4 text-sm">
-            <div class="ml-auto grid max-w-xs gap-2 text-slate-600">
-              <div class="flex justify-between"><span>ค่าอะไหล่</span><span>{{ quotation.partTotal | number : '1.2-2' }}</span></div>
-              <div class="flex justify-between"><span>ค่าแรงและบริการ</span><span>{{ quotation.laborTotal + quotation.serviceTotal | number : '1.2-2' }}</span></div>
-              <div class="flex justify-between"><span>ส่วนลด</span><span>-{{ quotation.discountAmount | number : '1.2-2' }}</span></div>
-              <div class="flex justify-between"><span>VAT</span><span>{{ quotation.vatAmount | number : '1.2-2' }}</span></div>
-              <div class="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900"><span>ยอดสุทธิ</span><span>{{ quotation.grandTotal | number : '1.2-2' }} บาท</span></div>
+    <div *ngIf="exportErrorMessage" class="mt-5 rounded-control border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{{ exportErrorMessage }}</div>
+
+    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:grid-rows-[auto_1fr] xl:gap-6 2xl:grid-cols-[minmax(0,1fr)_360px] 2xl:gap-8">
+      <!-- Mobile order: items, decision, notes. Desktop: decision stays in the right column. -->
+      <div class="min-w-0 xl:col-start-1 xl:row-start-1">
+        <!-- Items ----------------------------------------------------------------------------- -->
+        <section class="card overflow-hidden">
+          <div class="flex flex-col gap-2 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 class="ds-section-title">รายการซ่อมและอะไหล่</h2>
+              <p *ngIf="showItemSelection" class="mt-0.5 text-sm font-medium text-primary-emphasis">แตะรายการเพื่อเลือกเฉพาะที่ลูกค้าอนุมัติ</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span *ngIf="itemTypeCounts.part" class="badge badge-primary">อะไหล่ {{ itemTypeCounts.part }}</span>
+              <span *ngIf="itemTypeCounts.labor" class="badge badge-info">ค่าแรง {{ itemTypeCounts.labor }}</span>
+              <span *ngIf="itemTypeCounts.service" class="badge badge-warning">บริการ {{ itemTypeCounts.service }}</span>
             </div>
           </div>
-        </article>
+
+          <ul *ngIf="quotation.items.length; else noQuotationItems" class="divide-y divide-line">
+            <li *ngFor="let item of quotation.items; let i = index">
+              <label class="qa-item" [class.qa-item-selectable]="showItemSelection" [class.qa-row-off]="showItemSelection && !isItemSelected(i)">
+                <input
+                  *ngIf="showItemSelection"
+                  type="checkbox"
+                  class="h-4 w-4 shrink-0 rounded border-line-strong text-primary-emphasis focus:ring-primary/25"
+                  [checked]="isItemSelected(i)"
+                  [disabled]="isSubmitting"
+                  (change)="toggleItemSelection(i)"
+                  [attr.aria-label]="'ลูกค้าอนุมัติรายการ ' + (i + 1)"
+                />
+                <span class="qa-item-icon"
+                  [ngClass]="item.itemType === 'PART' ? 'qa-type-part' : item.itemType === 'LABOR' ? 'qa-type-labor' : 'qa-type-service'" aria-hidden="true">
+                  <lucide-angular [img]="item.itemType === 'PART' ? icons.Package : item.itemType === 'LABOR' ? icons.Wrench : icons.Sparkles" class="h-[1.125rem] w-[1.125rem]"></lucide-angular>
+                </span>
+                <span class="qa-item-body min-w-0 flex-1">
+                  <span class="block font-semibold text-content">{{ item.description || item.sku || '-' }}</span>
+                  <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-content-muted">
+                    <span class="font-semibold"
+                      [ngClass]="item.itemType === 'PART' ? 'text-primary-emphasis' : item.itemType === 'LABOR' ? 'text-info' : 'text-warning'">{{ itemTypeLabel(item.itemType) }}</span>
+                    <span *ngIf="item.sku" class="font-mono">{{ item.sku }}</span>
+                  </span>
+                  <span *ngIf="item.remark" class="mt-1 block whitespace-pre-wrap text-xs leading-5 text-content-muted">{{ item.remark }}</span>
+                </span>
+                <span class="qa-item-amount shrink-0 text-right">
+                  <span class="block font-bold tabular-nums text-content">{{ item.totalAmount | number : '1.2-2' }}</span>
+                  <span class="block text-xs tabular-nums text-content-muted">{{ item.quantity | number }} × {{ item.unitPrice | number : '1.2-2' }}</span>
+                  <span *ngIf="item.discountAmount" class="block text-xs tabular-nums text-danger">ลด {{ item.discountAmount | number : '1.2-2' }}</span>
+                </span>
+              </label>
+            </li>
+          </ul>
+          <ng-template #noQuotationItems>
+            <div class="px-6 py-12 text-center">
+              <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-card bg-surface-muted text-xl text-content-muted" aria-hidden="true">▤</span>
+              <p class="mt-3 font-semibold text-content-secondary">ยังไม่มีรายการในใบเสนอราคา</p>
+            </div>
+          </ng-template>
+
+          <div class="border-t border-line bg-surface-muted px-5 pb-5 pt-4 sm:px-6">
+            <dl class="ml-auto max-w-sm space-y-1.5 text-sm">
+              <div class="flex justify-between gap-4 text-content-secondary"><dt>ค่าอะไหล่</dt><dd class="tabular-nums">{{ quotation.partTotal | number : '1.2-2' }}</dd></div>
+              <div class="flex justify-between gap-4 text-content-secondary"><dt>ค่าแรงและบริการ</dt><dd class="tabular-nums">{{ quotation.laborTotal + quotation.serviceTotal | number : '1.2-2' }}</dd></div>
+              <div *ngIf="quotation.discountAmount" class="flex justify-between gap-4 text-content-secondary"><dt>ส่วนลดท้ายบิล</dt><dd class="tabular-nums text-danger">−{{ quotation.discountAmount | number : '1.2-2' }}</dd></div>
+              <div class="flex justify-between gap-4 text-content-secondary"><dt>VAT {{ quotation.includeVat ? '(' + quotation.taxPercent + '%)' : '(ไม่คิด VAT)' }}</dt><dd class="tabular-nums">{{ quotation.vatAmount | number : '1.2-2' }}</dd></div>
+            </dl>
+            <div class="ds-total-band ml-auto mt-3 max-w-sm">
+              <span class="font-bold">ยอดสุทธิ</span>
+              <span class="text-2xl font-bold tabular-nums tracking-tight">{{ quotation.grandTotal | number : '1.2-2' }} <small class="text-sm font-semibold">บาท</small></span>
+            </div>
+          </div>
+        </section>
+
       </div>
 
-      <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div *ngIf="isApproved" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-          <h2 class="font-semibold">ลูกค้าอนุมัติแล้ว</h2>
-          <p class="mt-1 text-sm">สามารถกลับไปดำเนินการจัดทีมและเริ่มงานซ่อมได้</p>
-          <button type="button" class="mt-3 text-sm font-semibold underline" (click)="continueToWorkOrder()">ไปยัง Work order</button>
-        </div>
-
-        <div *ngIf="isRejected" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
-          <h2 class="font-semibold">ลูกค้าไม่อนุมัติใบเสนอราคา</h2>
-          <p class="mt-1 text-sm">{{ quotation.customerRemark || 'ไม่ได้ระบุเหตุผล' }}</p>
-          <button
-            *ngIf="canCreateRevision"
-            type="button"
-            class="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-            [disabled]="isSubmitting"
-            (click)="createRevision()"
-          >
-            {{ isSubmitting ? 'กำลังสร้างฉบับแก้ไข…' : 'สร้างใบเสนอราคาฉบับแก้ไข' }}
-          </button>
-          <p *ngIf="!canCreateRevision" class="mt-3 text-sm">ใบนี้ไม่ใช่เวอร์ชันล่าสุด จึงสร้างฉบับแก้ไขต่อไม่ได้</p>
-        </div>
-
-        <ng-container *ngIf="!isApproved && !isRejected">
-          <h2 class="text-lg font-bold text-slate-900">{{ isDraft ? 'ส่งใบเสนอราคาให้ลูกค้าพิจารณา' : 'ลูกค้าอนุมัติใบเสนอราคา' }}</h2>
-          <p class="mt-1 text-sm leading-6 text-slate-600">
-            {{ isDraft ? 'ตรวจสอบรายละเอียดและส่งใบเสนอราคานี้ให้ลูกค้าพิจารณาก่อนบันทึกผลการตัดสินใจ' : 'บันทึกหลักฐานการยืนยันจากลูกค้าก่อนส่งงานต่อไปยังขั้นตอนจัดทีมซ่อม' }}
-          </p>
-
-          <div *ngIf="isDraft" class="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-            ฉบับร่างยังแก้ไขได้ เมื่อส่งแล้วสถานะจะเปลี่ยนเป็น <strong>รอลูกค้าพิจารณา</strong> และจึงบันทึกผลอนุมัติได้
+      <!-- Next step ----------------------------------------------------------------------------- -->
+      <aside class="xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+        <section class="qa-panel" [ngClass]="isApproved ? 'qa-panel-success' : isRejected ? 'qa-panel-danger' : canApprove || isDraft ? 'qa-panel-primary' : ''">
+          <div class="border-b border-line px-5 py-4 sm:px-6">
+            <p class="ds-eyebrow">ขั้นตอนถัดไป</p>
+            <h2 class="mt-1 text-xl font-bold text-content">{{ isApproved ? 'ดำเนินงานต่อ' : isRejected ? 'จัดทำฉบับแก้ไข' : isDraft ? 'ส่งให้ลูกค้าพิจารณา' : 'บันทึกผลจากลูกค้า' }}</h2>
+            <p class="mt-1 text-sm leading-6 text-content-muted">
+              {{ isApproved ? (quotation.additionalProblemId ? 'ลูกค้าอนุมัติรายการเพิ่มแล้ว กลับไปยืนยันปัญหาและปลด HOLD เพื่อให้ทีมทำงานต่อ' : 'ลูกค้าอนุมัติแล้ว สามารถกลับไปทำงานในใบงานต่อได้') : isRejected ? 'บันทึกผลการไม่อนุมัติแล้ว สร้างฉบับใหม่จากรายการนี้ได้' : isDraft ? 'ตรวจรายละเอียดให้ครบก่อนส่งใบเสนอราคาให้ลูกค้า' : 'ลูกค้าตอบกลับแล้ว? บันทึกผลไว้เป็นหลักฐานเพื่อดำเนินงานต่อ' }}
+            </p>
           </div>
 
-          <div *ngIf="errorMessage" class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ errorMessage }}</div>
-          <div *ngIf="successMessage" class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{{ successMessage }}</div>
+          <div class="space-y-4 p-5 sm:p-6">
+            <div *ngIf="errorMessage" class="rounded-control border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{{ errorMessage }}</div>
+            <div *ngIf="successMessage" class="rounded-control border border-success/30 bg-success-soft px-4 py-3 text-sm text-success" role="status">{{ successMessage }}</div>
 
-          <div *ngIf="isDraft" class="mt-5">
-            <button
-              type="button"
-              class="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-              [disabled]="isSubmitting"
-              (click)="submitForApproval()"
-            >
-              {{ isSubmitting ? 'กำลังส่ง…' : 'ส่งให้ลูกค้าพิจารณา' }}
-            </button>
-          </div>
-
-          <div *ngIf="!isDraft && !canApprove" class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              ใบเสนอราคาอยู่สถานะ <strong>{{ statusLabel(quotation.status) }}</strong> จึงไม่สามารถบันทึกการอนุมัติได้
-          </div>
-
-          <div *ngIf="canApprove" class="mt-5 space-y-4">
-            <label class="block text-sm font-semibold text-slate-700">
-              ชื่อผู้ที่ยืนยันแทนลูกค้า <span class="text-red-500">*</span>
-              <input
-                type="text"
-                class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                [(ngModel)]="approvalForm.customerName"
-                [disabled]="!canApprove || isSubmitting"
-                placeholder="เช่น คุณสมชาย ใจดี"
-              />
-            </label>
-
-            <label class="block text-sm font-semibold text-slate-700">
-              ช่องทางการยืนยัน <span class="text-red-500">*</span>
-              <select
-                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                [(ngModel)]="approvalForm.method"
-                [disabled]="!canApprove || isSubmitting"
-              >
-                <option *ngFor="let method of approvalMethods" [value]="method.value">{{ method.label }}</option>
-              </select>
-            </label>
-
-            <label class="block text-sm font-semibold text-slate-700">
-              หมายเหตุ
-              <textarea
-                rows="4"
-                class="mt-1.5 block w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                [(ngModel)]="approvalForm.note"
-                [disabled]="!canApprove || isSubmitting"
-                placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
-              ></textarea>
-            </label>
-
-            <button
-              type="button"
-              class="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-              [disabled]="!canApprove || isSubmitting"
-              (click)="approve()"
-            >
-              {{ isSubmitting ? 'กำลังบันทึก…' : 'ยืนยันว่าลูกค้าอนุมัติ' }}
-            </button>
-
-            <div class="border-t border-slate-200 pt-5">
-              <h3 class="text-sm font-semibold text-slate-800">ลูกค้าไม่อนุมัติ</h3>
-              <p class="mt-1 text-xs leading-5 text-slate-500">ระบุเหตุผล แล้วระบบจะเปิดให้สร้างฉบับแก้ไขจากรายการเดิม</p>
-              <textarea
-                rows="3"
-                class="mt-3 block w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                [(ngModel)]="rejectReason"
-                [disabled]="isSubmitting"
-                placeholder="เช่น ลูกค้าต้องการลดรายการอะไหล่"
-              ></textarea>
-              <button
-                type="button"
-                class="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-rose-300 bg-white px-4 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400"
-                [disabled]="isSubmitting"
-                (click)="reject()"
-              >
-                {{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึกว่าลูกค้าไม่อนุมัติ' }}
+            <!-- Approved -->
+            <ng-container *ngIf="isApproved">
+              <div class="flex items-start gap-3">
+                <span class="qa-result-icon bg-success-soft text-success" aria-hidden="true">
+                  <lucide-angular [img]="icons.CircleCheck" class="h-6 w-6"></lucide-angular>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-lg font-bold text-success">ลูกค้าอนุมัติแล้ว</p>
+                  <p *ngIf="latestDecision" class="mt-0.5 text-sm text-content-secondary">
+                    {{ latestDecision.customerName }}<span *ngIf="latestDecision.method"> · ทาง{{ methodLabel(latestDecision.method) }}</span>
+                  </p>
+                  <p *ngIf="latestDecision" class="text-xs text-content-muted">{{ formatDocumentDate(latestDecision.approvedAt) }}</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-lg w-full" (click)="continueAfterApproval()">
+                {{ quotation.additionalProblemId ? 'กลับไปยืนยันงานเพิ่ม' : 'ไปยังใบงาน' }} <span aria-hidden="true">→</span>
               </button>
+            </ng-container>
+
+            <!-- Rejected -->
+            <ng-container *ngIf="isRejected">
+              <div class="flex items-start gap-3">
+                <span class="qa-result-icon bg-danger-soft text-danger" aria-hidden="true">
+                  <lucide-angular [img]="icons.CircleX" class="h-6 w-6"></lucide-angular>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-lg font-bold text-danger">ลูกค้าไม่อนุมัติ</p>
+                  <p class="mt-0.5 whitespace-pre-wrap text-sm text-content-secondary">{{ quotation.customerRemark || 'ไม่ได้ระบุเหตุผลการไม่อนุมัติ' }}</p>
+                </div>
+              </div>
+              <button
+                *ngIf="canCreateRevision"
+                type="button"
+                class="btn btn-primary btn-lg w-full"
+                [disabled]="isSubmitting"
+                (click)="createRevision()"
+              >
+                <span aria-hidden="true">＋</span>{{ isSubmitting ? 'กำลังสร้างฉบับแก้ไข…' : 'สร้างใบเสนอราคาฉบับแก้ไข' }}
+              </button>
+              <p *ngIf="!canCreateRevision" class="rounded-control bg-surface-muted p-3 text-xs leading-5 text-content-secondary">ใบนี้ไม่ใช่เวอร์ชันล่าสุด จึงสร้างฉบับแก้ไขต่อไม่ได้</p>
+            </ng-container>
+
+            <ng-container *ngIf="!isApproved && !isRejected">
+              <!-- Draft -->
+              <ng-container *ngIf="isDraft">
+                <p class="rounded-control bg-surface-muted p-3 text-sm leading-6 text-content-secondary">ฉบับร่างยังแก้ไขได้ เมื่อส่งแล้วลูกค้าจึงจะพิจารณาอนุมัติหรือปฏิเสธ</p>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-lg w-full"
+                  [disabled]="isSubmitting"
+                  (click)="submitForApproval()"
+                >
+                  <lucide-angular [img]="icons.Send" class="h-4 w-4" aria-hidden="true"></lucide-angular>
+                  {{ isSubmitting ? 'กำลังส่ง…' : 'ส่งใบเสนอราคาให้ลูกค้า' }}
+                </button>
+              </ng-container>
+
+              <!-- Waiting for the customer's answer -->
+              <ng-container *ngIf="canApprove">
+                <fieldset class="space-y-3">
+                  <legend class="qa-legend"><span class="qa-legend-no">1</span> ใครแจ้งผล</legend>
+                  <label class="block text-sm font-semibold text-content-secondary">
+                    ชื่อผู้แจ้งผลจากลูกค้า <span class="text-danger">*</span>
+                    <input type="text" class="input mt-1.5" [(ngModel)]="approvalForm.customerName" [disabled]="isSubmitting" placeholder="เช่น คุณสมชาย ใจดี" />
+                  </label>
+                  <label class="block text-sm font-semibold text-content-secondary">
+                    ช่องทางที่ลูกค้าแจ้งผล <span class="text-danger">*</span>
+                    <select class="select mt-1.5" [(ngModel)]="approvalForm.method" [disabled]="isSubmitting">
+                      <option *ngFor="let method of approvalMethods" [value]="method.value">{{ method.label }}</option>
+                    </select>
+                  </label>
+                </fieldset>
+
+                <div class="border-t border-line pt-4">
+                <fieldset class="space-y-3">
+                  <legend class="qa-legend"><span class="qa-legend-no">2</span> ลูกค้าตัดสินใจว่า</legend>
+                  <div class="grid gap-2" role="radiogroup" aria-label="ผลการตัดสินใจของลูกค้า">
+                    <button *ngFor="let mode of decisionModes" type="button" role="radio" class="ds-choice"
+                      [ngClass]="mode.value === 'approve' ? 'ds-choice-success' : mode.value === 'reject' ? 'ds-choice-danger' : ''"
+                      [class.ds-choice-active]="decisionMode === mode.value"
+                      [attr.aria-checked]="decisionMode === mode.value"
+                      [disabled]="isSubmitting"
+                      (click)="setDecisionMode(mode.value)">
+                      <span class="ds-choice-icon" aria-hidden="true">
+                        <lucide-angular [img]="mode.value === 'approve' ? icons.CircleCheck : mode.value === 'partial' ? icons.ListChecks : icons.CircleX" class="h-[1.125rem] w-[1.125rem]"></lucide-angular>
+                      </span>
+                      <span class="min-w-0 flex-1 text-left">
+                        <span class="block text-sm font-bold">{{ mode.label }}</span>
+                        <span class="block text-xs font-normal text-content-muted">{{ mode.hint }}</span>
+                      </span>
+                      <span class="ds-choice-radio" aria-hidden="true"></span>
+                    </button>
+                  </div>
+
+                  <!-- Approve all -->
+                  <ng-container *ngIf="decisionMode === 'approve'">
+                    <label class="block text-sm font-semibold text-content-secondary">
+                      บันทึกเพิ่มเติม <span class="font-normal text-content-muted">(ถ้ามี)</span>
+                      <textarea rows="3" class="textarea mt-1.5 resize-y" [(ngModel)]="approvalForm.note" [disabled]="isSubmitting" placeholder="รายละเอียดการยืนยันจากลูกค้า"></textarea>
+                    </label>
+                    <button type="button" class="btn btn-primary btn-lg w-full" [disabled]="isSubmitting" (click)="approve()">
+                      <lucide-angular [img]="icons.CircleCheck" class="h-4 w-4" aria-hidden="true"></lucide-angular>
+                      {{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึกการอนุมัติทั้งหมด' }}
+                    </button>
+                  </ng-container>
+
+                  <!-- Approve some items -->
+                  <ng-container *ngIf="decisionMode === 'partial'">
+                    <div class="rounded-control bg-surface-muted p-3 text-sm">
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="flex items-center gap-2 font-semibold text-content">
+                          <lucide-angular [img]="icons.ListChecks" class="h-4 w-4 text-primary-emphasis" aria-hidden="true"></lucide-angular>
+                          เลือกแล้ว {{ selectedItemIndexes.size }} / {{ quotation.items.length }} รายการ
+                        </span>
+                        <button type="button" class="btn btn-link btn-sm" [disabled]="isSubmitting" (click)="selectAllItems()">เลือกทั้งหมด</button>
+                      </div>
+                      <p class="mt-1.5 text-xs leading-5 text-content-muted">
+                        {{ canCreatePartialRevision ? 'ระบบจะสร้างใบเสนอราคาฉบับแก้ไขจากรายการที่เลือก' : 'เอาติ๊กรายการที่ลูกค้าไม่อนุมัติออกในตารางรายการ (ต้องเหลืออย่างน้อย 1 รายการ)' }}
+                      </p>
+                    </div>
+                    <label class="block text-sm font-semibold text-content-secondary">
+                      บันทึกเพิ่มเติม <span class="font-normal text-content-muted">(ถ้ามี)</span>
+                      <textarea rows="2" class="textarea mt-1.5 resize-y" [(ngModel)]="approvalForm.note" [disabled]="isSubmitting" placeholder="เช่น ลูกค้าขอเลื่อนรายการที่เหลือไปรอบหน้า"></textarea>
+                    </label>
+                    <button type="button" class="btn btn-primary btn-lg w-full" [disabled]="isSubmitting || !canCreatePartialRevision" (click)="createPartialRevision()">
+                      {{ isSubmitting ? 'กำลังสร้างฉบับแก้ไข…' : 'สร้างฉบับแก้ไขจากรายการที่เลือก' }}
+                    </button>
+                  </ng-container>
+
+                  <!-- Reject -->
+                  <ng-container *ngIf="decisionMode === 'reject'">
+                    <label class="block text-sm font-semibold text-content-secondary">
+                      เหตุผลที่ลูกค้าไม่อนุมัติ <span class="text-danger">*</span>
+                      <textarea rows="3" class="textarea mt-1.5 resize-y" [(ngModel)]="rejectReason" [disabled]="isSubmitting" placeholder="เช่น ลูกค้าขอตัดรายการหรือปรับราคา"></textarea>
+                    </label>
+                    <p class="text-xs leading-5 text-content-muted">บันทึกแล้วจะสร้างใบเสนอราคาฉบับแก้ไขต่อได้</p>
+                    <button type="button" class="btn btn-danger btn-lg w-full" [disabled]="isSubmitting" (click)="reject()">
+                      <lucide-angular [img]="icons.CircleX" class="h-4 w-4" aria-hidden="true"></lucide-angular>
+                      {{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึกการไม่อนุมัติ' }}
+                    </button>
+                  </ng-container>
+                </fieldset>
+                </div>
+              </ng-container>
+
+              <div *ngIf="!isDraft && !canApprove" class="rounded-control border border-warning/35 bg-warning-soft p-4 text-sm leading-6 text-content">
+                ใบเสนอราคาอยู่สถานะ <strong>{{ statusLabel(quotation.status) }}</strong> จึงยังไม่มีรายการดำเนินการในขั้นตอนนี้
+              </div>
+            </ng-container>
+          </div>
+        </section>
+      </aside>
+
+      <div class="min-w-0 space-y-6 xl:col-start-1 xl:row-start-2">
+        <!-- Notes ----------------------------------------------------------------------------- -->
+        <section class="grid gap-4 md:grid-cols-2">
+          <article class="card p-5">
+            <div class="flex items-center gap-3">
+              <span class="ds-icon-tile bg-info-soft text-info" aria-hidden="true">
+                <lucide-angular [img]="icons.User" class="h-4 w-4"></lucide-angular>
+              </span>
+              <div>
+                <h2 class="font-bold text-content">หมายเหตุถึงลูกค้า</h2>
+                <p class="text-xs text-content-muted">พิมพ์อยู่ในเอกสารที่ส่งลูกค้า</p>
+              </div>
+            </div>
+            <p class="mt-3 whitespace-pre-wrap text-sm leading-6"
+              [ngClass]="quotation.customerRemark ? 'text-content-secondary' : 'text-content-muted'">{{ quotation.customerRemark || 'ไม่มีหมายเหตุถึงลูกค้า' }}</p>
+          </article>
+
+          <article class="card p-5">
+            <div class="flex items-center gap-3">
+              <span class="ds-icon-tile bg-warning-soft text-warning" aria-hidden="true">
+                <lucide-angular [img]="icons.StickyNote" class="h-4 w-4"></lucide-angular>
+              </span>
+              <div class="min-w-0 flex-1">
+                <h2 class="font-bold text-content">บันทึกภายใน</h2>
+                <p class="text-xs text-content-muted">ทีมงานเห็นเท่านั้น ไม่ส่งลูกค้า</p>
+              </div>
+            </div>
+            <p class="mt-3 whitespace-pre-wrap text-sm leading-6"
+              [ngClass]="quotation.internalRemark ? 'text-content-secondary' : 'text-content-muted'">{{ quotation.internalRemark || 'ไม่มีบันทึกภายใน' }}</p>
+          </article>
+        </section>
+
+        <!-- History --------------------------------------------------------------------------- -->
+        <section *ngIf="quotation.approvalHistory.length" class="card p-5 sm:p-6">
+          <div class="mb-4 flex items-center gap-3">
+            <span class="ds-icon-tile bg-surface-muted text-content-secondary" aria-hidden="true">
+              <lucide-angular [img]="icons.History" class="h-4 w-4"></lucide-angular>
+            </span>
+            <h2 class="ds-section-title">ประวัติการตัดสินใจของลูกค้า</h2>
+          </div>
+          <div class="space-y-4">
+            <div *ngFor="let history of quotation.approvalHistory" class="flex gap-3">
+              <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" [ngClass]="history.decision === 'APPROVED' ? 'bg-success' : history.decision === 'REJECTED' ? 'bg-danger' : 'bg-warning'"></span>
+              <div class="min-w-0 flex-1 border-b border-line pb-4 last:border-0 last:pb-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-semibold text-content">{{ history.decision === 'APPROVED' ? 'อนุมัติ' : history.decision === 'REJECTED' ? 'ไม่อนุมัติ' : 'อนุมัติบางส่วน' }} · {{ history.customerName }}<span *ngIf="history.method" class="font-normal text-content-muted"> · ทาง{{ methodLabel(history.method) }}</span></p>
+                  <time class="text-xs text-content-muted">{{ formatDocumentDate(history.approvedAt) }}</time>
+                </div>
+                <p *ngIf="history.note" class="mt-1 whitespace-pre-wrap text-sm text-content-secondary">{{ history.note }}</p>
+              </div>
             </div>
           </div>
-        </ng-container>
-      </aside>
+        </section>
+      </div>
     </div>
   </ng-container>
-</section>
+</main>

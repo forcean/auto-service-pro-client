@@ -1,362 +1,354 @@
-<div class="min-h-screen bg-[#f7f8fa] p-3 pb-24 sm:p-5 sm:pb-28 lg:p-8 lg:pb-28">
-  <div
-    class="mx-auto max-w-6xl rounded-xl border border-white/80 bg-white/95 p-4 shadow-xl shadow-slate-300/40 backdrop-blur sm:rounded-2xl sm:p-6 lg:p-8"
-  >
-    <!-- Header -->
-    <div class="mb-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-slate-900/15 sm:p-6">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div class="min-w-0">
-          <p class="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#b7dca9]">AutoServicePro · Repair estimate</p>
-          <h2 class="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-3xl">
-            สร้างใบเสนอราคา <span class="text-slate-300">(Quotation)</span>
-          </h2>
-          <p class="mt-1 text-sm text-slate-300">
-            กรอกรายละเอียดสินค้า ค่าบริการ และเงื่อนไขการเสนอราคา
-          </p>
-        </div>
-        <a routerLink="/portal/repair/quotation/presets" class="inline-flex w-full shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-[#88c273]/70 sm:w-auto">จัดการ Preset</a>
-      </div>
-    </div>
+<div class="ds-page pb-28 xl:pb-8">
+  <a routerLink="/portal/repair/quotation" class="btn btn-ghost btn-sm -ml-2 self-start">
+    <span class="text-lg leading-none" aria-hidden="true">←</span>
+    กลับรายการใบเสนอราคา
+  </a>
 
-    <div *ngIf="additionalPartSummary" class="mb-6 break-words rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm text-amber-950 shadow-sm">
-      <p class="font-bold">ใบเสนอราคาอะไหล่เพิ่มเติม</p>
-      <p class="mt-1">{{ additionalPartSummary }}<span *ngIf="additionalTaskNo"> · อ้างอิง Task {{ additionalTaskNo }}</span></p>
-      <p class="mt-1 text-xs leading-5 text-amber-800">ตรวจราคาและรายการให้เรียบร้อย แล้วบันทึก → ส่งอนุมัติ → บันทึกลูกค้าอนุมัติ ก่อนกลับไปยืนยันงานเพิ่มและขอเบิกจากใบนี้</p>
-    </div>
+  <!-- Header: what is being priced, for whom, and the running total ------------------------- -->
+  <header class="ds-hero">
+    <div class="ds-hero-grid" aria-hidden="true"></div>
 
-    <form [formGroup]="quotationForm" (ngSubmit)="onSubmit()" class="space-y-8">
-      <!-- Top Section: General Info -->
-      <div class="grid grid-cols-1 gap-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 md:grid-cols-2 md:gap-6 sm:p-5">
-        <div class="flex flex-col gap-1.5">
-          <label
-            class="text-xs font-semibold uppercase tracking-wider text-slate-600"
-            >รหัสอ้างอิงใบงาน</label
-          >
-          <input
-            type="text"
-            formControlName="workOrderId"
-            readonly
-            class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 font-mono text-sm text-slate-600 shadow-sm focus:outline-none"
-          />
+    <div class="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="ds-hero-chip">
+            <lucide-angular [img]="icons.FileText" class="h-3.5 w-3.5" aria-hidden="true"></lucide-angular>
+            {{ isAdditionalRevisionMode ? 'ใบเสนอราคางานเพิ่ม' : isEditMode ? 'แก้ไข ' + (quotationNo || '') : 'ใบเสนอราคาใหม่' }}
+          </span>
+          <a routerLink="/portal/repair/quotation/presets" class="ds-hero-chip ds-hero-action">
+            <lucide-angular [img]="icons.Layers" class="h-3.5 w-3.5" aria-hidden="true"></lucide-angular>
+            จัดการ Preset
+          </a>
         </div>
 
-        <div class="flex flex-col gap-1.5">
-          <label
-            class="text-xs font-semibold uppercase tracking-wider text-slate-600"
-            >เสนอราคาได้ถึงวันที่</label
-          >
-          <input
-            type="date"
-            formControlName="validUntil"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-sm transition focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-          />
-        </div>
-      </div>
+        <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+          {{ isRejectedAdditionalRevision ? 'แก้ไขใบเสนอราคางานเพิ่ม' : isAdditionalRevisionMode ? 'สร้างใบเสนอราคางานเพิ่ม' : isEditMode ? 'แก้ไขใบเสนอราคา' : 'สร้างใบเสนอราคา' }}
+        </h1>
+        <p class="ds-hero-muted mt-1 text-sm">
+          {{ isRejectedAdditionalRevision ? 'ปรับรายการในฉบับที่ลูกค้าขอแก้ไขแล้วส่งให้พิจารณาใหม่' : isAdditionalRevisionMode ? 'เพิ่มรายการซ่อมจากปัญหาที่รายงานเข้าไปในใบเสนอราคาฉบับปัจจุบัน' : 'เพิ่มอะไหล่ ค่าแรง และบริการ ระบบคำนวณยอดให้ทันที' }}
+        </p>
 
-      <!-- Items Section -->
-      <div class="space-y-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 class="text-lg font-bold text-slate-800">
-            รายการสินค้า / ค่าบริการ
-          </h3>
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">ทั้งหมด {{ items.length }} รายการ</span>
-            <button type="button" (click)="togglePresetPanel()" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#b8c5dc] bg-[#f4f6fb] px-3 py-2.5 text-sm font-semibold text-[#374870] shadow-sm transition hover:border-[#8b9abb] hover:bg-[#eaf0f9] sm:w-auto">
-              <span class="text-base leading-none">+</span> เพิ่มจาก Preset
-            </button>
+        <dl *ngIf="workOrderNo || customerName" class="mt-4 flex flex-wrap gap-2">
+          <div *ngIf="workOrderNo" class="ds-hero-fact">
+            <dt class="sr-only">ใบงาน</dt>
+            <lucide-angular [img]="icons.Wrench" class="h-4 w-4 shrink-0 opacity-80" aria-hidden="true"></lucide-angular>
+            <dd class="font-mono font-semibold">{{ workOrderNo }}</dd>
           </div>
+          <div *ngIf="customerName" class="ds-hero-fact">
+            <dt class="sr-only">ลูกค้า</dt>
+            <lucide-angular [img]="icons.User" class="h-4 w-4 shrink-0 opacity-80" aria-hidden="true"></lucide-angular>
+            <dd class="min-w-0">
+              <span class="font-semibold">{{ customerName }}</span>
+              <span *ngIf="customerPhone" class="ds-hero-muted ml-1.5 tabular-nums">{{ customerPhone }}</span>
+            </dd>
+          </div>
+          <div *ngIf="workOrder?.vehicle?.licensePlate && workOrder?.vehicle as vehicle" class="ds-hero-fact">
+            <dt class="sr-only">รถ</dt>
+            <lucide-angular [img]="icons.Car" class="h-4 w-4 shrink-0 opacity-80" aria-hidden="true"></lucide-angular>
+            <dd class="min-w-0">
+              <span class="font-semibold">{{ vehicle.licensePlate }} {{ (vehicle.province || '') | province }}</span>
+              <span *ngIf="vehicleModel" class="ds-hero-muted ml-1.5">{{ vehicleModel }}</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div *ngIf="!isLoading && workOrderId" class="shrink-0 lg:text-right" aria-live="polite">
+        <p class="ds-hero-muted text-sm font-semibold">{{ isAdditionalRevisionMode && !isRejectedAdditionalRevision ? 'ยอดรายการเพิ่ม' : 'ยอดสุทธิ' }}</p>
+        <p class="qc-hero-total">{{ grandTotal | number: '1.2-2' }}<span class="ds-hero-muted ml-2 text-lg font-semibold">บาท</span></p>
+        <p class="ds-hero-muted mt-1 text-sm">
+          {{ items.length }} รายการ · {{ quotationForm.get('includeVat')?.value ? 'รวม VAT ' + (quotationForm.get('taxPercent')?.value || 0) + '%' : 'ไม่คิด VAT' }}
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <div *ngIf="isAdditionalRevisionMode" class="mt-5 flex gap-3 break-words rounded-card border border-warning/35 bg-warning-soft p-4 text-sm text-content">
+    <lucide-angular [img]="icons.TriangleAlert" class="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true"></lucide-angular>
+    <div class="min-w-0">
+      <p class="font-bold">ปัญหาที่แจ้ง<span *ngIf="additionalTaskNo" class="font-normal text-content-secondary"> · Task {{ additionalTaskNo }}</span></p>
+      <p *ngIf="additionalProblemDescription" class="mt-1 whitespace-pre-wrap">{{ additionalProblemDescription }}</p>
+      <p class="mt-2 text-xs leading-5 text-content-secondary">{{ isRejectedAdditionalRevision ? 'ตรวจและปรับรายการทั้งหมดก่อนส่งฉบับแก้ไขให้ลูกค้าพิจารณาอีกครั้ง' : 'เพิ่มเฉพาะรายการที่เกี่ยวกับปัญหานี้ ยอดด้านบนแสดงรายการเพิ่ม ส่วนยอดใบเสนอราคาฉบับเต็มจะรวมรายการเดิมด้วย' }}</p>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="card mt-6 flex items-center gap-3 p-5 text-sm font-semibold text-content-secondary" aria-live="polite">
+    <span class="ds-spinner text-primary" aria-hidden="true"></span>
+    กำลังเตรียมใบเสนอราคา…
+  </div>
+  <div *ngIf="!isLoading && submitErrorMessage && !workOrderId" class="mt-6 rounded-control border border-danger/30 bg-danger-soft p-4 text-sm text-danger" role="alert">
+    {{ submitErrorMessage }}
+  </div>
+
+  <form *ngIf="!isLoading && workOrderId" [formGroup]="quotationForm" (ngSubmit)="onSubmit()"
+    class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div class="min-w-0 space-y-6">
+      <!-- Items ------------------------------------------------------------------------------- -->
+      <!-- No overflow clipping here: the product search list must be able to hang below the card. -->
+      <section class="card">
+        <div class="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div class="min-w-0">
+            <h2 class="ds-section-title">รายการอะไหล่และค่าบริการ</h2>
+            <div class="mt-1.5 flex flex-wrap gap-1.5">
+              <span class="badge badge-neutral">ทั้งหมด {{ items.length }}</span>
+              <span *ngIf="itemTypeCounts.part" class="badge badge-primary">อะไหล่ {{ itemTypeCounts.part }}</span>
+              <span *ngIf="itemTypeCounts.labor" class="badge badge-info">ค่าแรง {{ itemTypeCounts.labor }}</span>
+              <span *ngIf="itemTypeCounts.service" class="badge badge-warning">บริการ {{ itemTypeCounts.service }}</span>
+            </div>
+          </div>
+          <button type="button" (click)="togglePresetPanel()" class="btn btn-secondary w-full shrink-0 sm:w-auto"
+            [attr.aria-expanded]="isPresetPanelOpen">
+            <lucide-angular [img]="icons.Layers" class="h-4 w-4" aria-hidden="true"></lucide-angular>
+            {{ isPresetPanelOpen ? 'ปิด Preset' : 'เพิ่มจาก Preset' }}
+          </button>
         </div>
 
-        <section *ngIf="isPresetPanelOpen" class="rounded-2xl border border-[#cfe6c6] bg-[#f4faef] p-4">
+        <!-- Preset picker -->
+        <section *ngIf="isPresetPanelOpen" class="border-b border-line bg-surface-muted px-5 py-4 sm:px-6">
           <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div class="min-w-0">
-              <h4 class="font-semibold text-slate-800">เลือกชุดอะไหล่</h4>
-              <p class="mt-0.5 text-xs text-slate-500">เพิ่มทั้งชุดก่อน แล้วคุณยังแก้ไขจำนวนหรือเพิ่มรายการเองได้</p>
+              <h3 class="font-semibold text-content">เลือกชุดอะไหล่</h3>
+              <p class="mt-0.5 text-xs text-content-muted">เพิ่มทั้งชุดก่อน แล้วยังแก้จำนวนหรือเพิ่มรายการเองได้</p>
             </div>
-            <input type="search" [(ngModel)]="presetKeyword" [ngModelOptions]="{ standalone: true }" placeholder="ค้นหา Preset" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-[#88c273] focus:ring-2 focus:ring-[#88c273]/20 md:w-64" />
+            <div class="ds-search md:w-64">
+              <lucide-angular [img]="icons.Search" aria-hidden="true"></lucide-angular>
+              <input type="search" [(ngModel)]="presetKeyword" [ngModelOptions]="{ standalone: true }" placeholder="ค้นหา Preset" aria-label="ค้นหา Preset" class="input" />
+            </div>
           </div>
-          <p *ngIf="isLoadingPresets" class="mt-4 text-sm text-slate-400">กำลังโหลด Preset...</p>
-          <p *ngIf="!isLoadingPresets && !filteredQuotationPresets.length" class="mt-4 text-sm text-slate-500">ยังไม่มี Preset ที่พร้อมใช้งาน <a routerLink="/portal/repair/quotation/presets" class="font-semibold text-[#6da85c] hover:text-[#4e8b3d]">จัดการ Preset</a></p>
-          <div *ngIf="!isLoadingPresets && filteredQuotationPresets.length" class="mt-4 space-y-3">
-            <article *ngFor="let preset of filteredQuotationPresets" class="flex flex-col gap-3 rounded-xl border border-[#dcebd5] bg-white p-3 shadow-sm transition hover:border-[#a9d498] hover:shadow-md md:flex-row md:items-center md:justify-between md:p-4">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h5 class="break-words font-semibold text-slate-800">{{ preset.name }}</h5>
-                  <span class="shrink-0 rounded-full bg-[#eaf6e5] px-2 py-0.5 text-[11px] font-semibold text-[#5c944c]">{{ preset.items.length }} รายการ</span>
-                </div>
-                <p *ngIf="preset.description" class="mt-1 break-words text-xs text-slate-500">{{ preset.description }}</p>
-                <p class="mt-1.5 break-words text-xs text-slate-400">{{ preset.items[0]?.description }}<span *ngIf="preset.items.length > 1"> และอีก {{ preset.items.length - 1 }} รายการ</span></p>
-              </div>
-              <button type="button" (click)="applyPreset(preset)" class="w-full shrink-0 rounded-lg bg-[#6da85c] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5c944c] md:w-auto">เพิ่มชุดนี้</button>
-            </article>
+          <p *ngIf="isLoadingPresets" class="mt-4 text-sm text-content-muted">กำลังโหลด Preset...</p>
+          <p *ngIf="!isLoadingPresets && !filteredQuotationPresets.length" class="mt-4 text-sm text-content-muted">ยังไม่มี Preset ที่พร้อมใช้งาน <a routerLink="/portal/repair/quotation/presets" class="font-semibold text-primary-emphasis hover:underline">จัดการ Preset</a></p>
+          <div *ngIf="!isLoadingPresets && filteredQuotationPresets.length" class="mt-4 grid gap-2 lg:grid-cols-2">
+            <button *ngFor="let preset of filteredQuotationPresets" type="button" (click)="applyPreset(preset)" class="ds-choice text-left">
+              <span class="ds-choice-icon" aria-hidden="true">
+                <lucide-angular [img]="icons.Layers" class="h-[1.125rem] w-[1.125rem]"></lucide-angular>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex flex-wrap items-center gap-2">
+                  <span class="break-words text-sm font-bold">{{ preset.name }}</span>
+                  <span class="badge badge-primary">{{ preset.items.length }} รายการ</span>
+                </span>
+                <span class="mt-0.5 block break-words text-xs font-normal text-content-muted">{{ preset.description || (preset.items[0]?.description + (preset.items.length > 1 ? ' และอีก ' + (preset.items.length - 1) + ' รายการ' : '')) }}</span>
+              </span>
+              <span class="shrink-0 text-xs font-bold text-primary-emphasis">+ เพิ่มชุดนี้</span>
+            </button>
           </div>
         </section>
 
-        <div formArrayName="items" class="space-y-3">
-          <div
-            *ngFor="let item of items.controls; let i = index"
-            [formGroupName]="i"
-            class="relative grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-3 shadow-[0_2px_8px_rgba(15,23,42,0.025)] transition-all hover:border-[#b8c5dc] hover:shadow-md sm:p-4 lg:grid-cols-12 lg:items-center lg:gap-3 lg:p-3"
-          >
-            <!-- Type Selector -->
-            <div class="lg:col-span-2">
-              <label
-                class="mb-1 block text-xs font-medium text-slate-500"
-                >ประเภท</label
-              >
-              <select
-                formControlName="itemType"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm transition focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-              >
-                <option *ngFor="let type of itemTypes" [value]="type">
-                  {{ type === 'PART' ? 'อะไหล่' : type === 'LABOR' ? 'ค่าแรง' : 'บริการ' }}
-                </option>
-              </select>
-            </div>
-
-            <!-- Item Input (Autocomplete / Free Text) -->
-            <div class="relative lg:col-span-4">
-              <label
-                class="mb-1 block text-xs font-medium text-slate-500"
-                >รายละเอียด</label
-              >
-              <ng-container [ngSwitch]="item.get('itemType')?.value">
-                <!-- PART: Auto-complete -->
-                <div *ngSwitchCase="'PART'" class="relative">
-                  <input
-                    type="text"
-                    placeholder="พิมพ์ SKU หรือชื่อสินค้า..."
-                    (input)="onProductSearch($event, i)"
-                    [value]="item.get('description')?.value"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm transition placeholder:text-slate-400 focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-                  />
-
-                  <!-- Search Results Dropdown -->
-                  <ul
-                    *ngIf="
-                      productSearchResults[i] &&
-                      productSearchResults[i].length > 0 &&
-                      activeSearchIndex === i
-                    "
-                    class="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg ring-1 ring-black/5"
-                  >
-                    <li
-                      *ngFor="let p of productSearchResults[i]"
-                      (click)="selectProduct(p, i)"
-                      class="cursor-pointer px-3 py-2 text-sm text-slate-700 transition hover:bg-[#f4faef] hover:text-[#4e8b3d]"
-                    >
-                      <span class="font-medium">{{ p.code }}</span> -
-                      {{ p.name }}
-                      <span class="text-xs font-semibold text-slate-400">
-                        (฿{{
-                          p.prices?.retail ?? p.prices?.cost ?? 0
-                            | number: "1.2-2"
-                        }})
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-
-                <!-- LABOR / SERVICE -->
-                <div *ngSwitchDefault>
-                  <input
-                    type="text"
-                    formControlName="description"
-                    placeholder="รายละเอียดบริการ/ค่าแรง"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm transition placeholder:text-slate-400 focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-                  />
-                </div>
-              </ng-container>
-            </div>
-
-            <!-- Quantity & Price Inputs -->
-            <div class="grid grid-cols-3 gap-2 lg:col-span-5 lg:gap-3">
-              <div>
-                <label
-                  class="mb-1 block text-xs font-medium text-slate-500"
-                  >จำนวน</label
-                >
-                <input
-                  type="number"
-                  formControlName="quantity"
-                  min="1"
-                  placeholder="จำนวน"
-                  class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-2.5 text-center text-sm text-slate-700 shadow-sm focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-                />
+        <!-- Lines -->
+        <div formArrayName="items" class="space-y-3 p-4 sm:p-5">
+          <div *ngFor="let item of items.controls; let i = index" [formGroupName]="i" class="qc-item"
+            [ngClass]="item.get('itemType')?.value === 'PART' ? 'qc-tone-part' : item.get('itemType')?.value === 'LABOR' ? 'qc-tone-labor' : 'qc-tone-service'">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="qc-item-no" aria-hidden="true">{{ i + 1 }}</span>
+              <div class="qc-types" role="radiogroup" [attr.aria-label]="'ประเภทรายการ ' + (i + 1)">
+                <button *ngFor="let type of itemTypes" type="button" role="radio" class="qc-type"
+                  [class.qc-type-active]="item.get('itemType')?.value === type"
+                  [attr.aria-checked]="item.get('itemType')?.value === type"
+                  (click)="setItemType(i, type)">
+                  <lucide-angular [img]="type === 'PART' ? icons.Package : type === 'LABOR' ? icons.Wrench : icons.Sparkles" class="h-3.5 w-3.5" aria-hidden="true"></lucide-angular>
+                  {{ itemTypeLabel(type) }}
+                </button>
               </div>
-
-              <div>
-                <label
-                  class="mb-1 block text-xs font-medium text-slate-500"
-                  >{{ item.get('itemType')?.value === 'PART' ? 'ราคาอ้างอิง' : 'ราคาต่อหน่วย' }}</label
-                >
-                <input
-                  type="number"
-                  formControlName="unitPrice"
-                  min="0"
-                  placeholder="ราคา"
-                  [readonly]="item.get('itemType')?.value === 'PART'"
-                  [ngClass]="item.get('itemType')?.value === 'PART' ? 'bg-slate-100 text-slate-500' : 'bg-white text-slate-700'"
-                  class="w-full min-w-0 rounded-lg border border-slate-300 px-2 py-2.5 text-right text-sm shadow-sm focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-                />
-              </div>
-
-              <div>
-                <label
-                  class="mb-1 block text-xs font-medium text-slate-500"
-                  >ส่วนลด</label
-                >
-                <input
-                  type="number"
-                  formControlName="discountAmount"
-                  min="0"
-                  placeholder="ส่วนลด"
-                  class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-2.5 text-right text-sm text-slate-700 shadow-sm focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-                />
-              </div>
-            </div>
-
-            <!-- Delete Action -->
-            <div class="flex justify-end border-t border-slate-200 pt-2 lg:col-span-1 lg:border-t-0 lg:pt-0">
-              <button
-                type="button"
-                (click)="removeItem(i)"
-                class="inline-flex items-center justify-center rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-rose-100 hover:bg-rose-50 hover:text-rose-600 focus:outline-none"
-                title="ลบรายการ"
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.75"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  />
-                </svg>
+              <button type="button" (click)="removeItem(i)" class="btn btn-danger-ghost btn-icon btn-sm ml-auto" title="ลบรายการ" [attr.aria-label]="'ลบรายการ ' + (i + 1)">
+                <lucide-angular [img]="icons.Trash2" class="h-4 w-4" aria-hidden="true"></lucide-angular>
               </button>
             </div>
-          </div>
-        </div>
 
-        <button
-          type="button"
-          (click)="addItem()"
-          class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#88c273] bg-[#f4faef] px-4 py-3 text-sm font-semibold text-[#4e8b3d] transition hover:border-[#6da85c] hover:bg-[#eaf6e5] focus:outline-none sm:w-auto"
-        >
-          <svg
-            class="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 4v16m8-8H4"
-            />
-          </svg>
-          เพิ่มรายการ
-        </button>
-      </div>
-
-      <!-- Summary & Footer -->
-      <div class="border-t border-slate-100 pt-2">
-        <div
-          class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between"
-        >
-          <!-- Remarks / Left Notes -->
-          <div class="w-full space-y-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 lg:max-w-xl sm:p-5">
-            <div>
-              <label
-                class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600"
-                >หมายเหตุถึงลูกค้า</label
-              >
-              <input
-                type="text"
-                formControlName="customerRemark"
-                placeholder="ระบุข้อความถึงลูกค้า..."
-                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-              />
-            </div>
-            <div>
-              <label
-                class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600"
-                >บันทึกภายใน</label
-              >
-              <input
-                type="text"
-                formControlName="internalRemark"
-                placeholder="ระบุบันทึกภายใน..."
-                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 shadow-sm focus:border-[#88c273] focus:outline-none focus:ring-2 focus:ring-[#88c273]/20"
-              />
-            </div>
-          </div>
-
-          <!-- Total Calculation Cards -->
-          <div
-            class="w-full overflow-hidden rounded-2xl border border-[#cfe6c6] bg-gradient-to-br from-[#f4faef] via-white to-[#f8fdf6] p-4 shadow-sm sm:p-5 lg:w-80 lg:shrink-0"
-          >
-            <div class="space-y-3 text-sm text-slate-600">
-              <div class="flex justify-between">
-                <span>ยอดรวมสินค้า/บริการ</span>
-                <span class="font-semibold text-slate-900"
-                  >฿{{ subtotal | number: "1.2-2" }}</span
-                >
+            <div class="qc-item-fields mt-3 grid gap-3">
+              <!-- What -->
+              <div class="min-w-0">
+                <label class="qc-label" [attr.for]="'qc-desc-' + i">{{ item.get('itemType')?.value === 'PART' ? 'สินค้า (ค้นหาด้วย SKU หรือชื่อ)' : 'รายละเอียดงาน' }}</label>
+                <ng-container [ngSwitch]="item.get('itemType')?.value">
+                  <div *ngSwitchCase="'PART'" class="ds-search">
+                    <lucide-angular [img]="icons.Search" aria-hidden="true"></lucide-angular>
+                    <input
+                      [id]="'qc-desc-' + i"
+                      type="text"
+                      placeholder="พิมพ์ SKU หรือชื่อสินค้า..."
+                      (input)="onProductSearch($event, i)"
+                      [value]="item.get('description')?.value"
+                      class="input"
+                      autocomplete="off"
+                    />
+                    <ul
+                      *ngIf="productSearchResults[i] && productSearchResults[i].length > 0 && activeSearchIndex === i"
+                      class="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-control border border-line bg-surface py-1 shadow-lg"
+                    >
+                      <li
+                        *ngFor="let p of productSearchResults[i]"
+                        (click)="selectProduct(p, i)"
+                        class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm transition hover:bg-primary-soft"
+                      >
+                        <span class="min-w-0">
+                          <span class="block truncate font-semibold text-content">{{ p.name }}</span>
+                          <span class="block font-mono text-xs text-content-muted">{{ p.code }}</span>
+                        </span>
+                        <span class="shrink-0 text-sm font-semibold tabular-nums text-primary-emphasis">฿{{ p.prices?.retail ?? p.prices?.cost ?? 0 | number: '1.2-2' }}</span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div *ngSwitchDefault>
+                    <input
+                      [id]="'qc-desc-' + i"
+                      type="text"
+                      formControlName="description"
+                      [placeholder]="item.get('itemType')?.value === 'LABOR' ? 'เช่น ค่าแรงเปลี่ยนผ้าเบรกหน้า' : 'เช่น ล้างหัวฉีด / ตั้งศูนย์ล้อ'"
+                      class="input"
+                    />
+                  </div>
+                </ng-container>
+                <p *ngIf="item.get('itemType')?.value === 'PART' && item.get('sku')?.value" class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-emphasis">
+                  <lucide-angular [img]="icons.Package" class="h-3 w-3" aria-hidden="true"></lucide-angular>
+                  <span class="font-mono">{{ item.get('sku')?.value }}</span>
+                </p>
+                <p *ngIf="isPartUnlinked(i)" class="mt-1.5 text-xs font-medium text-warning">ยังไม่ได้เลือกสินค้าจากรายการ — เลือกจากผลค้นหาเพื่อดึง SKU และราคา</p>
               </div>
 
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs">ส่วนลดท้ายบิล</span>
-                <input
-                  type="number"
-                  formControlName="discountAmount"
-                  class="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-right text-xs font-semibold text-slate-800 shadow-sm outline-none focus:border-[#88c273] focus:ring-2 focus:ring-[#88c273]/20"
-                />
-              </div>
-
-              <div class="flex items-center justify-between gap-2">
-                <label class="inline-flex items-center gap-1.5 text-xs text-slate-700">
+              <!-- How much -->
+              <div class="qc-item-prices grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div>
+                  <label class="qc-label" [attr.for]="'qc-qty-' + i">จำนวน</label>
+                  <input [id]="'qc-qty-' + i" type="number" formControlName="quantity" min="1" class="input min-w-0 text-center tabular-nums" />
+                </div>
+                <div>
+                  <label class="qc-label" [attr.for]="'qc-price-' + i">{{ item.get('itemType')?.value === 'PART' ? 'ราคาอ้างอิง' : 'ราคา/หน่วย' }}</label>
                   <input
-                    type="checkbox"
-                    formControlName="includeVat"
-                    class="h-4 w-4 rounded border-slate-300 bg-white text-[#6da85c] focus:ring-[#88c273]"
+                    [id]="'qc-price-' + i"
+                    type="number"
+                    formControlName="unitPrice"
+                    min="0"
+                    [readonly]="item.get('itemType')?.value === 'PART'"
+                    [ngClass]="item.get('itemType')?.value === 'PART' ? 'bg-surface-muted text-content-muted' : ''"
+                    class="input min-w-0 text-right tabular-nums"
                   />
-                  <span>รวม VAT (%)</span>
-                </label>
-                <input
-                  type="number"
-                  formControlName="taxPercent"
-                  class="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-center text-xs font-semibold text-slate-800 shadow-sm outline-none focus:border-[#88c273] focus:ring-2 focus:ring-[#88c273]/20"
-                />
-              </div>
-
-              <div class="my-2 border-t border-[#dcebd5]"></div>
-
-              <div class="flex items-baseline justify-between">
-                <span class="font-semibold text-slate-900">ยอดสุทธิ</span>
-                <span class="text-xl font-bold text-[#5c944c]"
-                  >฿{{ grandTotal | number: "1.2-2" }}</span
-                >
+                </div>
+                <div>
+                  <label class="qc-label" [attr.for]="'qc-disc-' + i">ส่วนลด</label>
+                  <input [id]="'qc-disc-' + i" type="number" formControlName="discountAmount" min="0" class="input min-w-0 text-right tabular-nums" />
+                </div>
+                <div class="qc-line-total">
+                  <span class="qc-label">รวม</span>
+                  <span class="text-lg font-bold tabular-nums text-content">{{ lineTotal(i) | number: '1.2-2' }}</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Submit Action -->
-      <div class="sticky bottom-0 z-10 -mx-4 border-t border-slate-100 bg-white/95 px-4 pb-1 pt-4 backdrop-blur sm:static sm:mx-0 sm:flex sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
-        <button
-          type="submit"
-          [disabled]="quotationForm.invalid"
-          class="inline-flex w-full items-center justify-center rounded-xl bg-[#6da85c] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#88c273]/30 transition hover:bg-[#5c944c] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-[#88c273] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none sm:w-auto"
-        >
-          บันทึกใบเสนอราคา
-        </button>
+          <div *ngIf="!items.length" class="ds-empty py-8">
+            <p class="ds-empty-title">ยังไม่มีรายการ</p>
+            <p class="ds-empty-text">เพิ่มอะไหล่ ค่าแรง หรือบริการด้านล่าง</p>
+          </div>
+
+          <div class="grid gap-2 pt-1 sm:grid-cols-3">
+            <button type="button" (click)="addItem()" class="qc-add qc-tone-part">
+              <lucide-angular [img]="icons.Package" class="h-4 w-4" aria-hidden="true"></lucide-angular> เพิ่มอะไหล่
+            </button>
+            <button type="button" (click)="addItem(itemTypeEnum.LABOR)" class="qc-add qc-tone-labor">
+              <lucide-angular [img]="icons.Wrench" class="h-4 w-4" aria-hidden="true"></lucide-angular> เพิ่มค่าแรง
+            </button>
+            <button type="button" (click)="addItem(itemTypeEnum.SERVICE)" class="qc-add qc-tone-service">
+              <lucide-angular [img]="icons.Sparkles" class="h-4 w-4" aria-hidden="true"></lucide-angular> เพิ่มบริการ
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notes ------------------------------------------------------------------------------- -->
+      <section class="grid gap-4 md:grid-cols-2">
+        <label class="card block p-5">
+          <span class="flex items-center gap-3">
+            <span class="ds-icon-tile bg-info-soft text-info" aria-hidden="true">
+              <lucide-angular [img]="icons.User" class="h-4 w-4"></lucide-angular>
+            </span>
+            <span>
+              <span class="block font-bold text-content">หมายเหตุถึงลูกค้า</span>
+              <span class="block text-xs text-content-muted">พิมพ์อยู่ในเอกสารที่ส่งลูกค้า</span>
+            </span>
+          </span>
+          <textarea formControlName="customerRemark" rows="3" placeholder="เช่น ราคานี้รวมค่าแรงแล้ว รับประกันอะไหล่ 6 เดือน" class="textarea mt-3 resize-y"></textarea>
+        </label>
+        <label class="card block p-5">
+          <span class="flex items-center gap-3">
+            <span class="ds-icon-tile bg-warning-soft text-warning" aria-hidden="true">
+              <lucide-angular [img]="icons.StickyNote" class="h-4 w-4"></lucide-angular>
+            </span>
+            <span>
+              <span class="block font-bold text-content">บันทึกภายใน</span>
+              <span class="block text-xs text-content-muted">ทีมงานเห็นเท่านั้น ไม่ส่งลูกค้า</span>
+            </span>
+          </span>
+          <textarea formControlName="internalRemark" rows="3" placeholder="เช่น ใช้อะไหล่แท้ศูนย์เท่านั้น" class="textarea mt-3 resize-y"></textarea>
+        </label>
+      </section>
+    </div>
+
+    <!-- Summary ------------------------------------------------------------------------------- -->
+    <aside class="xl:sticky xl:top-6">
+      <section class="qc-summary">
+        <div class="border-b border-line px-5 py-4">
+          <h2 class="ds-section-title">สรุปราคา</h2>
+        </div>
+
+        <div class="space-y-4 p-5">
+          <label class="block">
+            <span class="qc-label">
+              <span class="inline-flex items-center gap-1.5">
+                <lucide-angular [img]="icons.Calendar" class="h-3.5 w-3.5" aria-hidden="true"></lucide-angular>
+                เสนอราคาได้ถึงวันที่
+              </span>
+            </span>
+            <input type="date" formControlName="validUntil" class="input" />
+          </label>
+
+          <dl class="space-y-2.5 border-t border-line pt-4 text-sm">
+            <div class="flex justify-between gap-4 text-content-secondary">
+              <dt>ยอดรวมสินค้า/บริการ</dt>
+              <dd class="font-semibold tabular-nums text-content">{{ subtotal | number: '1.2-2' }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 text-content-secondary">
+              <dt><label for="qc-bill-discount">ส่วนลดท้ายบิล</label></dt>
+              <dd><input id="qc-bill-discount" type="number" min="0" formControlName="discountAmount" class="input w-28 text-right tabular-nums" /></dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 text-content-secondary">
+              <dt>
+                <label class="inline-flex items-center gap-2">
+                  <input *ngIf="isAccountant" type="checkbox" formControlName="includeVat"
+                    class="h-4 w-4 rounded border-line-strong bg-surface text-primary-emphasis focus:ring-primary" />
+                  <span>{{ quotationForm.get('includeVat')?.value ? 'VAT ' + (quotationForm.get('taxPercent')?.value || 0) + '%' : 'ยกเว้น VAT' }}</span>
+                </label>
+              </dt>
+              <dd class="tabular-nums">{{ vatAmount | number: '1.2-2' }}</dd>
+            </div>
+            <label *ngIf="isAccountant && !quotationForm.get('includeVat')?.value" class="block text-xs text-content-secondary">
+              เหตุผลที่ยกเว้น VAT
+              <textarea formControlName="taxExemptReason" rows="2" maxlength="500" required class="textarea mt-1"></textarea>
+            </label>
+          </dl>
+
+          <div class="ds-total-band">
+            <span class="font-bold">{{ isAdditionalRevisionMode && !isRejectedAdditionalRevision ? 'ยอดรายการเพิ่ม' : 'ยอดสุทธิ' }}</span>
+            <span class="text-2xl font-bold tabular-nums tracking-tight">{{ grandTotal | number: '1.2-2' }} <small class="text-sm font-semibold">บาท</small></span>
+          </div>
+
+          <div *ngIf="submitErrorMessage" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger" role="alert">{{ submitErrorMessage }}</div>
+
+          <button type="submit" [disabled]="quotationForm.invalid || isSubmitting" class="btn btn-primary btn-lg hidden w-full xl:inline-flex">
+            {{ isSubmitting ? 'กำลังบันทึก…' : isRejectedAdditionalRevision ? 'สร้างฉบับแก้ไขและส่งให้ลูกค้าพิจารณา' : isAdditionalRevisionMode ? 'สร้างใบเสนอราคางานเพิ่ม' : 'บันทึกใบเสนอราคา' }}
+          </button>
+          <p class="hidden text-center text-xs text-content-muted xl:block">บันทึกแล้วไปหน้าส่งให้ลูกค้าพิจารณา</p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Phones and tablets: total + save always in reach -->
+    <div class="qc-bar">
+      <div class="min-w-0">
+        <p class="text-xs font-semibold text-content-muted">{{ isAdditionalRevisionMode && !isRejectedAdditionalRevision ? 'ยอดรายการเพิ่ม' : 'ยอดสุทธิ' }}</p>
+        <p class="truncate text-xl font-bold tabular-nums text-primary-emphasis">{{ grandTotal | number: '1.2-2' }} <small class="text-xs font-semibold">บาท</small></p>
       </div>
-    </form>
-  </div>
+      <button type="submit" [disabled]="quotationForm.invalid || isSubmitting" class="btn btn-primary shrink-0">
+        {{ isSubmitting ? 'กำลังบันทึก…' : isRejectedAdditionalRevision ? 'ส่งฉบับแก้ไข' : isAdditionalRevisionMode ? 'สร้างใบงานเพิ่ม' : 'บันทึกใบเสนอราคา' }}
+      </button>
+    </div>
+  </form>
 </div>

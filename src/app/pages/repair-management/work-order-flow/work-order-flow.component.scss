@@ -1,8 +1,112 @@
 :host { display: block; }
 
+.workflow-progress-fill {
+  position: relative;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(var(--color-accent)) 0%, rgb(var(--color-primary)) 100%);
+  box-shadow: 0 0 10px rgb(var(--color-primary) / 0.28);
+  transition: width 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workflow-progress-fill::after {
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgb(var(--color-surface));
+  border-radius: 50%;
+  background: rgb(var(--color-accent));
+  box-shadow: 0 0 0 2px rgb(var(--color-primary) / 0.18), 0 0 9px rgb(var(--color-primary) / 0.75);
+  content: '';
+  transform: translateY(-50%);
+}
+
+.workflow-progress-fill::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  background-repeat: no-repeat;
+  background-size: 42px 100%;
+  content: '';
+  animation: workflow-line-glint 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.workflow-step-node {
+  position: relative;
+}
+
+.workflow-step-node--current {
+  background: linear-gradient(145deg, rgb(var(--color-primary)) 0%, rgb(var(--color-primary-active)) 100%);
+  animation: workflow-current-breathe 2.4s ease-in-out infinite;
+}
+
+.workflow-step-node--complete {
+  box-shadow: 0 2px 8px rgb(var(--color-primary) / 0.2);
+}
+
+.workflow-step-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: workflow-check-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 70ms forwards;
+}
+
+.workflow-step-label {
+  transform-origin: center top;
+}
+
+@keyframes workflow-current-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgb(var(--color-primary) / 0.15), 0 4px 10px rgb(var(--color-primary) / 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgb(var(--color-primary) / 0.24), 0 7px 16px rgb(var(--color-primary) / 0.24);
+  }
+}
+
+@keyframes workflow-line-glint {
+  0% {
+    background-position: -42px 0;
+  }
+  100% {
+    background-position: calc(100% + 42px) 0;
+  }
+}
+
+@keyframes workflow-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-progress-fill,
+  .workflow-step-node,
+  .workflow-step-label {
+    transition: none !important;
+  }
+
+  .workflow-step-node--current {
+    animation: none;
+    box-shadow: 0 0 0 5px rgb(var(--color-primary) / 0.18), 0 4px 10px rgb(var(--color-primary) / 0.2);
+  }
+
+  .workflow-progress-fill::before {
+    animation: none;
+  }
+
+  .workflow-step-check-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
 /* ─── Task board scrollbar ───────────────────────────────────────────────── */
 .task-board-scroll {
-  scrollbar-color: #94a3b8 transparent;
+  scrollbar-color: rgb(var(--color-border-strong)) transparent;
   scrollbar-width: thin;
 }
 
@@ -15,8 +119,8 @@
 }
 
 .task-board-scroll::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-  border: 3px solid #fff;
+  background: rgb(var(--color-border-strong));
+  border: 3px solid rgb(var(--color-surface));
   border-radius: 9999px;
 }
 
@@ -36,7 +140,7 @@
     top: 0;
     bottom: 0;
     width: 3rem;
-    background: linear-gradient(to right, transparent, rgba(248, 250, 252, 0.85));
+    background: linear-gradient(to right, transparent, rgb(var(--color-background) / 0.85));
     border-radius: 0 1rem 1rem 0;
   }
 }

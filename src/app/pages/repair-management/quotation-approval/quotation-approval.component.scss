@@ -1,3 +1,56 @@
-:host {
-  display: block;
+// Quotation approval. Plain CSS on design tokens (component budget 4 kB). Hero base: .ds-hero.
+:host { display: block; }
+
+$on: var(--color-on-primary);
+
+// Hero ------------------------------------------------------------------------
+.qa-hero-total {
+  margin-top: 0.125rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  @media (min-width: 640px) { font-size: 3rem; }
 }
+
+// Items -----------------------------------------------------------------------
+.qa-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  transition: background-color 0.15s, opacity 0.15s;
+  @media (min-width: 640px) { padding: 1rem 1.5rem; }
+  > input { margin-top: 0.75rem; }
+}
+
+.qa-item-selectable { cursor: pointer; &:hover { background: rgb(var(--color-surface-muted)); } }
+.qa-row-off { opacity: 0.45; }
+
+.qa-item-icon { display: grid; flex-shrink: 0; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-control); }
+
+.qa-type-part { background: rgb(var(--color-primary-soft)); color: rgb(var(--color-primary-emphasis)); }
+.qa-type-labor { background: rgb(var(--color-info-soft)); color: rgb(var(--color-info)); }
+.qa-type-service { background: rgb(var(--color-warning-soft)); color: rgb(var(--color-warning)); }
+
+
+// Result icon
+.qa-result-icon { display: grid; flex-shrink: 0; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 9999px; }
+
+// Decision panel --------------------------------------------------------------
+.qa-panel {
+  overflow: hidden;
+  border: 1px solid rgb(var(--color-border));
+  border-top: 4px solid rgb(var(--color-border-strong));
+  border-radius: var(--radius-dialog);
+  background: rgb(var(--color-surface));
+  box-shadow: var(--shadow-overlay);
+}
+
+.qa-panel-primary { border-top-color: rgb(var(--color-primary)); }
+.qa-panel-success { border-top-color: rgb(var(--color-success)); }
+.qa-panel-danger { border-top-color: rgb(var(--color-danger)); }
+
+.qa-legend { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 700; }
+.qa-legend-no { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 9999px; background: rgb(var(--color-primary-soft)); font-size: 0.75rem; color: rgb(var(--color-primary-emphasis)); }

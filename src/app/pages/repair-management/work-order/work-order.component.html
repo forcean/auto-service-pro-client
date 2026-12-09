@@ -1,283 +1,94 @@
-<div class="min-h-screen bg-[#F8FAFC] text-slate-800 p-4 md:p-8 font-sans">
-  <!-- Top Navigation / Header -->
-  <div
-    class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8"
-  >
-    <div class="flex items-center gap-3">
-      <div
-        class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 rounded-2xl flex items-center justify-center shadow-sm"
-      >
-        <lucide-icon [name]="ClipboardListIcon" class="w-6 h-6"></lucide-icon>
-      </div>
+<div class="ds-page">
+  <app-page-header title="Work Orders" subtitle="จัดการและติดตามสถานะใบสั่งงานซ่อมบำรุงทั้งหมด">
+    <button actions type="button" class="btn btn-primary" (click)="openCreateModal()">
+      <lucide-icon [img]="PlusIcon" aria-hidden="true"></lucide-icon>
+      <span>สร้างใบสั่งงาน</span>
+    </button>
+  </app-page-header>
 
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
-          Work Orders
-        </h1>
-
-        <p class="text-xs font-medium text-slate-400">
-          จัดการและติดตามสถานะใบสั่งงานซ่อมบำรุงทั้งหมด
-        </p>
+  <!-- Metric overview -->
+  <section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" aria-label="สรุปจำนวนใบสั่งงาน">
+    <div *ngFor="let m of metrics()" class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">{{ m.label }}</p>
+        <p class="ds-stat-value">{{ m.value }}</p>
       </div>
+      <span class="ds-stat-icon" [ngClass]="m.tone" aria-hidden="true">
+        <lucide-icon [img]="m.icon"></lucide-icon>
+      </span>
     </div>
+  </section>
 
-    <!-- Actions & Filter Control Bar -->
-    <div class="flex flex-wrap items-center gap-3">
-      <!-- Search -->
-      <div class="relative min-w-[260px] flex-1 sm:flex-none">
-        <input
-          type="text"
-          [(ngModel)]="searchQuery"
-          (ngModelChange)="onSearchInput($event)"
-          (keyup.enter)="onSearch()"
-          placeholder="ค้นหา Work Order, ทะเบียน, ลูกค้า..."
-          class="w-full border border-gray-300 font-medium text-[#000d19] text-xs px-3 py-2 rounded-xl transition-all"
-        />
-      </div>
-
-      <custom-select
-        [(ngModel)]="selectedStatus"
-        (ngModelChange)="onStatusChange()"
-        placeholder="เลือกสถานะ"
-      >
-        <custom-option [value]="EWorkOrderStatus.ALL"
-          >สถานะ: ทั้งหมด</custom-option
-        >
-        <custom-option [value]="EWorkOrderStatus.WAITING_APPROVAL"
-          >รอลูกค้าอนุมัติ</custom-option
-        >
-        <custom-option [value]="EWorkOrderStatus.IN_PROGRESS"
-          >กำลังซ่อม (In Progress)</custom-option
-        >
-        <custom-option [value]="EWorkOrderStatus.WAITING_ASSIGNMENT">
-          รอมอบหมายงาน
-        </custom-option>
-        <custom-option [value]="EWorkOrderStatus.WAITING_QC">
-          รอตรวจ QC
-        </custom-option>
-        <custom-option [value]="EWorkOrderStatus.QC_APPROVED">
-          QC ผ่าน
-        </custom-option>
-        <custom-option [value]="EWorkOrderStatus.COMPLETED">
-          เสร็จสิ้น (Completed)
-        </custom-option>
-      </custom-select>
-
-      <!-- Date Filter -->
+  <!-- Filters -->
+  <section class="card card-body ds-toolbar" aria-label="ตัวกรองใบสั่งงาน">
+    <div class="ds-search w-full sm:min-w-[16rem] sm:flex-1">
+      <lucide-icon [img]="SearchIcon" aria-hidden="true"></lucide-icon>
       <input
-        type="date"
-        [(ngModel)]="selectedDate"
-        (change)="onDateChange()"
-        class="bg-white border border-slate-200 text-slate-600 px-3.5 py-2.5 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-sm"
-      />
+        type="search"
+        class="input"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchInput($event)"
+        (keyup.enter)="onSearch()"
+        aria-label="ค้นหาใบสั่งงาน"
+        placeholder="ค้นหา Work Order, ทะเบียน, ลูกค้า..." />
+    </div>
 
-      <button
-        *ngIf="
-          searchQuery || selectedDate || selectedStatus !== EWorkOrderStatus.ALL
-        "
-        type="button"
-        (click)="resetFilters()"
-        class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-700 font-semibold text-xs px-3 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5"
-      >
-        <lucide-icon [name]="XIcon" class="w-4 h-4"></lucide-icon>
-        <span>รีเซ็ต</span>
+    <custom-select class="w-full sm:w-56" [(ngModel)]="selectedStatus" (ngModelChange)="onStatusChange()" placeholder="เลือกสถานะ">
+      <custom-option [value]="EWorkOrderStatus.ALL">สถานะ: ทั้งหมด</custom-option>
+      <custom-option [value]="EWorkOrderStatus.WAITING_APPROVAL">รอลูกค้าอนุมัติ</custom-option>
+      <custom-option [value]="EWorkOrderStatus.IN_PROGRESS">กำลังซ่อม (In Progress)</custom-option>
+      <custom-option [value]="EWorkOrderStatus.WAITING_ASSIGNMENT">รอมอบหมายงาน</custom-option>
+      <custom-option [value]="EWorkOrderStatus.WAITING_QC">รอตรวจ QC</custom-option>
+      <custom-option [value]="EWorkOrderStatus.QC_APPROVED">QC ผ่าน</custom-option>
+      <custom-option [value]="EWorkOrderStatus.COMPLETED">เสร็จสิ้น (Completed)</custom-option>
+    </custom-select>
+
+    <input
+      type="date"
+      class="input w-full sm:w-44"
+      aria-label="วันที่"
+      [(ngModel)]="selectedDate"
+      (change)="onDateChange()" />
+
+    <label *ngIf="canFilterMyWorkOrders" class="flex min-h-[2.5rem] items-center gap-2 text-sm font-medium text-content-secondary">
+      <input type="checkbox" class="checkbox" [(ngModel)]="myOnly" (change)="onMyOnlyChange()" />
+      งานของฉัน
+    </label>
+
+    <button
+      *ngIf="searchQuery || selectedDate || selectedStatus !== EWorkOrderStatus.ALL || myOnly"
+      type="button"
+      class="btn btn-ghost"
+      (click)="resetFilters()">
+      <lucide-icon [img]="XIcon" aria-hidden="true"></lucide-icon>
+      <span>รีเซ็ต</span>
+    </button>
+  </section>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" role="status" aria-busy="true" aria-label="กำลังโหลด Work Orders">
+    <div *ngFor="let _ of [1, 2, 3]" class="ds-skeleton h-56 rounded-card"></div>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && workOrders?.data?.length === 0" class="card">
+    <app-empty-state [icon]="ClipboardListIcon" title="ไม่พบ Work Order" description="ลองเปลี่ยนตัวกรอง หรือสร้างใบสั่งงานใหม่">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="openCreateModal()">
+        <lucide-icon [img]="PlusIcon" aria-hidden="true"></lucide-icon>
+        สร้างใบสั่งงาน
       </button>
-
-      <!-- Create Work Order -->
-      <button
-        (click)="openCreateModal()"
-        class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2"
-      >
-        <lucide-icon [name]="PlusIcon" class="w-4 h-4"></lucide-icon>
-        <span>สร้างใบสั่งงาน</span>
-      </button>
-    </div>
+    </app-empty-state>
   </div>
 
-  <!-- Metric Overview Cards -->
-  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-    <!-- All -->
-    <div
-      class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center justify-between"
-    >
-      <div>
-        <p
-          class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider"
-        >
-          ทั้งหมด
-        </p>
-
-        <p class="text-2xl font-bold text-slate-800 mt-1">
-          {{ statusCounts.all }}
-        </p>
-      </div>
-
-      <div
-        class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center"
-      >
-        <lucide-icon [name]="FileTextIcon" class="w-5 h-5"></lucide-icon>
-      </div>
-    </div>
-
-    <!-- Pending -->
-    <div
-      class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center justify-between"
-    >
-      <div>
-        <p
-          class="text-[11px] font-semibold text-amber-500 uppercase tracking-wider"
-        >
-          รอลูกค้าอนุมัติ
-        </p>
-
-        <p class="text-2xl font-bold text-slate-800 mt-1">
-          {{ statusCounts.awaitingApproval }}
-        </p>
-      </div>
-
-      <div
-        class="w-10 h-10 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center"
-      >
-        <lucide-icon [name]="ClockIcon" class="w-5 h-5"></lucide-icon>
-      </div>
-    </div>
-
-    <!-- Waiting assignment -->
-    <div
-      class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center justify-between"
-    >
-      <div>
-        <p
-          class="text-[11px] font-semibold text-blue-500 uppercase tracking-wider"
-        >
-          รอมอบหมายงาน
-        </p>
-
-        <p class="text-2xl font-bold text-slate-800 mt-1">
-          {{ statusCounts.awaitingAssignment }}
-        </p>
-      </div>
-
-      <div
-        class="w-10 h-10 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center"
-      >
-        <lucide-icon [name]="ClockIcon" class="w-5 h-5"></lucide-icon>
-      </div>
-    </div>
-
-    <!-- In progress -->
-    <div
-      class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center justify-between"
-    >
-      <div>
-        <p
-          class="text-[11px] font-semibold text-purple-500 uppercase tracking-wider"
-        >
-          กำลังซ่อม
-        </p>
-
-        <p class="text-2xl font-bold text-slate-800 mt-1">
-          {{ statusCounts.inProgress }}
-        </p>
-      </div>
-
-      <div
-        class="w-10 h-10 bg-purple-50 text-purple-500 rounded-xl flex items-center justify-center"
-      >
-        <lucide-icon [name]="WrenchIcon" class="w-5 h-5"></lucide-icon>
-      </div>
-    </div>
-
-    <!-- QC waiting -->
-    <div
-      class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center justify-between"
-    >
-      <div>
-        <p
-          class="text-[11px] font-semibold text-emerald-500 uppercase tracking-wider"
-        >
-          รอตรวจ QC
-        </p>
-
-        <p class="text-2xl font-bold text-slate-800 mt-1">
-          {{ statusCounts.waitingQc }}
-        </p>
-      </div>
-
-      <div
-        class="w-10 h-10 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center"
-      >
-        <lucide-icon [name]="ShieldCheckIcon" class="w-5 h-5"></lucide-icon>
-      </div>
-    </div>
-
-    <!-- QC approved -->
-    <div
-      class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all flex items-center justify-between"
-    >
-      <div>
-        <p
-          class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider"
-        >
-          QC ผ่าน
-        </p>
-
-        <p class="text-2xl font-bold text-slate-800 mt-1">
-          {{ statusCounts.qcApproved }}
-        </p>
-      </div>
-
-      <div
-        class="w-10 h-10 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center"
-      >
-        <lucide-icon [name]="CheckCircleIcon" class="w-5 h-5"></lucide-icon>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================= -->
-  <!-- Work Order Content -->
-  <!-- ========================= -->
-
-  <!-- Loading State -->
-  <div
-    *ngIf="isLoading"
-    class="flex flex-col items-center justify-center py-20"
-  >
-    <div
-      class="w-8 h-8 border-4 border-emerald-100 border-t-emerald-500 rounded-full animate-spin"
-    ></div>
-
-    <p class="mt-4 text-sm font-medium text-slate-400">
-      กำลังโหลด Work Orders...
-    </p>
-  </div>
-
-  <!-- Empty State -->
-  <div
-    *ngIf="!isLoading && workOrders?.data?.length === 0"
-    class="flex flex-col items-center justify-center py-20"
-  >
-    <lucide-icon
-      [name]="ClipboardListIcon"
-      class="w-10 h-10 text-slate-300 mb-3"
-    ></lucide-icon>
-
-    <p class="text-sm font-medium text-slate-400">ไม่พบ Work Order</p>
-  </div>
-
-  <!-- Work Order Cards -->
-  <div
-    *ngIf="!isLoading && !!workOrders?.data?.length"
-    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-  >
+  <!-- Cards -->
+  <div *ngIf="!isLoading && !!workOrders?.data?.length" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
     <app-work-order-card
       *ngFor="let item of workOrders.data; trackBy: trackByWorkOrderId"
       [item]="item"
+      [canNotifyCustomer]="canNotifyCustomer"
       (viewDetail)="handleViewDetail($event)"
       (printOrder)="handlePrintOrder($event)"
-      (notifyCustomer)="handleNotifyCustomer($event)"
-    >
+      (notifyCustomer)="handleNotifyCustomer($event)">
     </app-work-order-card>
   </div>
 
@@ -287,24 +98,25 @@
     [vehicles]="customerVehicles"
     [isLoadingVehicles]="isLoadingVehicles"
     [vehicleIdToSelect]="vehicleIdToSelect"
+    [appointmentContext]="appointmentContext"
+    [appointmentContextError]="appointmentContextError"
     [users]="users"
     [isLoadingUsers]="isLoadingUsers"
     (createVehicle)="openCustomerVehicleCreate()"
+    [canEditAppointment]="canEditAppointment"
+    (editAppointment)="openAppointmentForEdit()"
     (close)="closeCreateModal()"
   >
   </app-create-work-order-modal>
 
-  <div class="pagination-wrapper">
-    <app-pagination
-      aligns="end"
-      [paginationOption]="paginationOption"
-      [currentPage]="page"
-      [recordPerPage]="limit"
-      (changePage)="onPageChange($event)"
-      [totalRecord]="workOrders?.total || 0"
-    >
-    </app-pagination>
-  </div>
+  <app-pagination
+    aligns="end"
+    [paginationOption]="paginationOption"
+    [currentPage]="page"
+    [recordPerPage]="limit"
+    (changePage)="onPageChange($event)"
+    [totalRecord]="workOrders?.total || 0">
+  </app-pagination>
 </div>
 
 <!-- ========================= -->
@@ -312,23 +124,23 @@
 <!-- ========================= -->
 
 <div id="print-section" *ngIf="selectedOrderForPrint">
-  <div class="p-4 bg-white text-slate-900 font-sans">
+  <div class="p-4 bg-surface text-content font-sans">
     <!-- Header -->
     <div class="print-flex-between border-b-2 border-slate-900 pb-3 mb-4">
       <div>
-        <h1 class="text-xl font-bold uppercase tracking-wide text-slate-900">
+        <h1 class="text-xl font-bold uppercase tracking-wide text-content">
           ใบสั่งซ่อม / WORK ORDER
         </h1>
 
-        <p class="text-xs text-slate-600 mt-0.5">
+        <p class="text-xs text-content-secondary mt-0.5">
           เลขที่ใบสั่งซ่อม:
-          <strong class="text-slate-900">
+          <strong class="text-content">
             {{ selectedOrderForPrint.workOrderNo }}
           </strong>
         </p>
       </div>
 
-      <div class="text-right text-xs text-slate-600">
+      <div class="text-right text-xs text-content-secondary">
         <p>
           วันที่พิมพ์:
           {{ currentDate | date: "dd/MM/yyyy HH:mm" }}
@@ -336,7 +148,7 @@
 
         <p>
           สถานะ:
-          <strong class="text-slate-900">
+          <strong class="text-content">
             {{ selectedOrderForPrint.status }}
           </strong>
         </p>
@@ -345,20 +157,20 @@
 
     <!-- Customer & Vehicle -->
     <div
-      class="print-grid-2 mb-4 bg-slate-50 p-3.5 rounded-lg border border-slate-200"
+      class="print-grid-2 mb-4 bg-surface-muted p-3.5 rounded-lg border border-line"
     >
       <div>
         <span
-          class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1"
+          class="text-2xs font-bold text-content-muted uppercase tracking-wider block mb-1"
         >
           ข้อมูลลูกค้า
         </span>
 
-        <p class="text-xs font-bold text-slate-800">
+        <p class="text-xs font-bold text-content">
           {{ selectedOrderForPrint.customer?.name || '-' }}
         </p>
 
-        <p class="text-xs text-slate-600 mt-0.5">
+        <p class="text-xs text-content-secondary mt-0.5">
           เบอร์โทรศัพท์:
           {{ selectedOrderForPrint.customer?.phone || '-' }}
         </p>
@@ -366,24 +178,24 @@
 
       <div>
         <span
-          class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1"
+          class="text-2xs font-bold text-content-muted uppercase tracking-wider block mb-1"
         >
           ข้อมูลรถยนต์
         </span>
 
-        <p class="text-xs font-bold text-slate-800">
+        <p class="text-xs font-bold text-content">
           รุ่น:
           {{ selectedOrderForPrint.vehicle?.vehicle?.model || '-' }}
         </p>
 
-        <p class="text-xs text-slate-600 mt-0.5">
+        <p class="text-xs text-content-secondary mt-0.5">
           ทะเบียน:
-          <strong class="text-slate-900">
+          <strong class="text-content">
             {{ selectedOrderForPrint.vehicle?.licensePlate || '-' }}
           </strong>
         </p>
 
-        <p class="text-xs text-slate-500 font-mono mt-0.5">
+        <p class="text-xs text-content-muted font-mono mt-0.5">
           VIN:
           {{ selectedOrderForPrint.vehicle?.vin || '-' }}
         </p>
@@ -393,19 +205,19 @@
     <!-- Task List -->
     <div class="mb-6">
       <span
-        class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2"
+        class="text-2xs font-bold text-content-muted uppercase tracking-wider block mb-2"
       >
         รายการงานที่ต้องทำ (TASK LIST)
       </span>
 
       <table class="print-table text-xs text-left">
         <thead>
-          <tr class="border-b-2 border-slate-300 bg-slate-100">
-            <th style="width: 10%" class="font-bold text-slate-700">#</th>
+          <tr class="border-b-2 border-line-strong bg-surface-muted">
+            <th style="width: 10%" class="font-bold text-content-secondary">#</th>
 
-            <th style="width: 65%" class="font-bold text-slate-700">รายการ</th>
+            <th style="width: 65%" class="font-bold text-content-secondary">รายการ</th>
 
-            <th style="width: 25%" class="font-bold text-slate-700 text-center">
+            <th style="width: 25%" class="font-bold text-content-secondary text-center">
               สถานะ
             </th>
           </tr>
@@ -414,17 +226,17 @@
         <tbody>
           <tr
             *ngFor="let task of selectedOrderForPrint.complaints; let i = index"
-            class="border-b border-slate-200"
+            class="border-b border-line"
           >
-            <td class="font-mono text-slate-500">
+            <td class="font-mono text-content-muted">
               {{ i + 1 }}
             </td>
 
-            <td class="text-slate-800">
+            <td class="text-content">
               {{ task.title }}
             </td>
 
-            <td class="text-center font-bold text-slate-500">
+            <td class="text-center font-bold text-content-muted">
               รับเรื่องแล้ว
             </td>
           </tr>
@@ -434,14 +246,14 @@
 
     <!-- Signatures -->
     <div
-      class="print-grid-2 mt-12 pt-4 border-t border-slate-200 text-center text-xs"
+      class="print-grid-2 mt-12 pt-4 border-t border-line text-center text-xs"
     >
       <div>
         <div
           class="border-b border-dashed border-slate-400 h-10 mb-2 w-3/4 mx-auto"
         ></div>
 
-        <p class="font-semibold text-slate-700">ลงชื่อช่างผู้รับผิดชอบ</p>
+        <p class="font-semibold text-content-secondary">ลงชื่อช่างผู้รับผิดชอบ</p>
       </div>
 
       <div>
@@ -449,7 +261,7 @@
           class="border-b border-dashed border-slate-400 h-10 mb-2 w-3/4 mx-auto"
         ></div>
 
-        <p class="font-semibold text-slate-700">ลงชื่อลูกค้าผู้รับรถ</p>
+        <p class="font-semibold text-content-secondary">ลงชื่อลูกค้าผู้รับรถ</p>
       </div>
     </div>
   </div>
