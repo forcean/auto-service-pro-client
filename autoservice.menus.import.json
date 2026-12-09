@@ -1,0 +1,410 @@
+[
+  {
+    "_id": {
+      "$oid": "6a2634e7a06c84b3c063f228"
+    },
+    "seq": 1,
+    "key": "view:home",
+    "displayName": "Home",
+    "icon": "/iconHome.svg",
+    "endpoint": "/landing",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "fffd9ae16ef036307e2cd3d4"
+    },
+    "seq": 2,
+    "key": "platform-status",
+    "displayName": "สถานะแพลตฟอร์ม",
+    "icon": "/iconDashboard.svg",
+    "endpoint": "/corporate-admin/platform-status",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "278cbfbd21b40d6b28ecd19e"
+    },
+    "seq": 3,
+    "key": "view:work-orders",
+    "displayName": "Repair Management",
+    "icon": "/iconRepair.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "c083d637dc7d4be606c71ba2"
+    },
+    "seq": 1,
+    "key": "view:work-orders",
+    "displayName": "Repair Notifications",
+    "icon": "",
+    "endpoint": "/repair/work-orders",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "278cbfbd21b40d6b28ecd19e"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "333f6bdd85a6138b12a2d7b4"
+    },
+    "seq": 2,
+    "key": "view:quotations",
+    "displayName": "Quotations",
+    "icon": "",
+    "endpoint": "/repair/quotation",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "278cbfbd21b40d6b28ecd19e"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "3d64723ecfcbe2c398f3b3ba"
+    },
+    "seq": 3,
+    "key": "view:quotations",
+    "displayName": "Presets",
+    "icon": "",
+    "endpoint": "/repair/presets",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "278cbfbd21b40d6b28ecd19e"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "a45aaf3e172f1567f4be30c6"
+    },
+    "seq": 4,
+    "key": "view:tasks",
+    "displayName": "Work Management",
+    "icon": "/iconRepair.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "6321bc4575a7ed140d4d5454"
+    },
+    "seq": 1,
+    "key": "menu:team-assignment",
+    "displayName": "Team Assignment",
+    "icon": "",
+    "endpoint": "/repair/team-assignment",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "a45aaf3e172f1567f4be30c6"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "afa554dd34cab8a5b9c14d70"
+    },
+    "seq": 2,
+    "key": "view:tasks",
+    "displayName": "My Assignment",
+    "icon": "",
+    "endpoint": "/repair/my-assignment",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "a45aaf3e172f1567f4be30c6"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    },
+    "seq": 5,
+    "key": "view:list-products",
+    "displayName": "Stock Management",
+    "icon": "/iconStock.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "818aad97dc3c148c7f773a49"
+    },
+    "seq": 1,
+    "key": "view:list-products",
+    "displayName": "All Products",
+    "icon": "",
+    "endpoint": "/product/list",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "98156124264381b152c64c54"
+    },
+    "seq": 2,
+    "key": "view:issue",
+    "displayName": "Part Issue Queue",
+    "icon": "",
+    "endpoint": "/stock/part-issues",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "521547ff6ea36e77e339b2ec"
+    },
+    "seq": 2,
+    "key": "view:stock-detail",
+    "displayName": "Parts Transactions",
+    "icon": "",
+    "endpoint": "/stock/part-transaction",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6af8a9ba4d87635d7fc12799"
+    },
+    "seq": 4,
+    "key": "view:stock-detail",
+    "displayName": "Notifications",
+    "icon": "",
+    "endpoint": "/stock/notifications",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "9e124665b23fac0f83374e72"
+    },
+    "seq": 4,
+    "key": "create:product",
+    "displayName": "Type Brand",
+    "icon": "",
+    "endpoint": "/stock/type-brand",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "d106de4faedca5434ff88012"
+    },
+    "seq": 7,
+    "key": "view:customer-vehicle",
+    "displayName": "Vehicle Management",
+    "icon": "/iconVehicle.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "301a732e08ff98397ecc1478"
+    },
+    "seq": 1,
+    "key": "view:customer-vehicle",
+    "displayName": "Vehicle List",
+    "icon": "",
+    "endpoint": "/vehicle",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "d106de4faedca5434ff88012"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "363a3e901290cc9417c68ab0"
+    },
+    "seq": 3,
+    "key": "create-vehicle",
+    "displayName": "Catalog",
+    "icon": "",
+    "endpoint": "/vehicle/catalog",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "d106de4faedca5434ff88012"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a264b38a06c84b3c063f278"
+    },
+    "seq": 8,
+    "key": "view:list-users",
+    "displayName": "User Management",
+    "icon": "/iconUser.svg",
+    "endpoint": "/corporate-admin/account",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "60976f26441fb71863f7fd90"
+    },
+    "seq": 9,
+    "key": "view:invoices",
+    "displayName": "Billing",
+    "icon": "/iconBill.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "e2ca21cbad57f56de2f65070"
+    },
+    "seq": 1,
+    "key": "view:invoices",
+    "displayName": "Invoices",
+    "icon": "",
+    "endpoint": "/billing",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "60976f26441fb71863f7fd90"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "2d93bbacd69d4a09c5feeb71"
+    },
+    "seq": 2,
+    "key": "view:invoices",
+    "displayName": "Payments",
+    "icon": "",
+    "endpoint": "/billing/payment",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "60976f26441fb71863f7fd90"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "b09d591d91b45097e42ba115"
+    },
+    "seq": 11,
+    "key": "view:operations",
+    "displayName": "Operations",
+    "icon": "/iconDashboard.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "1a019e9531d87156514b3153"
+    },
+    "seq": 1,
+    "key": "view:operations-daily",
+    "displayName": "รายงานประจำวัน",
+    "icon": "",
+    "endpoint": "/operations",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "b09d591d91b45097e42ba115"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "d64eb2145bd1dd61cea3a09f"
+    },
+    "seq": 6,
+    "key": "purchase-orders",
+    "displayName": "ใบสั่งซื้อสินค้า",
+    "icon": "/iconDashboard.svg",
+    "endpoint": "/stock/purchase-orders",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "7dd1aaf43e524dd4bc1ad189"
+    },
+    "seq": 5,
+    "key": "stock-counts",
+    "displayName": "การนับสต็อก",
+    "icon": "",
+    "endpoint": "/stock/stock-counts",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "1b01f55e1196ad5a1bc580a1"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6223f5799dd3e9efd91d9465"
+    },
+    "seq": 3,
+    "key": "accounting-ledger",
+    "displayName": "บัญชีและการเงิน",
+    "icon": "",
+    "endpoint": "/billing/accounting",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "60976f26441fb71863f7fd90"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "76613750c6ae5d247098a011"
+    },
+    "seq": 12,
+    "key": "view:executive-report",
+    "displayName": "ศูนย์ควบคุม",
+    "icon": "/iconDashboard.svg",
+    "endpoint": "",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "ae7ff6cda1d1ecc422716934"
+    },
+    "seq": 1,
+    "key": "view:executive-report",
+    "displayName": "ภาพรวมผู้บริหาร",
+    "icon": "",
+    "endpoint": "/operations/control-center",
+    "activeFlag": true,
+    "parentId": {
+      "$oid": "76613750c6ae5d247098a011"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "5f23b0c9a2d74e73bd14c580"
+    },
+    "seq": 13,
+    "key": "view:customer-crm",
+    "displayName": "Customer CRM",
+    "icon": "/iconUser.svg",
+    "endpoint": "/customers",
+    "activeFlag": true,
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "f4cb32e16cdd4eb091b455e8"
+    },
+    "seq": 14,
+    "key": "view:warranty-claims",
+    "displayName": "Warranty & Claims",
+    "icon": "/iconRepair.svg",
+    "endpoint": "/warranty",
+    "activeFlag": true,
+    "parentId": null
+  }
+]
