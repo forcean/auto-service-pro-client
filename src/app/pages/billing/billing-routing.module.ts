@@ -18,6 +18,10 @@ const routes: Routes = [
     path: 'accounting', component: AccountingWorkspaceComponent,
     data: { permission: 'accounting-ledger' },
   },
+  // {
+  //   path: 'accounting', component: AccountingWorkspaceComponent,
+  //   data: { permission: 'accounting-ledger' },
+  // },
 ];
 
 @NgModule({
