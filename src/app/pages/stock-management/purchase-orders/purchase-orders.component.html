@@ -1,0 +1,178 @@
+<div class="ds-page">
+  <app-page-header title="ใบสั่งซื้อสินค้า" subtitle="STC สร้างใบสั่งซื้อ · ADM/MNG อนุมัติ · STC รับสินค้าเข้าคลัง">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">Stock procurement</p>
+  </app-page-header>
+
+  <section class="card p-5">
+    <div class="sticky top-0 z-10 -mx-5 -mt-5 mb-4 space-y-3 rounded-t-2xl border-b bg-surface p-4 backdrop-blur sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold">รายการใบสั่งซื้อ</h2>
+          <p class="text-sm text-content-muted">{{ total | number }} รายการ · หน้า {{ page }} / {{ totalPages || 1 }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-secondary" (click)="openLeadTimeModal()">Lead Time</button>
+          <button *ngIf="canCreate" type="button" class="btn btn-secondary" (click)="openSupplierModal()">เพิ่ม Supplier</button>
+          <button *ngIf="canCreate" type="button" class="btn btn-primary" (click)="openCreateOrderModal()">สร้าง PO</button>
+          <button type="button" class="btn btn-secondary" [disabled]="loading" (click)="reload()">{{ loading ? 'กำลังโหลด…' : 'รีเฟรช' }}</button>
+        </div>
+      </div>
+      <p *ngIf="errorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{{ errorMessage }}</p>
+      <p *ngIf="successMessage" role="status" class="rounded-control border border-success/30 bg-success-soft p-3 text-sm text-success">{{ successMessage }}</p>
+      <div class="grid gap-2 md:grid-cols-[minmax(0,1fr)_180px_220px_auto]">
+        <input class="input" [(ngModel)]="orderSearch" (keyup.enter)="applyOrderFilters()" placeholder="ค้นหาเลขที่ PO / SKU / รายการ">
+        <custom-select class="block w-full" [(ngModel)]="orderStatus" (ngModelChange)="applyOrderFilters()" placeholder="ทุกสถานะ">
+          <custom-option value="">ทุกสถานะ</custom-option>
+          <custom-option value="PENDING_APPROVAL">รออนุมัติ</custom-option>
+          <custom-option value="APPROVED">อนุมัติแล้ว</custom-option>
+          <custom-option value="PARTIALLY_RECEIVED">รับบางส่วน</custom-option>
+          <custom-option value="RECEIVED">รับครบแล้ว</custom-option>
+          <custom-option value="REJECTED">ปฏิเสธ</custom-option>
+        </custom-select>
+        <custom-select class="block w-full" [(ngModel)]="orderSupplierId" (ngModelChange)="applyOrderFilters()" placeholder="ทุก Supplier">
+          <custom-option value="">ทุก Supplier</custom-option>
+          <custom-option *ngFor="let supplier of suppliers" [value]="supplier._id">{{ supplier.name }}</custom-option>
+        </custom-select>
+        <button type="button" class="btn btn-secondary" (click)="applyOrderFilters()">ค้นหา</button>
+      </div>
+    </div>
+    <p *ngIf="loading" class="text-content-muted">กำลังโหลด…</p>
+    <p *ngIf="!loading && !orders.length" class="text-content-muted">ยังไม่มีใบสั่งซื้อ</p>
+    <article *ngFor="let order of orders" class="mb-4 rounded-card border border-line p-4">
+      <div class="flex flex-wrap justify-between gap-2">
+        <div>
+          <strong class="font-mono text-content">{{ order.poNo }}</strong>
+          <p class="text-sm text-content-secondary">{{ supplierNameFor(order) }} · {{ order.createdAt | date:'dd/MM/yyyy' }}</p>
+        </div>
+        <span class="badge self-start" [ngClass]="statusTone(order.status)">{{ statusLabel(order.status) }}</span>
+      </div>
+      <p class="mt-2 text-sm">มูลค่า {{ order.subtotal | number:'1.2-2' }} บาท</p>
+      <p *ngIf="canPay" class="mt-1 text-sm">เจ้าหนี้จากสินค้าที่รับแล้วคงเหลือ {{ remainingPayable(order) | number:'1.2-2' }} บาท</p>
+      <p *ngIf="order.rejectionReason" class="mt-1 text-sm text-danger">เหตุผล: {{ order.rejectionReason }}</p>
+      <div *ngFor="let item of order.items" class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+        <div class="min-w-0"><span>{{ item.sku }} · {{ item.description }} · รับแล้ว {{ item.receivedQuantity }}/{{ item.quantity }}</span><p *ngIf="receiptAllocationsFor(order, item.productId).length" class="mt-1 text-xs text-info">จัดสรรแล้ว: <span *ngFor="let allocation of receiptAllocationsFor(order, item.productId); let last = last">{{ allocation.workOrderNo || allocation.issueNo }}<span *ngIf="allocation.taskNo"> / {{ allocation.taskNo }}</span> {{ allocation.quantity }} ชิ้น · {{ allocation.receivedAt | date:'dd/MM/yyyy' }}<span *ngIf="!last">, </span></span></p></div>
+        <button *ngIf="canCreate && (order.status === 'APPROVED' || order.status === 'PARTIALLY_RECEIVED') && item.receivedQuantity < item.quantity"
+          type="button" class="btn btn-primary" [disabled]="isLoadingAllocatableIssues" (click)="receive(order, item)">รับสินค้า</button>
+      </div>
+      <div *ngIf="canApprove && order.status === 'PENDING_APPROVAL'" class="mt-4 flex gap-2">
+        <button type="button" class="btn btn-primary" (click)="approve(order)">อนุมัติ</button>
+        <button type="button" class="btn btn-danger-ghost" (click)="openRejectModal(order)">ปฏิเสธ</button>
+      </div>
+      <button *ngIf="canPay && remainingPayable(order) > 0" type="button"
+        class="btn btn-primary mt-4" (click)="openPaymentModal(order)">บันทึกจ่าย Supplier</button>
+    </article>
+    <div *ngIf="!loading && total > 0" class="mt-4 border-t pt-2">
+      <app-pagination
+        aligns="end"
+        [paginationOption]="paginationOption"
+        [currentPage]="page"
+        [recordPerPage]="pageSize"
+        [totalRecord]="total"
+        (changePage)="onOrderPageChange($event)">
+      </app-pagination>
+    </div>
+  </section>
+</div>
+
+<div *ngIf="activeModal" class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-overlay/60 p-3 backdrop-blur-[2px] sm:p-6" (click)="closeActionModal()" (keydown.escape)="!isSubmitting && closeActionModal()">
+  <section *ngIf="activeModal === 'create'" role="dialog" aria-modal="true" aria-labelledby="create-po-title" class="my-auto max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-dialog border border-line bg-surface-elevated shadow-overlay animate-dialog-in" (click)="$event.stopPropagation()">
+    <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b bg-surface p-5 backdrop-blur sm:p-6">
+      <div><h2 id="create-po-title" class="text-xl font-bold text-content">สร้างใบสั่งซื้อ</h2><p class="mt-1 text-sm text-content-muted">เลือก Supplier เพิ่มสินค้า แล้วส่งให้ ADM/MNG อนุมัติ</p></div>
+      <button type="button" aria-label="ปิด" [disabled]="isSubmitting" (click)="closeActionModal()" class="btn btn-ghost btn-icon btn-sm"><lucide-icon name="x" class="h-4 w-4" aria-hidden="true"></lucide-icon></button>
+    </header>
+    <form class="space-y-4 p-5 sm:p-6" (ngSubmit)="create()">
+      <p *ngIf="modalErrorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{{ modalErrorMessage }}</p>
+      <label class="block text-sm font-medium text-content-secondary">Supplier
+        <custom-select class="mt-1 block w-full" name="supplierId" [(ngModel)]="supplierId" required placeholder="เลือก Supplier">
+          <custom-option value="">เลือก Supplier</custom-option>
+          <custom-option *ngFor="let supplier of suppliers" [value]="supplier._id">{{ supplier.name }}{{ supplier.phone ? ' · ' + supplier.phone : '' }}</custom-option>
+        </custom-select>
+      </label>
+      <div *ngIf="selectedSupplier as supplier" class="rounded-lg bg-surface-muted p-3 text-sm text-content-secondary">
+        <p *ngIf="supplier.contactName">ผู้ติดต่อ: {{ supplier.contactName }}</p><p *ngIf="supplier.phone">โทรศัพท์: {{ supplier.phone }}</p>
+        <p *ngIf="supplier.email">อีเมล: {{ supplier.email }}</p><p *ngIf="supplier.taxId">เลขผู้เสียภาษี: {{ supplier.taxId }}</p><p *ngIf="supplier.address">ที่อยู่: {{ supplier.address }}</p>
+      </div>
+      <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <label class="block text-sm font-medium text-content-secondary">ค้นหาสินค้า
+          <input class="input mt-1" name="productSearch" [(ngModel)]="productSearch" (keydown.enter)="$event.preventDefault(); searchProducts()" placeholder="ค้นหา SKU หรือชื่อสินค้า">
+        </label>
+        <button type="button" class="btn btn-secondary self-end" [disabled]="productSearchLoading" (click)="searchProducts()">{{ productSearchLoading ? 'กำลังค้นหา…' : 'ค้นหา' }}</button>
+      </div>
+      <label class="block text-sm font-medium text-content-secondary">สินค้า
+        <custom-select class="mt-1 block w-full" name="productId" [(ngModel)]="productId" placeholder="เลือกสินค้า">
+          <custom-option value="">เลือกสินค้า</custom-option><custom-option *ngFor="let product of products" [value]="product.id">{{ product.sku }} · {{ product.name }}</custom-option>
+        </custom-select>
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block text-sm font-medium text-content-secondary">จำนวน<input class="input mt-1" type="number" min="1" step="1" name="quantity" [(ngModel)]="quantity"></label>
+        <label class="block text-sm font-medium text-content-secondary">ต้นทุนต่อหน่วย<input class="input mt-1" type="number" min="0" step="0.01" name="unitCost" [(ngModel)]="unitCost"></label>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="addItem()">เพิ่มสินค้าใน PO</button>
+      <div *ngIf="items.length" class="space-y-2 rounded-lg bg-surface-muted p-3 text-sm">
+        <div *ngFor="let item of items; let i = index" class="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0 last:pb-0">
+          <span>{{ item.sku }} · {{ item.quantity }} × {{ item.unitCost | number:'1.2-2' }} บาท</span><button type="button" class="btn-link text-danger" (click)="removeItem(i)">ลบ</button>
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm font-medium text-content-secondary">วันที่คาดว่าจะได้รับ<input class="input mt-1" type="date" name="expectedDate" [(ngModel)]="expectedDate"></label>
+        <label class="block text-sm font-medium text-content-secondary">หมายเหตุ<textarea class="textarea mt-1" rows="2" name="note" [(ngModel)]="note"></textarea></label>
+      </div>
+      <footer class="sticky bottom-0 -mx-5 -mb-5 flex justify-end gap-2 border-t bg-surface p-4 backdrop-blur sm:-mx-6 sm:-mb-6 sm:p-5">
+        <button type="button" class="btn btn-secondary" [disabled]="isSubmitting" (click)="closeActionModal()">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || !supplierId || !items.length">{{ isSubmitting ? 'กำลังส่ง…' : 'ส่งขออนุมัติ' }}</button>
+      </footer>
+    </form>
+  </section>
+
+  <section *ngIf="activeModal === 'supplier'" role="dialog" aria-modal="true" aria-labelledby="supplier-title" class="my-auto max-h-[94vh] w-full max-w-xl overflow-y-auto rounded-dialog border border-line bg-surface-elevated shadow-overlay animate-dialog-in" (click)="$event.stopPropagation()">
+    <header class="flex items-start justify-between gap-4 border-b p-5 sm:p-6">
+      <div><h2 id="supplier-title" class="text-xl font-bold text-content">เพิ่ม Supplier</h2><p class="mt-1 text-sm text-content-muted">บันทึกข้อมูลติดต่อเพื่อเลือกใช้ในใบสั่งซื้อ</p></div>
+      <button type="button" aria-label="ปิด" [disabled]="isSubmitting" (click)="closeActionModal()" class="btn btn-ghost btn-icon btn-sm"><lucide-icon name="x" class="h-4 w-4" aria-hidden="true"></lucide-icon></button>
+    </header>
+    <form class="space-y-4 p-5 sm:p-6" (ngSubmit)="addSupplier()">
+      <p *ngIf="modalErrorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{{ modalErrorMessage }}</p>
+      <label class="block text-sm font-medium text-content-secondary">ชื่อ Supplier <span class="text-danger">*</span><input class="input mt-1" name="supplierName" [(ngModel)]="supplierName" required maxlength="200"></label>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="block text-sm font-medium text-content-secondary">เลขประจำตัวผู้เสียภาษี<input class="input mt-1" name="supplierTaxId" [(ngModel)]="supplierTaxId" maxlength="20"></label>
+        <label class="block text-sm font-medium text-content-secondary">ผู้ติดต่อ<input class="input mt-1" name="supplierContact" [(ngModel)]="supplierContact"></label>
+        <label class="block text-sm font-medium text-content-secondary">โทรศัพท์<input class="input mt-1" name="supplierPhone" [(ngModel)]="supplierPhone"></label>
+        <label class="block text-sm font-medium text-content-secondary">อีเมล<input class="input mt-1" type="email" name="supplierEmail" [(ngModel)]="supplierEmail"></label>
+      </div>
+      <label class="block text-sm font-medium text-content-secondary">ที่อยู่<textarea class="textarea mt-1" rows="3" name="supplierAddress" [(ngModel)]="supplierAddress" maxlength="500"></textarea></label>
+      <footer class="flex justify-end gap-2 border-t pt-4">
+        <button type="button" class="btn btn-secondary" [disabled]="isSubmitting" (click)="closeActionModal()">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || !supplierName.trim()">{{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึก Supplier' }}</button>
+      </footer>
+    </form>
+  </section>
+
+  <section *ngIf="activeModal === 'reject'" role="dialog" aria-modal="true" aria-labelledby="reject-title" class="my-auto w-full max-w-lg rounded-dialog border border-line bg-surface-elevated shadow-overlay animate-dialog-in" (click)="$event.stopPropagation()">
+    <header class="flex items-start justify-between gap-4 border-b p-5"><div><h2 id="reject-title" class="text-lg font-bold">ปฏิเสธใบสั่งซื้อ</h2><p class="mt-1 text-sm text-content-muted">{{ selectedOrder?.poNo }} · {{ selectedOrder ? supplierNameFor(selectedOrder) : '' }}</p></div><button type="button" aria-label="ปิด" [disabled]="isSubmitting" (click)="closeActionModal()" class="btn btn-ghost btn-icon btn-sm"><lucide-icon name="x" class="h-4 w-4" aria-hidden="true"></lucide-icon></button></header>
+    <div class="space-y-4 p-5"><p *ngIf="modalErrorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{{ modalErrorMessage }}</p><label class="block text-sm font-medium">เหตุผลที่ปฏิเสธ <span class="text-danger">*</span><textarea class="textarea mt-1" rows="4" name="rejectionReason" [(ngModel)]="rejectionReason" maxlength="500" placeholder="ระบุเหตุผลให้ผู้ขอซื้อทราบ"></textarea></label><footer class="flex justify-end gap-2 border-t pt-4"><button type="button" class="btn btn-secondary" [disabled]="isSubmitting" (click)="closeActionModal()">ยกเลิก</button><button type="button" class="btn btn-danger" [disabled]="isSubmitting || !rejectionReason.trim()" (click)="confirmReject()">{{ isSubmitting ? 'กำลังบันทึก…' : 'ยืนยันปฏิเสธ' }}</button></footer></div>
+  </section>
+
+  <section *ngIf="activeModal === 'payment'" role="dialog" aria-modal="true" aria-labelledby="payment-title" class="my-auto w-full max-w-lg rounded-dialog border border-line bg-surface-elevated shadow-overlay animate-dialog-in" (click)="$event.stopPropagation()">
+    <header class="flex items-start justify-between gap-4 border-b p-5"><div><h2 id="payment-title" class="text-lg font-bold">บันทึกจ่าย Supplier</h2><p class="mt-1 text-sm text-content-muted">{{ selectedOrder?.poNo }} · ยอดค้าง {{ selectedOrder ? (remainingPayable(selectedOrder) | number:'1.2-2') : '0.00' }} บาท</p></div><button type="button" aria-label="ปิด" [disabled]="isSubmitting" (click)="closeActionModal()" class="btn btn-ghost btn-icon btn-sm"><lucide-icon name="x" class="h-4 w-4" aria-hidden="true"></lucide-icon></button></header>
+    <div class="space-y-4 p-5"><p *ngIf="modalErrorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{{ modalErrorMessage }}</p><label class="block text-sm font-medium">จำนวนเงิน<input class="input mt-1" type="number" min="0.01" [max]="selectedOrder ? remainingPayable(selectedOrder) : 0" step="0.01" name="paymentAmount" [(ngModel)]="paymentAmount"></label><label class="block text-sm font-medium">วิธีจ่าย<custom-select class="mt-1 block w-full" name="paymentMethod" [(ngModel)]="paymentMethod" placeholder="เลือกวิธีจ่าย"><custom-option value="TRANSFER">โอนเงิน</custom-option><custom-option value="CASH">เงินสด</custom-option><custom-option value="CARD">บัตร</custom-option><custom-option value="QR">QR</custom-option><custom-option value="OTHER">อื่น ๆ</custom-option></custom-select></label><footer class="flex justify-end gap-2 border-t pt-4"><button type="button" class="btn btn-secondary" [disabled]="isSubmitting" (click)="closeActionModal()">ยกเลิก</button><button type="button" class="btn btn-primary" [disabled]="isSubmitting || !paymentAmount" (click)="confirmPayment()">{{ isSubmitting ? 'กำลังบันทึก…' : 'บันทึกการจ่าย' }}</button></footer></div>
+  </section>
+
+  <section *ngIf="activeModal === 'lead-time'" role="dialog" aria-modal="true" aria-labelledby="lead-time-title" class="my-auto max-h-[94vh] w-full max-w-6xl overflow-y-auto rounded-dialog border border-line bg-surface-elevated shadow-overlay animate-dialog-in" (click)="$event.stopPropagation()">
+    <header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b bg-surface p-5 backdrop-blur sm:p-6"><div><p class="text-xs font-semibold uppercase tracking-wide text-primary-emphasis">Supplier performance</p><h2 id="lead-time-title" class="mt-1 text-xl font-bold text-content">Lead Time และรายการส่งล่าช้า</h2><p class="mt-1 text-sm text-content-muted">ค่าเฉลี่ย PO ที่รับครบใน 365 วันล่าสุด</p></div><div class="flex gap-2"><button type="button" [disabled]="leadTimeLoading" (click)="refreshLeadTime()" class="btn btn-secondary">{{ leadTimeLoading ? 'กำลังโหลด…' : 'รีเฟรช' }}</button><button type="button" aria-label="ปิด" (click)="closeActionModal()" class="btn btn-ghost btn-icon btn-sm"><lucide-icon name="x" class="h-4 w-4" aria-hidden="true"></lucide-icon></button></div></header>
+    <div class="space-y-5 p-5 sm:p-6">
+      <p *ngIf="leadTimeErrorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{{ leadTimeErrorMessage }}</p><p *ngIf="leadTimeLoading && !leadTimeReport" class="text-sm text-content-muted">กำลังโหลดรายงาน…</p>
+      <ng-container *ngIf="leadTimeReport as report">
+        <div class="grid gap-3 sm:grid-cols-3"><article class="rounded-xl bg-surface-muted p-4"><p class="text-xs text-content-muted">PO รับครบในช่วงรายงาน</p><strong class="mt-1 block text-2xl">{{ report.completedOrders | number }}</strong></article><article class="rounded-xl bg-surface-muted p-4"><p class="text-xs text-content-muted">Supplier ที่มีข้อมูลรับครบ</p><strong class="mt-1 block text-2xl">{{ report.suppliers.length | number }}</strong></article><article class="rounded-xl bg-warning-soft p-4"><p class="text-xs text-warning">PO เลยกำหนดที่ยังรับไม่ครบ</p><strong class="mt-1 block text-2xl text-warning">{{ report.overdueOrders.length | number }}</strong></article></div>
+        <div class="overflow-x-auto rounded-xl border"><table class="w-full min-w-[650px] text-left text-sm"><thead class="ds-thead text-xs uppercase"><tr><th class="p-3">Supplier</th><th class="p-3 text-right">Lead Time เฉลี่ย (วัน)</th><th class="p-3 text-right">PO รับครบ</th><th class="p-3 text-right">ส่งตรงกำหนด</th><th class="p-3 text-right">มีวันกำหนดรับ</th></tr></thead><tbody class="divide-y"><tr *ngFor="let supplier of report.suppliers"><td class="p-3 font-semibold">{{ supplier.supplierName }}</td><td class="p-3 text-right">{{ supplier.averageLeadTimeDays | number:'1.1-1' }}</td><td class="p-3 text-right">{{ supplier.completedOrders | number }}</td><td class="p-3 text-right">{{ supplier.onTimeOrders | number }}</td><td class="p-3 text-right">{{ supplier.expectedDateOrders | number }}</td></tr><tr *ngIf="!report.suppliers.length"><td colspan="5" class="p-5 text-center text-content-muted">ยังไม่มี PO ที่รับครบในช่วง 365 วัน</td></tr></tbody></table></div>
+        <div><h3 class="mb-2 text-sm font-bold text-content">PO เลยกำหนดรับ</h3><div class="overflow-x-auto rounded-xl border"><table class="w-full min-w-[650px] text-left text-sm"><thead class="bg-warning-soft text-xs uppercase text-warning"><tr><th class="p-3">เลขที่ PO</th><th class="p-3">Supplier</th><th class="p-3">กำหนดรับ</th><th class="p-3 text-right">เลยกำหนด (วัน)</th><th class="p-3 text-right">ค้างรับ</th><th class="p-3">สถานะ</th></tr></thead><tbody class="divide-y"><tr *ngFor="let order of report.overdueOrders"><td class="p-3 font-semibold">{{ order.poNo }}</td><td class="p-3">{{ order.supplierName }}</td><td class="p-3">{{ order.expectedDate | date:'dd/MM/yyyy' }}</td><td class="p-3 text-right font-semibold text-danger">{{ order.daysOverdue | number }}</td><td class="p-3 text-right">{{ order.remainingQuantity | number }}</td><td class="p-3">{{ order.status === 'PARTIALLY_RECEIVED' ? 'รับบางส่วน' : 'อนุมัติแล้ว' }}</td></tr><tr *ngIf="!report.overdueOrders.length"><td colspan="6" class="p-5 text-center text-content-muted">ไม่มี PO ที่เลยกำหนดและยังรับไม่ครบ</td></tr></tbody></table></div></div>
+        <p class="text-xs text-content-muted">ข้อมูล ณ {{ report.generatedAt | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+      </ng-container>
+    </div>
+  </section>
+</div>
+
+<app-receive-stock-modal
+  [isSubmitting]="isReceiving"
+  [errorMessage]="receiveErrorMessage"
+  (confirm)="confirmReceive($event)"
+  (closed)="clearPendingReceipt()"
+></app-receive-stock-modal>

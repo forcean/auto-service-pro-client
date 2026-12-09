@@ -1,0 +1,314 @@
+<div class="ds-page">
+  <app-page-header title="บัญชีแยกประเภทและงบการเงิน" subtitle="ตรวจรายการเดบิต/เครดิต งบกำไรขาดทุน งบดุล และปิดงวด">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">General ledger</p>
+  </app-page-header>
+
+  <div class="flex flex-wrap items-end gap-3 card p-5">
+    <label class="text-sm">งวดบัญชี
+      <input class="input ml-2" type="month" [(ngModel)]="period">
+    </label>
+    <button class="btn btn-primary" type="button" (click)="reload()">แสดงข้อมูล</button>
+    <span *ngIf="isClosed" class="badge badge-neutral">ปิดงวดแล้ว</span>
+    <button *ngIf="canClose" class="btn btn-danger-ghost"
+      type="button" (click)="closePeriod()">ปิดงวดนี้</button>
+  </div>
+  <p *ngIf="errorMessage" role="alert" class="rounded-control border border-danger/30 bg-danger-soft p-4 text-danger">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" role="status" class="rounded-control border border-success/30 bg-success-soft p-4 text-success">{{ successMessage }}</p>
+  <p *ngIf="loading" class="text-content-muted">กำลังโหลดบัญชี…</p>
+  <p *ngIf="!isActive && !isAccountant" class="rounded-xl border bg-surface p-4 text-content-secondary">
+    บัญชียังไม่เปิดใช้งาน ผู้จัดการจะดูรายงานได้หลัง ACC ตั้งยอดเปิดบัญชี
+  </p>
+
+  <section *ngIf="isAccountant" class="rounded-card border border-success/35 bg-surface p-5">
+    <h2 class="text-lg font-semibold">ข้อมูลผู้ประกอบการสำหรับใบกำกับภาษี</h2>
+    <p class="mt-1 text-sm text-content-secondary">ข้อมูลนี้จะแสดงในเอกสารที่พิมพ์ กรอกตามชื่อจดทะเบียนและเอกสารภาษีของอู่</p>
+    <form class="mt-4 grid gap-3 sm:grid-cols-2" (ngSubmit)="saveTaxInvoiceProfile()">
+      <label class="text-sm sm:col-span-2">ชื่อผู้ประกอบการตามทะเบียน
+        <input class="input mt-1" name="sellerName" [(ngModel)]="taxInvoiceProfile.sellerName" maxlength="200" required>
+      </label>
+      <label class="text-sm">เลขประจำตัวผู้เสียภาษี 13 หลัก
+        <input class="input mt-1 font-mono" name="sellerTaxId" [(ngModel)]="taxInvoiceProfile.taxId" inputmode="numeric" maxlength="13" required>
+      </label>
+      <label class="text-sm">รหัสสาขา 5 หลัก (สำนักงานใหญ่ใช้ 00000)
+        <input class="input mt-1 font-mono" name="sellerBranchNo" [(ngModel)]="taxInvoiceProfile.branchNo" inputmode="numeric" maxlength="5" required>
+      </label>
+      <label class="text-sm sm:col-span-2">ที่อยู่ตามทะเบียนภาษี
+        <textarea class="textarea mt-1" name="sellerAddress" [(ngModel)]="taxInvoiceProfile.address" maxlength="500" rows="2" required></textarea>
+      </label>
+      <label class="text-sm">โทรศัพท์
+        <input class="input mt-1" name="sellerPhone" [(ngModel)]="taxInvoiceProfile.phone" maxlength="50">
+      </label>
+      <div class="flex items-end sm:justify-end">
+        <button class="btn btn-primary" type="submit" [disabled]="savingTaxInvoiceProfile">
+          {{ savingTaxInvoiceProfile ? 'กำลังบันทึก…' : 'บันทึกข้อมูลผู้ประกอบการ' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section *ngIf="isActive && isAccountant" class="card p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-semibold">ใบสำคัญค่าใช้จ่าย</h2>
+        <p class="mt-1 text-sm text-content-secondary">ACC บันทึกรายจ่ายก่อนส่งให้ MNG อนุมัติ ระบบลงค่าใช้จ่ายและภาษีซื้อเมื่ออนุมัติ ส่วนการจ่ายจะลงลดเจ้าหนี้แยกต่างหาก</p>
+      </div>
+      <span class="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">ต้องอนุมัติโดยผู้จัดการ</span>
+    </div>
+
+    <form class="mt-4 grid gap-3 rounded-xl border border-line bg-surface-muted p-4 md:grid-cols-3" (ngSubmit)="createExpense()">
+      <label class="text-sm">วันที่ค่าใช้จ่าย
+        <input class="input mt-1" type="date" name="expenseDate" [(ngModel)]="expenseDate" required>
+      </label>
+      <label class="text-sm">ผู้รับเงิน / ผู้ขาย
+        <input class="input mt-1" name="expensePayeeName" [(ngModel)]="expensePayeeName" maxlength="150" required>
+      </label>
+      <label class="text-sm">บัญชีค่าใช้จ่าย
+        <select class="select mt-1" name="expenseAccountCode" [(ngModel)]="expenseAccountCode" required>
+          <option value="">เลือกบัญชี</option>
+          <option *ngFor="let account of expenseAccounts" [value]="account.code">{{ account.code }} · {{ account.name }}</option>
+        </select>
+      </label>
+      <label class="text-sm md:col-span-2">รายละเอียด
+        <input class="input mt-1" name="expenseDescription" [(ngModel)]="expenseDescription" maxlength="500" required>
+      </label>
+      <label class="text-sm">จำนวนก่อน VAT
+        <input class="input mt-1 text-right" type="number" name="expenseAmount" min="0.01" step="0.01" [(ngModel)]="expenseAmountBeforeVat" required>
+      </label>
+      <label class="text-sm">เลขที่ใบกำกับจากผู้ขาย
+        <input class="input mt-1" name="supplierInvoiceNo" [(ngModel)]="expenseSupplierInvoiceNo" maxlength="100">
+      </label>
+      <label class="text-sm">เลขอ้างอิงเอกสารประกอบ
+        <input class="input mt-1" name="supportingDocumentRef" [(ngModel)]="expenseSupportingDocumentRef" maxlength="200" placeholder="เลขที่ใบเสร็จ/ที่เก็บเอกสาร">
+      </label>
+      <div class="rounded-lg border bg-surface p-3 text-sm md:col-span-3">
+        <label class="flex items-center gap-2">
+          <input type="checkbox" name="expenseIncludeVat" [(ngModel)]="expenseIncludeVat">
+          คิด VAT 7% เพิ่มจากยอดก่อนภาษี
+        </label>
+        <label *ngIf="!expenseIncludeVat" class="mt-2 block">เหตุผลยกเว้น VAT
+          <input class="input mt-1" name="expenseTaxExemptReason" [(ngModel)]="expenseTaxExemptReason" maxlength="500" required>
+        </label>
+        <div class="mt-3 flex flex-wrap justify-between gap-2 border-t pt-2 text-content-secondary">
+          <span>VAT {{ expenseVatAmount | number:'1.2-2' }} ฿</span>
+          <span class="font-bold text-content">ยอดเจ้าหนี้ {{ expenseNetAmount | number:'1.2-2' }} ฿</span>
+        </div>
+      </div>
+      <div class="md:col-span-3 md:text-right">
+        <button class="btn btn-primary" type="submit" [disabled]="creatingExpense">
+          {{ creatingExpense ? 'กำลังบันทึก…' : 'ส่งใบสำคัญให้ผู้จัดการอนุมัติ' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card p-5" *ngIf="expenses.length || isAccountant || canApproveExpenses">
+    <h2 class="mb-3 text-lg font-semibold">รายการค่าใช้จ่ายและเจ้าหนี้</h2>
+    <p *ngIf="!expenses.length" class="text-sm text-content-muted">ยังไม่มีใบสำคัญค่าใช้จ่าย</p>
+    <div *ngFor="let expense of expenses" class="border-t py-4 first:border-0">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="font-semibold">{{ expense.expenseNo }} · {{ expense.description }}</p>
+          <p class="mt-1 text-sm text-content-muted">{{ expense.payeeName }} · {{ expense.expenseDate | date:'dd/MM/yyyy' }} · {{ expense.expenseAccountCode }}</p>
+          <p *ngIf="expense.supplierInvoiceNo || expense.supportingDocumentRef" class="mt-1 text-xs text-content-muted">เอกสาร: {{ expense.supplierInvoiceNo || '-' }} · อ้างอิง {{ expense.supportingDocumentRef || '-' }}</p>
+        </div>
+        <div class="text-right text-sm">
+          <p>ก่อน VAT ฿{{ expense.amountBeforeVat | number:'1.2-2' }} · VAT ฿{{ expense.vatAmount | number:'1.2-2' }}</p>
+          <p class="font-bold">เจ้าหนี้ ฿{{ expense.netAmount | number:'1.2-2' }} · จ่ายแล้ว ฿{{ expense.paidAmount | number:'1.2-2' }}</p>
+          <p class="mt-1 text-xs text-content-muted">{{ expenseApprovalLabel(expense.approvalStatus) }} · {{ expensePaymentStatusLabel(expense.paymentStatus) }}</p>
+          <p *ngIf="expense.taxExemptReason" class="mt-1 text-xs text-warning">ยกเว้น VAT: {{ expense.taxExemptReason }}</p>
+        </div>
+      </div>
+      <div *ngIf="canApproveExpenses && expense.approvalStatus === 'PENDING' && !isExpenseCreator(expense)" class="mt-3 flex flex-wrap items-end gap-2">
+        <input class="input min-w-56 flex-1" [name]="'expense-reject-' + expense._id" [(ngModel)]="expenseRejectionReasons[expense._id]" placeholder="เหตุผล หากปฏิเสธ">
+        <button type="button" class="btn btn-primary btn-sm" (click)="approveExpense(expense)">อนุมัติ</button>
+        <button type="button" class="btn btn-danger-ghost btn-sm" (click)="rejectExpense(expense)">ปฏิเสธ</button>
+      </div>
+      <div *ngIf="isAccountant && expense.approvalStatus === 'APPROVED' && expense.paymentStatus !== 'PAID'" class="mt-3 grid gap-2 rounded-lg bg-surface-muted p-3 sm:grid-cols-4">
+        <label class="text-xs">จ่ายครั้งนี้ (คงเหลือ ฿{{ (expense.netAmount - expense.paidAmount) | number:'1.2-2' }})
+          <input class="input mt-1" type="number" min="0.01" step="0.01" [max]="expense.netAmount - expense.paidAmount" [name]="'expense-payment-' + expense._id" [(ngModel)]="expensePaymentAmounts[expense._id]">
+        </label>
+        <label class="text-xs">ช่องทาง
+          <select class="select mt-1" name="expensePaymentMethod" [(ngModel)]="expensePaymentMethod">
+            <option *ngFor="let method of expensePaymentMethods" [ngValue]="method">{{ method }}</option>
+          </select>
+        </label>
+        <label class="text-xs">เลขอ้างอิง
+          <input class="input mt-1" [name]="'expense-ref-' + expense._id" [(ngModel)]="expensePaymentReferences[expense._id]">
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm self-end" (click)="payExpense(expense)">บันทึกการจ่าย</button>
+      </div>
+      <div *ngIf="expense.payments.length" class="mt-2 space-y-1 text-xs text-content-muted">
+        <p *ngFor="let payment of expense.payments">{{ payment.paymentNo }} · ฿{{ payment.amount | number:'1.2-2' }} · {{ payment.method }} · {{ payment.paidAt | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section *ngIf="!isActive && isAccountant" class="rounded-card border border-primary/35 bg-primary-soft p-5">
+    <h2 class="text-lg font-semibold">เปิดใช้บัญชีและลงยอดเปิด</h2>
+    <p class="mt-1 text-sm text-content-secondary">บัญชีจะเริ่มบันทึกรายการใหม่ตั้งแต่เวลาที่เปิดใช้ กรอกจำนวนคงเหลือจริงและต้นทุนเฉลี่ยต่อหน่วยของสินค้า ระบบจะคำนวณยอดบัญชีสินค้าคงเหลือให้เอง ส่วนเงินสด ลูกหนี้ หนี้สิน และทุน ให้นำยอด ณ วันเริ่มใช้จากผู้ทำบัญชีหรือเอกสารยอดยกมา</p>
+    <h3 class="mt-5 font-semibold">ยอดยกมาสต็อก</h3>
+    <p *ngIf="!openingStockLines.length" class="mt-2 text-sm text-content-secondary">ไม่มีรายการสต็อกที่ตั้งค่าไว้</p>
+    <div class="mt-2 overflow-x-auto" *ngIf="openingStockLines.length">
+      <table class="w-full min-w-[680px] text-left text-sm">
+        <thead class="ds-thead"><tr><th class="p-2">SKU / สินค้า</th><th class="p-2">จองอยู่</th><th class="p-2">จำนวนจริง</th><th class="p-2">ต้นทุนเฉลี่ย/หน่วย</th></tr></thead>
+        <tbody><tr *ngFor="let item of openingStockLines" class="border-b">
+          <td class="p-2"><span class="font-mono">{{ item.sku }}</span> · {{ item.productName }}</td>
+          <td class="p-2">{{ item.reserved }}</td>
+          <td class="p-2"><input class="input w-28" type="number" [min]="item.reserved" step="1" [name]="'opening-stock-qty-' + item.productId" [(ngModel)]="item.quantity" required></td>
+          <td class="p-2"><input class="input w-36" type="number" [min]="item.quantity > 0 ? 0.01 : 0" step="0.01" [name]="'opening-stock-cost-' + item.productId" [(ngModel)]="item.averageCost" required></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-sm font-semibold">มูลค่าสต็อกที่จะลงบัญชี 1300: {{ openingStockValue | number:'1.2-2' }} ฿</p>
+    <p class="mt-5 font-semibold">ยอดเปิดบัญชีอื่น</p>
+    <p class="mt-1 text-sm text-content-secondary">ใส่ยอดจากเอกสารหรือผู้ทำบัญชี ระบบจะเพิ่มมูลค่าสต็อกในบัญชี 1300 ให้อัตโนมัติ และตรวจให้เดบิตรวมเท่ากับเครดิตรวม</p>
+    <div *ngFor="let line of openingLines; let i = index" class="mt-3 flex flex-wrap items-center gap-2">
+      <select class="select min-w-48 flex-1" [name]="'opening-account-' + i" [(ngModel)]="line.accountCode">
+        <option value="">เลือกบัญชี</option>
+        <option *ngFor="let account of accounts" [value]="account.code" [disabled]="account.code === '1300'">{{ account.code }} · {{ account.name }}</option>
+      </select>
+      <label class="text-sm">เดบิต <input class="input w-28" type="number" min="0" step="0.01" [name]="'opening-debit-' + i" [(ngModel)]="line.debit"></label>
+      <label class="text-sm">เครดิต <input class="input w-28" type="number" min="0" step="0.01" [name]="'opening-credit-' + i" [(ngModel)]="line.credit"></label>
+      <button type="button" class="btn btn-link text-danger" (click)="removeOpeningLine(i)" [disabled]="openingLines.length <= 2">ลบ</button>
+    </div>
+    <div class="mt-4 flex gap-2">
+      <button type="button" class="btn btn-secondary" (click)="addOpeningLine()">เพิ่มบรรทัด</button>
+      <button type="button" class="btn btn-primary" (click)="activate()">เปิดใช้บัญชี</button>
+    </div>
+  </section>
+
+  <section *ngIf="isActive && inventoryReconciliation" class="card p-5">
+    <h2 class="text-lg font-semibold">กระทบยอดสินค้าคงเหลือกับบัญชี 1300</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+      <p>มูลค่าสต็อก: <strong>{{ inventoryReconciliation.stockValue | number:'1.2-2' }} ฿</strong></p>
+      <p>ยอดบัญชีแยกประเภท: <strong>{{ inventoryReconciliation.ledgerValue | number:'1.2-2' }} ฿</strong></p>
+      <p>ส่วนต่าง: <strong [class.text-danger]="!inventoryReconciliation.balanced">{{ inventoryReconciliation.variance | number:'1.2-2' }} ฿</strong></p>
+    </div>
+    <p class="mt-2 text-sm" [class.text-danger]="!inventoryReconciliation.balanced">
+      {{ inventoryReconciliation.balanced ? 'ยอดสต็อกตรงกับบัญชี' : 'ยอดไม่ตรง กรุณาตรวจต้นทุน/การปรับสต็อกและรายการบัญชี' }}
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-3" *ngIf="isActive && income && balance">
+    <article class="card p-5">
+      <p class="text-sm text-content-muted">รายได้งวดนี้</p>
+      <strong class="text-2xl">{{ income.revenue | number:'1.2-2' }} ฿</strong>
+      <p class="mt-2 text-sm">ค่าใช้จ่าย {{ income.expense | number:'1.2-2' }} ฿</p>
+      <p class="font-semibold">กำไรสุทธิ {{ income.netIncome | number:'1.2-2' }} ฿</p>
+    </article>
+    <article class="card p-5">
+      <p class="text-sm text-content-muted">สินทรัพย์ ณ สิ้นงวด</p>
+      <strong class="text-2xl">{{ balance.assetTotal | number:'1.2-2' }} ฿</strong>
+      <p class="mt-2 text-sm">หนี้สิน {{ balance.liabilityTotal | number:'1.2-2' }} ฿</p>
+      <p class="text-sm">ส่วนของเจ้าของรวมกำไรสะสม {{ balance.equityTotal | number:'1.2-2' }} ฿</p>
+      <p [class.text-danger]="!balance.balanced" class="mt-2 font-semibold">{{ balance.balanced ? 'งบดุลสมดุล' : 'งบดุลไม่สมดุล' }}</p>
+    </article>
+    <article class="card p-5">
+      <p class="text-sm text-content-muted">รายการบัญชีในงวด</p>
+      <strong class="text-2xl">{{ entries.length | number }}</strong>
+      <p class="mt-2 text-sm">ปิดงวดแล้วจะลงรายการย้อนหลังในงวดนี้ไม่ได้</p>
+    </article>
+  </section>
+
+  <section class="grid gap-6 lg:grid-cols-2">
+    <article class="card p-5">
+      <h2 class="mb-3 text-lg font-semibold">งบทดลองสะสมถึงสิ้นงวด</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="ds-thead"><tr><th class="p-2">รหัส</th><th class="p-2">บัญชี</th><th class="p-2 text-right">เดบิต</th><th class="p-2 text-right">เครดิต</th></tr></thead>
+          <tbody><tr *ngFor="let line of trial" class="border-b">
+            <td class="p-2">{{ line.code }}</td><td class="p-2">{{ line.name }}</td>
+            <td class="p-2 text-right">{{ line.debit | number:'1.2-2' }}</td>
+            <td class="p-2 text-right">{{ line.credit | number:'1.2-2' }}</td>
+          </tr></tbody>
+        </table>
+      </div>
+    </article>
+    <article class="card p-5">
+      <h2 class="mb-3 text-lg font-semibold">ผังบัญชี</h2>
+      <div class="max-h-80 overflow-auto">
+        <p *ngFor="let account of accounts" class="border-b py-2 text-sm">
+          <span class="font-mono">{{ account.code }}</span> · {{ account.name }} <small class="text-content-muted">{{ account.type }}</small>
+        </p>
+      </div>
+      <form *ngIf="isAccountant && !isClosed" class="mt-4 grid gap-2" (ngSubmit)="createAccount()">
+        <h3 class="font-semibold">เพิ่มบัญชี</h3>
+        <input class="input" name="accountCode" [(ngModel)]="accountCode" placeholder="รหัสบัญชี 4–8 หลัก" required>
+        <input class="input" name="accountName" [(ngModel)]="accountName" placeholder="ชื่อบัญชี" required>
+        <select class="select" name="accountType" [(ngModel)]="accountType">
+          <option value="ASSET">สินทรัพย์</option><option value="LIABILITY">หนี้สิน</option>
+          <option value="EQUITY">ส่วนของเจ้าของ</option><option value="INCOME">รายได้</option><option value="EXPENSE">ค่าใช้จ่าย</option>
+        </select>
+        <button class="btn btn-secondary" type="submit">เพิ่มบัญชี</button>
+      </form>
+    </article>
+  </section>
+
+  <section *ngIf="isActive && income && balance" class="grid gap-6 lg:grid-cols-2">
+    <article class="card p-5">
+      <h2 class="mb-3 text-lg font-semibold">งบกำไรขาดทุน · {{ period }}</h2>
+      <h3 class="font-semibold">รายได้</h3>
+      <p *ngFor="let line of income.income" class="flex justify-between border-b py-2 text-sm">
+        <span>{{ line.code }} · {{ line.name }}</span><span>{{ (line.credit - line.debit) | number:'1.2-2' }}</span>
+      </p>
+      <h3 class="mt-4 font-semibold">ค่าใช้จ่าย</h3>
+      <p *ngFor="let line of income.expenses" class="flex justify-between border-b py-2 text-sm">
+        <span>{{ line.code }} · {{ line.name }}</span><span>{{ (line.debit - line.credit) | number:'1.2-2' }}</span>
+      </p>
+      <p class="mt-4 flex justify-between font-bold"><span>กำไรสุทธิ</span><span>{{ income.netIncome | number:'1.2-2' }}</span></p>
+    </article>
+    <article class="card p-5">
+      <h2 class="mb-3 text-lg font-semibold">งบดุล · สิ้นงวด {{ period }}</h2>
+      <h3 class="font-semibold">สินทรัพย์</h3>
+      <p *ngFor="let line of balance.assets" class="flex justify-between border-b py-2 text-sm">
+        <span>{{ line.code }} · {{ line.name }}</span><span>{{ (line.debit - line.credit) | number:'1.2-2' }}</span>
+      </p>
+      <h3 class="mt-4 font-semibold">หนี้สิน</h3>
+      <p *ngFor="let line of balance.liabilities" class="flex justify-between border-b py-2 text-sm">
+        <span>{{ line.code }} · {{ line.name }}</span><span>{{ (line.credit - line.debit) | number:'1.2-2' }}</span>
+      </p>
+      <h3 class="mt-4 font-semibold">ส่วนของเจ้าของ</h3>
+      <p *ngFor="let line of balance.equity" class="flex justify-between border-b py-2 text-sm">
+        <span>{{ line.code }} · {{ line.name }}</span><span>{{ (line.credit - line.debit) | number:'1.2-2' }}</span>
+      </p>
+      <p class="flex justify-between border-b py-2 text-sm"><span>กำไรสะสม</span><span>{{ balance.retainedEarnings | number:'1.2-2' }}</span></p>
+    </article>
+  </section>
+
+  <section *ngIf="isAccountant && isActive && !isClosed" class="card p-5">
+    <h2 class="mb-3 text-lg font-semibold">บันทึกรายการปรับปรุง</h2>
+    <form class="space-y-3" (ngSubmit)="postJournal()">
+      <div class="flex flex-wrap gap-3">
+        <input class="input" type="date" name="journalDate" [(ngModel)]="journalDate" required>
+        <input class="input min-w-64 flex-1" name="description" [(ngModel)]="description" placeholder="คำอธิบายรายการ" required>
+      </div>
+      <div *ngFor="let line of lines; let i = index" class="flex flex-wrap items-center gap-2">
+        <select class="select min-w-48 flex-1" [name]="'account-' + i" [(ngModel)]="line.accountCode" required>
+          <option value="">เลือกบัญชี</option>
+          <option *ngFor="let account of accounts" [value]="account.code">{{ account.code }} · {{ account.name }}</option>
+        </select>
+        <label class="text-sm">เดบิต <input class="input w-28" type="number" min="0" step="0.01" [name]="'debit-' + i" [(ngModel)]="line.debit"></label>
+        <label class="text-sm">เครดิต <input class="input w-28" type="number" min="0" step="0.01" [name]="'credit-' + i" [(ngModel)]="line.credit"></label>
+        <button type="button" class="btn btn-link text-danger" (click)="removeLine(i)" [disabled]="lines.length <= 2">ลบ</button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-secondary" (click)="addLine()">เพิ่มบรรทัด</button>
+        <button type="submit" class="btn btn-primary">บันทึกรายวัน</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card p-5">
+    <h2 class="mb-3 text-lg font-semibold">สมุดรายวันของงวด</h2>
+    <p *ngIf="!entries.length" class="text-content-muted">ยังไม่มีรายการ</p>
+    <article *ngFor="let entry of entries" class="border-t py-3">
+      <div class="flex flex-wrap justify-between gap-2 text-sm">
+        <strong>{{ entry.description }}</strong>
+        <span>{{ entry.date | date:'dd/MM/yyyy' }} · {{ entry.sourceType }} {{ entry.sourceId }}</span>
+      </div>
+      <p *ngFor="let line of entry.lines" class="ml-2 text-sm text-content-secondary">
+        {{ line.accountCode }} · Dr {{ line.debit | number:'1.2-2' }} · Cr {{ line.credit | number:'1.2-2' }}
+      </p>
+    </article>
+  </section>
+</div>

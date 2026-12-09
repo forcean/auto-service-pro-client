@@ -1,0 +1,104 @@
+<div class="ds-page">
+  <app-page-header title="การนับสต็อก" subtitle="นับสินค้าทั้งคลัง บันทึกยอดจริง และปิดรอบเพื่อปรับยอดพร้อมบันทึก movement">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">Inventory control</p>
+  </app-page-header>
+
+  <p *ngIf="errorMessage" role="alert" class="rounded-xl bg-danger-soft p-4 text-danger">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" role="status" class="rounded-xl bg-success-soft p-4 text-success">{{ successMessage }}</p>
+  <p *ngIf="loading" class="rounded-xl border bg-surface p-4 text-content-secondary">กำลังโหลดข้อมูล…</p>
+
+  <section class="flex flex-wrap items-center justify-between gap-3 card p-5">
+    <div>
+      <h2 class="font-bold text-content">รอบนับปัจจุบัน</h2>
+      <p *ngIf="current" class="mt-1 text-sm text-content-secondary">
+        {{ current.countNo }} · เริ่ม {{ current.startedAt | date:'dd/MM/yyyy HH:mm' }} · บันทึกแล้ว {{ countedItems | number }}/{{ current.itemCount | number }} รายการ
+      </p>
+      <p *ngIf="!current && !loading" class="mt-1 text-sm text-content-muted">ยังไม่มีรอบนับที่เปิดอยู่</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" (click)="reload()" [disabled]="loading" class="btn btn-secondary">รีเฟรช</button>
+      <button *ngIf="canManage && !current" type="button" (click)="start()" class="btn btn-primary">เริ่มนับทั้งคลัง</button>
+      <button *ngIf="canManage && current" type="button" (click)="cancel()" class="btn btn-danger-ghost">ยกเลิกรอบ</button>
+    </div>
+  </section>
+
+  <section *ngIf="current as count" class="space-y-4 card p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-content">รายการสินค้า · {{ count.itemCount | number }} รายการ</h2>
+        <p class="text-sm text-content-muted">ยอดระบบเป็น snapshot ตอนเริ่มนับ ส่วนการเคลื่อนไหวระหว่างนับจะถูกนำมาคำนวณตอนปิดรอบ</p>
+      </div>
+      <button *ngIf="canManage" type="button" (click)="complete()" [disabled]="countedItems !== count.items.length" class="btn btn-primary">
+        ปิดรอบและปรับยอด
+      </button>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border">
+      <table class="w-full min-w-[900px] text-left text-sm">
+        <thead class="ds-thead text-xs uppercase">
+          <tr><th class="p-3">สินค้า</th><th class="p-3 text-right">ยอดระบบ</th><th class="p-3">ยอดนับจริง</th><th class="p-3">หมายเหตุ</th><th class="p-3">สถานะ</th><th class="p-3">ดำเนินการ</th></tr>
+        </thead>
+        <tbody class="divide-y">
+          <tr *ngFor="let item of count.items">
+            <td class="p-3"><strong class="block text-content">{{ item.sku }}</strong><span class="text-xs text-content-muted">{{ item.productName }}</span></td>
+            <td class="p-3 text-right font-semibold">{{ item.systemQuantity | number }}</td>
+            <td class="p-3">
+              <input *ngIf="canManage" class="input w-32 text-right" type="number" min="0" step="1" [name]="'count-' + item.productId" [(ngModel)]="quantities[item.productId]" [disabled]="!!item.countedAt && savingProductId === item.productId" aria-label="ยอดนับจริง">
+              <span *ngIf="!canManage">{{ item.actualQuantity ?? 'ยังไม่นับ' }}</span>
+            </td>
+            <td class="p-3"><input *ngIf="canManage" class="input w-48" [name]="'remark-' + item.productId" [(ngModel)]="remarks[item.productId]" maxlength="500" placeholder="หมายเหตุ (ถ้ามี)"></td>
+            <td class="p-3">
+              <span *ngIf="item.countedAt" class="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">นับแล้ว · {{ item.countedAt | date:'HH:mm' }}</span>
+              <span *ngIf="!item.countedAt" class="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning">รอนับ</span>
+            </td>
+            <td class="p-3">
+              <div *ngIf="canManage" class="flex gap-2">
+                <button type="button" (click)="save(item)" [disabled]="savingProductId === item.productId" class="btn btn-primary btn-sm">{{ savingProductId === item.productId ? 'กำลังบันทึก…' : 'บันทึก' }}</button>
+                <button *ngIf="item.countedAt" type="button" (click)="clear(item)" class="btn btn-secondary btn-sm">ล้าง</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="!count.items.length"><td colspan="6" class="p-8 text-center text-content-muted">ไม่มีรายการสินค้าในรอบนี้</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-4 card p-5">
+    <div>
+      <h2 class="text-lg font-bold text-content">ประวัติรอบนับ</h2>
+      <p class="text-sm text-content-muted">แสดง 10 รอบล่าสุดที่ปิดหรือยกเลิกแล้ว</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[720px] text-left text-sm">
+        <thead class="ds-thead text-xs uppercase"><tr><th class="p-3">เลขที่รอบ</th><th class="p-3">สถานะ</th><th class="p-3 text-right">จำนวนสินค้า</th><th class="p-3">เริ่มเมื่อ</th><th class="p-3">สิ้นสุด</th><th class="p-3">รายละเอียด</th></tr></thead>
+        <tbody class="divide-y">
+          <tr *ngFor="let entry of history">
+            <td class="p-3 font-semibold">{{ entry.countNo }}</td>
+            <td class="p-3"><span [class.text-success]="entry.status === 'COMPLETED'" [class.text-content-muted]="entry.status === 'CANCELLED'">{{ entry.status === 'COMPLETED' ? 'ปิดรอบแล้ว' : 'ยกเลิก' }}</span></td>
+            <td class="p-3 text-right">{{ entry.itemCount | number }}</td>
+            <td class="p-3">{{ entry.startedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="p-3">{{ (entry.completedAt || entry.cancelledAt) | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="p-3"><button type="button" (click)="viewHistory(entry.countNo)" class="btn btn-secondary btn-sm">ดูรายละเอียด</button></td>
+          </tr>
+          <tr *ngIf="!history.length"><td colspan="6" class="p-6 text-center text-content-muted">ยังไม่มีประวัติรอบนับ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section *ngIf="selectedHistory as detail" class="space-y-4 card p-5">
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div><h2 class="text-lg font-bold text-content">ผลการนับ {{ detail.countNo }}</h2><p class="text-sm text-content-muted">{{ detail.status === 'COMPLETED' ? 'ปิดรอบและปรับยอดแล้ว' : 'รอบถูกยกเลิก · ผลนับที่บันทึกไว้ไม่ถูกนำไปปรับยอด' }}</p></div>
+      <button type="button" (click)="selectedHistory = undefined" class="btn btn-secondary">ปิดรายละเอียด</button>
+    </header>
+    <div class="overflow-x-auto rounded-xl border">
+      <table class="w-full min-w-[900px] text-left text-sm">
+        <thead class="ds-thead text-xs uppercase"><tr><th class="p-3">สินค้า</th><th class="p-3 text-right">ยอดระบบก่อนนับ</th><th class="p-3 text-right">ยอดนับจริง</th><th class="p-3 text-right">ผลต่าง</th><th class="p-3">ผู้บันทึก</th><th class="p-3">เวลาบันทึก</th><th class="p-3">หมายเหตุ</th></tr></thead>
+        <tbody class="divide-y">
+          <tr *ngFor="let item of detail.items"><td class="p-3"><strong>{{ item.sku }}</strong><span class="block text-xs text-content-muted">{{ item.productName }}</span></td><td class="p-3 text-right">{{ item.systemQuantity | number }}</td><td class="p-3 text-right">{{ item.actualQuantity ?? '—' }}</td><td class="p-3 text-right" [class.text-danger]="(item.variance ?? 0) < 0" [class.text-success]="(item.variance ?? 0) > 0">{{ detail.status === 'COMPLETED' ? ((item.variance ?? 0) > 0 ? '+' : '') + (item.variance ?? 0) : '—' }}</td><td class="p-3">{{ item.countedBy || '—' }}</td><td class="p-3">{{ item.countedAt ? (item.countedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td><td class="p-3">{{ item.remark || '—' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

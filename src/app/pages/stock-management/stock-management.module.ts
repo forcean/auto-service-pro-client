@@ -7,10 +7,12 @@ import { PartTransactionComponent } from './part-transaction/part-transaction.co
 import { PartIssueQueueComponent } from './part-issue-queue/part-issue-queue.component';
 import { StockNotificationsComponent } from './stock-notifications/stock-notifications.component';
 import { TypeBrandComponent } from './type-brand/type-brand.component';
+import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
+import { StockCountComponent } from './stock-count/stock-count.component';
 import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
-  declarations: [PartTransactionComponent, PartIssueQueueComponent, StockNotificationsComponent, TypeBrandComponent],
+  declarations: [PartTransactionComponent, PartIssueQueueComponent, StockNotificationsComponent, TypeBrandComponent, PurchaseOrdersComponent, StockCountComponent],
   imports: [
     CommonModule,
     FormsModule,

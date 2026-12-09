@@ -1,0 +1,240 @@
+<main class="ds-page" *ngIf="isAuthorized">
+  <app-page-header title="ทะเบียนข้อมูลรถ" subtitle="เพิ่มยี่ห้อ รุ่น เจเนอเรชัน และสเปกที่ใช้ในทะเบียนรถลูกค้า">
+    <a eyebrow routerLink="/portal/vehicle" class="btn btn-ghost btn-sm -ml-2 mb-1">
+      <lucide-icon name="chevron-left" aria-hidden="true"></lucide-icon>
+      กลับหน้าจัดการรถ
+    </a>
+    <dl actions class="grid grid-cols-2 gap-2">
+      <div class="ds-stat min-w-[8rem] py-2.5">
+        <div>
+          <dt class="ds-stat-label">ยี่ห้อ</dt>
+          <dd class="ds-stat-value mt-0 text-xl">{{ brands.length }}</dd>
+        </div>
+      </div>
+      <div class="ds-stat min-w-[8rem] py-2.5">
+        <div>
+          <dt class="ds-stat-label">รุ่น / เจเนอเรชัน</dt>
+          <dd class="ds-stat-value mt-0 text-xl">{{ modelCount }}</dd>
+        </div>
+      </div>
+    </dl>
+  </app-page-header>
+
+  <div class="grid gap-section lg:grid-cols-[minmax(16rem,0.78fr)_minmax(0,1.5fr)] lg:items-start">
+    <!-- 01 Brand -->
+    <section class="card" aria-labelledby="vc-brand-title">
+      <div class="vc-heading">
+        <span class="vc-step" aria-hidden="true">01</span>
+        <div>
+          <h2 id="vc-brand-title" class="ds-section-title">{{ editingBrandCode ? 'แก้ไขยี่ห้อรถ' : 'เพิ่มยี่ห้อรถ' }}</h2>
+          <p class="text-xs text-content-muted">{{ editingBrandCode ? 'รหัสยี่ห้อคงเดิมเพื่อรักษาการอ้างอิงของข้อมูลรถ' : 'สร้างยี่ห้อก่อนเพิ่มรุ่นรถ' }}</p>
+        </div>
+      </div>
+
+      <form [formGroup]="brandForm" (ngSubmit)="createBrand()" class="card-body flex flex-col gap-4">
+        <label class="field">
+          <span class="label label-required">ชื่อยี่ห้อ</span>
+          <input class="input" formControlName="brand" placeholder="เช่น Toyota" autocomplete="off" />
+          <small class="field-error" *ngIf="brandForm.get('brand')?.touched && brandForm.get('brand')?.invalid">กรุณากรอกชื่อยี่ห้อให้ถูกต้อง (ไม่เกิน 80 ตัวอักษร)</small>
+        </label>
+
+        <label class="field">
+          <span class="label label-required">รหัสยี่ห้อ</span>
+          <input class="input uppercase placeholder:normal-case" formControlName="brandCode" placeholder="เช่น TOYOTA" autocomplete="off" [readonly]="!!editingBrandCode" />
+          <small class="field-hint" *ngIf="!editingBrandCode">ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข ขีดกลาง หรือขีดล่าง โดยไม่มีช่องว่าง</small>
+          <small class="field-hint" *ngIf="editingBrandCode">รหัสยี่ห้อไม่เปลี่ยนตอนแก้ไข</small>
+          <small class="field-error" *ngIf="brandForm.get('brandCode')?.touched && brandForm.get('brandCode')?.invalid">กรุณากรอกรหัสยี่ห้อให้ถูกต้อง</small>
+        </label>
+
+        <p class="vc-message" [class.vc-message-success]="isBrandMessageSuccess" *ngIf="brandMessage" role="status">{{ brandMessage }}</p>
+        <div class="flex flex-col gap-2">
+          <button class="btn btn-primary w-full" type="submit" [disabled]="isSavingBrand">
+            <span *ngIf="isSavingBrand" class="ds-spinner" aria-hidden="true"></span>
+            {{ isSavingBrand ? 'กำลังบันทึก…' : editingBrandCode ? 'บันทึกการแก้ไข' : 'เพิ่มยี่ห้อ' }}
+          </button>
+          <button class="btn btn-secondary w-full" *ngIf="editingBrandCode" type="button" (click)="cancelBrandEdit()">ยกเลิก</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 02 Model -->
+    <section class="card" aria-labelledby="vc-model-title">
+      <div class="vc-heading">
+        <span class="vc-step" aria-hidden="true">02</span>
+        <div>
+          <h2 id="vc-model-title" class="ds-section-title">{{ editingModelId ? 'แก้ไขรุ่นและสเปกรถ' : 'เพิ่มรุ่นและสเปกรถ' }}</h2>
+          <p class="text-xs text-content-muted">ข้อมูลชุดนี้จะปรากฏในตัวเลือกรถของลูกค้า</p>
+        </div>
+      </div>
+
+      <form [formGroup]="modelForm" (ngSubmit)="createModel()" class="card-body flex flex-col gap-4">
+        <label class="field">
+          <span class="label label-required">ยี่ห้อ</span>
+          <select class="select" formControlName="brandCode">
+            <option value="">เลือกยี่ห้อ</option>
+            <option *ngFor="let brand of brands; trackBy: trackBrand" [value]="brand.brandCode">{{ brand.brand }} ({{ brand.brandCode }})</option>
+          </select>
+          <small class="field-error" *ngIf="brands.length === 0">เพิ่มยี่ห้อรถก่อน จึงจะเพิ่มรุ่นได้</small>
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="field">
+            <span class="label label-required">ชื่อรุ่น</span>
+            <input class="input" formControlName="model" placeholder="เช่น Corolla" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="label label-required">รหัสรุ่น</span>
+            <input class="input uppercase placeholder:normal-case" formControlName="modelCode" placeholder="เช่น COROLLA" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="label label-required">เจเนอเรชัน</span>
+            <input class="input" formControlName="generation" placeholder="เช่น 12th Gen" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="label label-required">แพลตฟอร์ม / รหัสตัวถัง</span>
+            <input class="input" formControlName="platform" placeholder="เช่น E210" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="label label-required">ปีเริ่มผลิต</span>
+            <input class="input tabular-nums" type="number" inputmode="numeric" formControlName="yearFrom" min="1900" max="2200" placeholder="เช่น 2018" />
+          </label>
+          <label class="field">
+            <span class="label label-required">ปีสิ้นสุดผลิต</span>
+            <input class="input tabular-nums" type="number" inputmode="numeric" formControlName="yearTo" min="1900" max="2200" placeholder="เช่น 2024" />
+          </label>
+        </div>
+        <small class="field-error" *ngIf="modelForm.hasError('invalidYearRange')" role="alert">ปีเริ่มผลิตต้องไม่มากกว่าปีสิ้นสุดผลิต</small>
+
+        <div class="flex flex-col gap-2" role="group" aria-labelledby="vc-engines-label">
+          <div class="flex items-center justify-between gap-2">
+            <span id="vc-engines-label" class="label label-required">เครื่องยนต์และเชื้อเพลิง</span>
+            <button class="btn btn-ghost btn-sm text-primary-emphasis" type="button" (click)="addEngine()">
+              <lucide-icon name="plus" aria-hidden="true"></lucide-icon>
+              เพิ่มเครื่องยนต์
+            </button>
+          </div>
+          <div formArrayName="engines" class="flex flex-col gap-2">
+            <div class="vc-engine-row" *ngFor="let engine of engines.controls; let i = index" [formGroupName]="i">
+              <label class="field">
+                <span class="text-xs font-medium text-content-muted">รหัสเครื่องยนต์</span>
+                <input class="input" formControlName="code" placeholder="เช่น 2ZR-FE" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span class="text-xs font-medium text-content-muted">เชื้อเพลิง</span>
+                <input class="input" formControlName="fuel" placeholder="เช่น เบนซิน / ไฮบริด" autocomplete="off" />
+              </label>
+              <button class="btn btn-danger-ghost btn-icon self-end" type="button" [disabled]="engines.length === 1" (click)="removeEngine(i)" aria-label="ลบเครื่องยนต์" title="ลบ">
+                <lucide-icon name="trash-2" aria-hidden="true"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="label">หมายเหตุ</span>
+          <textarea class="textarea" formControlName="remark" rows="2" placeholder="ข้อมูลเพิ่มเติม (ถ้ามี)"></textarea>
+        </label>
+
+        <p class="vc-message" [class.vc-message-success]="isModelMessageSuccess" *ngIf="modelMessage" role="status">{{ modelMessage }}</p>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button class="btn btn-secondary" *ngIf="editingModelId" type="button" (click)="cancelModelEdit()">ยกเลิก</button>
+          <button class="btn btn-primary" type="submit" [disabled]="isSavingModel || brands.length === 0">
+            <span *ngIf="isSavingModel" class="ds-spinner" aria-hidden="true"></span>
+            {{ isSavingModel ? 'กำลังบันทึก…' : editingModelId ? 'บันทึกการแก้ไข' : 'บันทึกรุ่นและสเปกรถ' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Catalog -->
+  <section class="card" aria-labelledby="vc-catalog-title">
+    <div class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div>
+        <h2 id="vc-catalog-title" class="ds-section-title">ข้อมูลรถในระบบ</h2>
+        <p class="mt-0.5 text-xs text-content-muted">รายการยี่ห้อ รุ่น เจเนอเรชัน และสเปกที่ลงทะเบียนแล้ว</p>
+      </div>
+      <button class="btn btn-secondary self-start sm:self-auto" type="button" (click)="loadCatalog()" [disabled]="isLoading">
+        <lucide-icon name="refresh-cw" [class.animate-spin]="isLoading" aria-hidden="true"></lucide-icon>
+        {{ isLoading ? 'กำลังโหลด…' : 'โหลดข้อมูลใหม่' }}
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-4 p-4 sm:p-5">
+      <div class="flex items-start gap-2 rounded-card border border-danger/30 bg-danger-soft p-3 text-sm font-medium text-danger" *ngIf="loadError" role="alert">
+        <lucide-icon name="circle-alert" class="mt-0.5 flex h-4 w-4 shrink-0" aria-hidden="true"></lucide-icon>
+        {{ loadError }}
+      </div>
+
+      <div *ngIf="isLoading" class="flex flex-col gap-3" role="status" aria-busy="true" aria-label="กำลังโหลดทะเบียนข้อมูลรถ">
+        <div *ngFor="let _ of [1, 2]" class="ds-skeleton h-32 rounded-card"></div>
+      </div>
+
+      <app-empty-state
+        *ngIf="!isLoading && !loadError && brands.length === 0"
+        [icon]="carIcon"
+        title="ยังไม่มีข้อมูลยี่ห้อรถ"
+        description="เพิ่มยี่ห้อแรกได้จากแบบฟอร์มด้านบน"
+      ></app-empty-state>
+
+      <ng-container *ngIf="!isLoading && brands.length > 0">
+        <article class="card-muted overflow-hidden" *ngFor="let brand of brands; trackBy: trackBrand">
+          <div class="flex flex-wrap items-center gap-3 p-3 sm:p-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-base font-semibold uppercase text-primary-emphasis" aria-hidden="true">{{ brand.brand.substring(0, 1) }}</span>
+            <div class="min-w-0 flex-1">
+              <h3 class="truncate text-base font-semibold text-content">{{ brand.brand }}</h3>
+              <span class="text-xs text-content-muted">รหัส <span class="font-mono">{{ brand.brandCode }}</span></span>
+            </div>
+            <span class="badge badge-primary tabular-nums">{{ brand.models.length }} รุ่น</span>
+            <button class="btn btn-secondary btn-sm" type="button" (click)="editBrand(brand)">
+              <lucide-icon name="pencil" aria-hidden="true"></lucide-icon>
+              แก้ไขยี่ห้อ
+            </button>
+          </div>
+
+          <div class="ds-table-wrap rounded-none border-x-0 border-b-0" *ngIf="brand.models.length > 0">
+            <table class="ds-table min-w-[44rem]">
+              <caption class="sr-only">รุ่นรถของ {{ brand.brand }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">รุ่น / รหัส</th>
+                  <th scope="col">เจเนอเรชัน</th>
+                  <th scope="col">แพลตฟอร์ม</th>
+                  <th scope="col">ปีผลิต</th>
+                  <th scope="col">เครื่องยนต์ / เชื้อเพลิง</th>
+                  <th scope="col" class="text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let model of brand.models">
+                  <td>
+                    <strong class="block font-semibold">{{ model.model }}</strong>
+                    <small class="font-mono text-xs text-content-muted">{{ model.modelCode }}</small>
+                  </td>
+                  <td>{{ model.generation }}</td>
+                  <td>{{ model.vehicle?.platform || '—' }}</td>
+                  <td class="tabular-nums">{{ model.vehicle ? model.vehicle.yearFrom + '–' + model.vehicle.yearTo : '—' }}</td>
+                  <td>
+                    <div class="flex flex-wrap gap-1">
+                      <span class="badge badge-neutral" *ngFor="let engine of model.vehicle?.engines">{{ engine.code }} · {{ engine.fuel }}</span>
+                    </div>
+                    <span *ngIf="!model.vehicle?.engines?.length">—</span>
+                  </td>
+                  <td class="text-right">
+                    <button class="btn btn-ghost btn-sm" type="button" [disabled]="!model.vehicle" (click)="editModel(model)" [attr.aria-label]="'แก้ไขรุ่น ' + model.model">
+                      <lucide-icon name="pencil" aria-hidden="true"></lucide-icon>
+                      แก้ไข
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="border-t border-line px-4 py-3 text-sm text-content-muted" *ngIf="brand.models.length === 0">ยังไม่มีรุ่นรถในยี่ห้อนี้</p>
+        </article>
+      </ng-container>
+    </div>
+  </section>
+</main>

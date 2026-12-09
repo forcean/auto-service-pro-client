@@ -1,0 +1,243 @@
+<div class="ds-page">
+  <app-page-header title="สถานะแพลตฟอร์ม" subtitle="ตรวจ API, MongoDB, หน่วยความจำ และประวัติการเปลี่ยนแปลงข้อมูล">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">System Owner</p>
+    <button actions type="button" class="btn btn-primary" (click)="refresh()" [disabled]="loading || overviewLoading || auditLoading">
+      <lucide-icon name="refresh-cw" class="h-4 w-4" [class.animate-spin]="loading" aria-hidden="true"></lucide-icon>
+      ตรวจอีกครั้ง
+    </button>
+  </app-page-header>
+
+  <p *ngIf="errorMessage" role="alert" class="flex items-start gap-2 rounded-card border border-danger/20 bg-danger-soft p-4 text-sm text-danger">
+    <lucide-icon name="circle-alert" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></lucide-icon>
+    {{ errorMessage }}
+  </p>
+
+  <!-- Health -->
+  <section aria-label="สถานะระบบ" aria-live="polite" [attr.aria-busy]="loading">
+    <div *ngIf="loading && !status" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div *ngFor="let i of [1, 2, 3]" class="ds-skeleton h-28 rounded-card"></div>
+    </div>
+
+    <div *ngIf="status" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <article class="card card-body">
+        <p class="ds-stat-label">สุขภาพระบบโดยรวม</p>
+        <p class="mt-2 flex items-center gap-2">
+          <span class="badge" [ngClass]="status.overallStatus === 'HEALTHY' ? 'badge-success' : 'badge-warning'">
+            <lucide-icon [name]="status.overallStatus === 'HEALTHY' ? 'circle-check' : 'triangle-alert'" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+            {{ status.overallStatus === 'HEALTHY' ? 'ปกติ' : 'มีส่วนที่ขัดข้อง' }}
+          </span>
+        </p>
+        <p class="mt-2 text-xs text-content-muted">API {{ status.api }}</p>
+      </article>
+
+      <article class="card card-body">
+        <p class="ds-stat-label">การเชื่อมต่อฐานข้อมูล</p>
+        <p class="mt-2">
+          <span class="badge" [ngClass]="status.databaseConnection === 'CONNECTED' ? 'badge-success' : 'badge-danger'">
+            <lucide-icon name="database" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+            {{ status.databaseConnection }}
+          </span>
+        </p>
+        <p class="mt-2 text-xs tabular-nums text-content-muted">เวลา ping {{ status.databaseLatencyMs === null ? '—' : status.databaseLatencyMs + ' ms' }}</p>
+      </article>
+
+      <article class="card card-body">
+        <p class="ds-stat-label">เวลาที่ API ทำงานต่อเนื่อง</p>
+        <p class="ds-stat-value">{{ status.uptimeSeconds | number }} <span class="text-sm font-normal text-content-muted">วินาที</span></p>
+      </article>
+
+      <article class="card card-body">
+        <p class="ds-stat-label">หน่วยความจำของ API (MB)</p>
+        <p class="ds-stat-value">
+          Heap {{ status.memoryUsageMb.heapUsed | number }}
+          <span class="text-sm font-normal text-content-muted">/ {{ status.memoryUsageMb.heapTotal | number }}</span>
+        </p>
+        <p class="mt-1 text-xs tabular-nums text-content-muted">Resident set {{ status.memoryUsageMb.residentSet | number }} MB</p>
+      </article>
+
+      <article class="card card-body">
+        <p class="ds-stat-label">ตรวจล่าสุด</p>
+        <p class="mt-2 text-lg font-semibold tabular-nums text-content">{{ status.checkedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Overview -->
+  <section class="card card-body space-y-5" aria-labelledby="ps-overview">
+    <header>
+      <p class="ds-eyebrow text-primary-emphasis">ภาพรวมการใช้งานแพลตฟอร์ม</p>
+      <h2 id="ps-overview" class="ds-section-title mt-1">บัญชีผู้ใช้และข้อมูลในระบบ</h2>
+      <p class="mt-1 text-sm text-content-muted">จำนวนข้อมูลรวม และกิจกรรมที่สร้างในช่วง 30 วันที่ผ่านมา</p>
+    </header>
+
+    <p *ngIf="overviewErrorMessage" role="alert" class="rounded-control border border-danger/20 bg-danger-soft p-4 text-sm text-danger">{{ overviewErrorMessage }}</p>
+    <div *ngIf="overviewLoading && !overview" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="กำลังโหลดภาพรวม">
+      <div *ngFor="let i of [1, 2, 3, 4]" class="ds-skeleton h-24 rounded-control"></div>
+    </div>
+
+    <ng-container *ngIf="overview as data">
+      <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-control border border-line bg-surface-muted p-4">
+          <dt class="text-xs text-content-muted">ผู้ใช้ทั้งหมด</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-content">{{ data.users.total | number }}</dd>
+          <dd class="mt-1 text-xs text-content-muted">ใช้งานอยู่ {{ data.users.active | number }} · เข้าใช้ใน 30 วัน {{ data.users.recentlyActive | number }}</dd>
+        </div>
+        <div class="rounded-control border border-line bg-surface-muted p-4">
+          <dt class="text-xs text-content-muted">ลูกค้า / รถ</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-content">{{ data.records.customers | number }} / {{ data.records.vehicles | number }}</dd>
+        </div>
+        <div class="rounded-control border border-line bg-surface-muted p-4">
+          <dt class="text-xs text-content-muted">สินค้า / ใบงาน</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-content">{{ data.records.products | number }} / {{ data.records.workOrders | number }}</dd>
+        </div>
+        <div class="rounded-control border border-line bg-surface-muted p-4">
+          <dt class="text-xs text-content-muted">นัดหมาย / Invoice</dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-content">{{ data.records.appointments | number }} / {{ data.records.invoices | number }}</dd>
+        </div>
+      </dl>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold text-content-secondary">ผู้ใช้ที่ active แยกตาม role:</span>
+        <span *ngFor="let role of data.users.byRole | keyvalue" class="badge badge-primary tabular-nums">{{ role.key }} {{ role.value | number }}</span>
+      </div>
+
+      <div class="rounded-control border border-line p-4">
+        <h3 class="text-sm font-semibold text-content">รายการที่เกิดขึ้นใน 30 วัน</h3>
+        <dl class="mt-3 grid grid-cols-3 gap-3 text-sm">
+          <div>
+            <dt class="text-content-muted">นัดหมาย</dt>
+            <dd class="mt-1 text-lg font-semibold tabular-nums text-content">{{ data.activityLast30Days.appointments | number }}</dd>
+          </div>
+          <div>
+            <dt class="text-content-muted">ใบงานใหม่</dt>
+            <dd class="mt-1 text-lg font-semibold tabular-nums text-content">{{ data.activityLast30Days.workOrders | number }}</dd>
+          </div>
+          <div>
+            <dt class="text-content-muted">Invoice ใหม่</dt>
+            <dd class="mt-1 text-lg font-semibold tabular-nums text-content">{{ data.activityLast30Days.invoices | number }}</dd>
+          </div>
+        </dl>
+        <p class="mt-3 text-xs text-content-muted">ข้อมูล ณ {{ data.generatedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</p>
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- Audit log -->
+  <section class="card overflow-hidden" aria-labelledby="ps-audit">
+    <header class="card-body border-b border-line">
+      <p class="ds-eyebrow text-primary-emphasis">System Owner</p>
+      <h2 id="ps-audit" class="ds-section-title mt-1">Audit Log</h2>
+      <p class="mt-1 text-sm text-content-muted">
+        ประวัติในหน้านี้เก็บใน MongoDB audit_logs และส่ง JSON ไป stdout เพื่อให้ Alloy ส่งต่อเข้า Loki ได้ โดยไม่เก็บเนื้อหา request หรือ token
+      </p>
+    </header>
+
+    <div class="card-body space-y-4">
+      <p *ngIf="auditErrorMessage" role="alert" class="rounded-control border border-danger/20 bg-danger-soft p-4 text-sm text-danger">{{ auditErrorMessage }}</p>
+
+      <form
+        role="search"
+        class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_9rem_10rem_10rem_auto]"
+        (ngSubmit)="applyAuditFilters()"
+      >
+        <div class="field">
+          <label class="label" for="ps-actor">รหัสผู้ใช้</label>
+          <input id="ps-actor" name="auditActor" class="input input-sm" [(ngModel)]="auditActor" placeholder="รหัสผู้ใช้" />
+        </div>
+        <div class="field">
+          <label class="label" for="ps-action">Action / route</label>
+          <input id="ps-action" name="auditAction" class="input input-sm" [(ngModel)]="auditAction" placeholder="ค้นหา action / route" />
+        </div>
+        <div class="field">
+          <label class="label" for="ps-request">Request ID</label>
+          <input id="ps-request" name="auditRequestId" class="input input-sm font-mono" [(ngModel)]="auditRequestId" placeholder="Request ID" />
+        </div>
+        <div class="field">
+          <label class="label" for="ps-outcome">ผลลัพธ์</label>
+          <select id="ps-outcome" name="auditOutcome" class="select input-sm" [(ngModel)]="auditOutcome">
+            <option value="">ทุกผลลัพธ์</option>
+            <option value="SUCCESS">สำเร็จ</option>
+            <option value="FAILURE">ล้มเหลว</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="ps-start">ตั้งแต่</label>
+          <input id="ps-start" name="auditStartDate" class="input input-sm" type="date" [(ngModel)]="auditStartDate" />
+        </div>
+        <div class="field">
+          <label class="label" for="ps-end">ถึงวันที่</label>
+          <input id="ps-end" name="auditEndDate" class="input input-sm" type="date" [(ngModel)]="auditEndDate" />
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">
+          <lucide-icon name="search" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+          ค้นหา
+        </button>
+      </form>
+    </div>
+
+    <div class="relative overflow-x-auto border-t border-line" [attr.aria-busy]="auditLoading">
+      <table class="ds-table min-w-[1200px]">
+        <caption class="sr-only">Audit Log</caption>
+        <thead>
+          <tr>
+            <th scope="col">เวลา</th>
+            <th scope="col">ผู้ทำรายการ</th>
+            <th scope="col">Action</th>
+            <th scope="col">ทรัพยากร</th>
+            <th scope="col">Field ที่ส่งแก้ไข</th>
+            <th scope="col">Request ID</th>
+            <th scope="col">ผลลัพธ์</th>
+            <th scope="col" class="text-right">HTTP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngIf="auditLoading && !auditLogs.length">
+            <tr *ngFor="let i of [1, 2, 3]">
+              <td colspan="8"><div class="ds-skeleton h-5"></div></td>
+            </tr>
+          </ng-container>
+          <tr *ngFor="let event of auditLogs">
+            <td class="whitespace-nowrap tabular-nums">{{ event.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td>
+              <span class="font-semibold text-content">{{ event.actorPublicId }}</span>
+              <span class="badge badge-neutral ml-2">{{ event.actorRole }}</span>
+            </td>
+            <td>
+              <span class="badge badge-primary mr-2 font-mono">{{ event.method }}</span>{{ event.action }}
+            </td>
+            <td>
+              {{ event.resource }}<span *ngIf="event.resourceId" class="ml-1 text-content-muted">· {{ event.resourceId }}</span>
+            </td>
+            <td class="text-xs">{{ event.changedFields?.join(', ') || '—' }}</td>
+            <td class="font-mono text-xs">{{ event.requestId || '—' }}</td>
+            <td>
+              <span class="badge" [ngClass]="event.outcome === 'SUCCESS' ? 'badge-success' : 'badge-danger'">
+                {{ event.outcome === 'SUCCESS' ? 'สำเร็จ' : 'ล้มเหลว' }}
+              </span>
+            </td>
+            <td class="text-right tabular-nums">{{ event.statusCode }}</td>
+          </tr>
+          <tr *ngIf="!auditLoading && !auditLogs.length">
+            <td colspan="8">
+              <app-empty-state title="ไม่พบรายการ Audit Log" description="ลองปรับตัวกรองแล้วค้นหาอีกครั้ง" [compact]="true"></app-empty-state>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-content-secondary">
+      <span class="tabular-nums">ทั้งหมด {{ auditTotal | number }} รายการ · หน้า {{ auditPage }} / {{ auditTotalPages || 1 }}</span>
+      <nav class="flex gap-2" aria-label="เปลี่ยนหน้า Audit Log">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="changeAuditPage(auditPage - 1)" [disabled]="auditPage <= 1 || auditLoading">
+          <lucide-icon name="chevron-left" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+          ก่อนหน้า
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="changeAuditPage(auditPage + 1)" [disabled]="auditPage >= auditTotalPages || auditLoading">
+          ถัดไป
+          <lucide-icon name="chevron-right" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+        </button>
+      </nav>
+    </footer>
+  </section>
+</div>

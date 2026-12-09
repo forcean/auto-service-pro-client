@@ -1,0 +1,466 @@
+<main class="ds-page">
+  <section class="flex flex-col gap-section">
+    <app-page-header title="ภาพรวมการดำเนินงาน" subtitle="ยอดประจำวัน งานที่ต้องติดตาม และความเคลื่อนไหวของอู่">
+      <p eyebrow class="ds-eyebrow mb-1 flex items-center gap-2 text-primary-emphasis">
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-success"></span>
+        </span>
+        ศูนย์ควบคุมอู่
+      </p>
+      <div actions class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <label class="flex items-center gap-2">
+          <span class="whitespace-nowrap text-xs font-medium text-content-muted">วันที่ดูข้อมูล</span>
+          <input [(ngModel)]="date" (change)="onDateChange()" type="date" class="input w-auto" />
+        </label>
+        <button type="button" (click)="refresh()" [disabled]="isLoading || isLoadingAdditionalProblems || isLoadingTrend" class="btn btn-primary">
+          <lucide-icon name="refresh-cw" [class.animate-spin]="isLoading || isLoadingAdditionalProblems || isLoadingTrend" aria-hidden="true"></lucide-icon>
+          {{ isLoading || isLoadingAdditionalProblems || isLoadingTrend ? 'กำลังอัปเดต' : 'อัปเดตข้อมูล' }}
+        </button>
+      </div>
+    </app-page-header>
+
+    <div *ngIf="errorMessage" class="flex items-start gap-3 rounded-card border border-danger/35 bg-danger-soft px-5 py-4 text-sm font-semibold text-danger" role="alert">
+      <lucide-icon name="circle-alert" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true"></lucide-icon>
+      {{ errorMessage }}
+    </div>
+
+    <!-- First load: skeleton in the shape of the KPI row -->
+    <section *ngIf="isLoading && !data" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite" [attr.aria-label]="'กำลังเตรียมภาพรวมวันที่ ' + (date | date: 'd MMM yyyy')">
+      <div *ngFor="let _ of [1, 2, 3, 4]" class="card card-body">
+        <div class="ds-skeleton h-4 w-24"></div>
+        <div class="ds-skeleton mt-4 h-8 w-32"></div>
+        <div class="ds-skeleton mt-3 h-3 w-20"></div>
+      </div>
+    </section>
+
+    <!-- KPI row -->
+    <section *ngIf="data as dashboard" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="ตัวเลขภาพรวมประจำวัน">
+      <article class="ds-kpi">
+        <div class="ds-kpi-head">
+          <p class="ds-kpi-label">ยอดวางบิล</p>
+          <span class="ds-kpi-icon bg-info-soft text-info"><lucide-icon name="file-text" aria-hidden="true"></lucide-icon></span>
+        </div>
+        <strong class="ds-kpi-value">{{ money(dashboard.financial.sales.total) }}</strong>
+        <p class="ds-kpi-meta"><span class="badge badge-info">{{ dashboard.financial.sales.invoiceCount }} ใบแจ้งหนี้</span></p>
+      </article>
+
+      <article class="ds-kpi">
+        <div class="ds-kpi-head">
+          <p class="ds-kpi-label">เงินรับจริง</p>
+          <span class="ds-kpi-icon bg-success-soft text-success"><lucide-icon name="circle-check" aria-hidden="true"></lucide-icon></span>
+        </div>
+        <strong class="ds-kpi-value !text-success">{{ money(dashboard.financial.receipts.totalReceived) }}</strong>
+        <p class="ds-kpi-meta"><span class="badge badge-success">{{ dashboard.financial.receipts.paymentCount }} รายการ</span> นับจากเวลารับชำระจริง</p>
+      </article>
+
+      <a routerLink="/portal/landing" class="ds-kpi ds-kpi-link group">
+        <div class="ds-kpi-head">
+          <p class="ds-kpi-label">นัดหมายวันนี้</p>
+          <span class="ds-kpi-icon bg-info-soft text-info"><lucide-icon name="calendar-days" aria-hidden="true"></lucide-icon></span>
+        </div>
+        <strong class="ds-kpi-value">{{ dashboard.operational.appointments.scheduledTotal }} <span class="ds-kpi-unit">นัด</span></strong>
+        <p class="ds-kpi-meta">
+          <span class="badge" [ngClass]="dashboard.operational.appointments.waitingForCheckIn ? 'badge-warning' : 'badge-neutral'">รอเช็กอิน {{ dashboard.operational.appointments.waitingForCheckIn }} คัน</span>
+          <lucide-icon name="arrow-up-right" class="ds-kpi-arrow" aria-hidden="true"></lucide-icon>
+        </p>
+      </a>
+
+      <a routerLink="/portal/repair/team-assignment" class="ds-kpi ds-kpi-link group">
+        <div class="ds-kpi-head">
+          <p class="ds-kpi-label">รถอยู่ในอู่</p>
+          <span class="ds-kpi-icon bg-primary-soft text-primary-emphasis"><lucide-icon name="car-front" aria-hidden="true"></lucide-icon></span>
+        </div>
+        <strong class="ds-kpi-value">{{ dashboard.operational.workOrders.inWorkshop }} <span class="ds-kpi-unit">คัน</span></strong>
+        <p class="ds-kpi-meta">
+          <span class="badge badge-primary">เช็กอินวันนี้ {{ dashboard.operational.arrivals.checkedInToday }} คัน</span>
+          <lucide-icon name="arrow-up-right" class="ds-kpi-arrow" aria-hidden="true"></lucide-icon>
+        </p>
+      </a>
+    </section>
+
+    <!-- Additional problems waiting for a manager (SO / ADM / MNG only) -->
+    <ng-container *ngIf="canManageAdditionalProblemQueue">
+      <section *ngIf="additionalProblemTotal > 0 || isLoadingAdditionalProblems || additionalProblemError" class="card overflow-hidden border-danger/35" aria-labelledby="cc-problems-title">
+        <header class="flex flex-col gap-3 border-b border-danger/20 bg-danger-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-3">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-surface text-danger shadow-xs"><lucide-icon name="wrench" class="h-4 w-4" aria-hidden="true"></lucide-icon></span>
+            <div>
+              <p class="text-2xs font-bold uppercase tracking-wider text-danger">ต้องพิจารณา</p>
+              <h2 id="cc-problems-title" class="ds-section-title">ปัญหาเพิ่มเติมที่รอจัดการ</h2>
+            </div>
+          </div>
+          <span class="badge badge-danger self-start sm:self-auto">{{ additionalProblemTotal }} รายการ</span>
+        </header>
+
+        <div *ngIf="additionalProblemError" class="m-5 rounded-control border border-danger/35 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
+          {{ additionalProblemError }}
+          <button type="button" class="btn-link ml-2 font-semibold text-danger underline" (click)="loadPendingAdditionalProblems()">ลองอีกครั้ง</button>
+        </div>
+        <div *ngIf="isLoadingAdditionalProblems" class="px-5 py-8 text-center text-sm font-medium text-content-muted" aria-live="polite">
+          <span class="ds-spinner mr-2 align-[-2px]" aria-hidden="true"></span>กำลังโหลดรายการปัญหาเพิ่มเติม
+        </div>
+        <div *ngIf="!isLoadingAdditionalProblems && !additionalProblemError && pendingAdditionalProblems.length === 0" class="px-5 py-8 text-center text-sm font-medium text-content-secondary">
+          ไม่มีปัญหาเพิ่มเติมที่รอจัดการ
+        </div>
+        <ul *ngIf="!isLoadingAdditionalProblems && pendingAdditionalProblems.length" class="grid divide-y divide-line lg:grid-cols-2 lg:divide-y-0 lg:gap-px lg:bg-line">
+          <li *ngFor="let problem of pendingAdditionalProblems" class="flex flex-col gap-3 bg-surface px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <span class="font-mono font-semibold text-content-secondary">{{ problem.workOrderNo }}</span>
+                <span class="font-mono text-content-muted">{{ problem.taskNo }}</span>
+                <span class="text-content-muted" *ngIf="problem.reportedAt">{{ problem.reportedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <h3 class="mt-1 text-sm font-semibold text-content">{{ problem.title }}</h3>
+              <p class="problem-description mt-0.5 text-xs leading-5 text-content-secondary">{{ problem.description }}</p>
+              <p *ngIf="problem.reportedBy" class="mt-1 text-xs text-content-muted">แจ้งโดย {{ problem.reportedBy }}</p>
+            </div>
+            <button type="button" (click)="openAdditionalProblem(problem)" class="btn btn-danger btn-sm shrink-0">
+              เปิดใบงานเพื่อจัดการ <lucide-icon name="arrow-up-right" aria-hidden="true"></lucide-icon>
+            </button>
+          </li>
+        </ul>
+        <footer *ngIf="additionalProblemTotalPages > 1" class="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-content-muted">
+          <span>หน้า {{ additionalProblemPage }} / {{ additionalProblemTotalPages }}</span>
+          <div class="flex gap-2">
+            <button type="button" (click)="changeAdditionalProblemPage(additionalProblemPage - 1)" [disabled]="additionalProblemPage <= 1 || isLoadingAdditionalProblems" class="btn btn-secondary btn-sm">ก่อนหน้า</button>
+            <button type="button" (click)="changeAdditionalProblemPage(additionalProblemPage + 1)" [disabled]="additionalProblemPage >= additionalProblemTotalPages || isLoadingAdditionalProblems" class="btn btn-secondary btn-sm">ถัดไป</button>
+          </div>
+        </footer>
+      </section>
+    </ng-container>
+
+    <div *ngIf="data as dashboard" class="grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:grid-rows-[auto_1fr]">
+      <!-- Grid placement: on small screens "needs attention" comes right after the KPIs;
+           from xl it sits at the top of the right column. -->
+        <!-- Needs attention -->
+        <section class="card overflow-hidden xl:col-span-4 xl:col-start-9 xl:row-start-1" aria-labelledby="cc-attn-title">
+          <header class="card-header">
+            <div>
+              <p class="ds-eyebrow text-danger">ติดตามก่อน</p>
+              <h2 id="cc-attn-title" class="ds-section-title">งานที่ต้องจัดการ</h2>
+            </div>
+            <a routerLink="/portal/repair/team-assignment" class="btn btn-ghost btn-sm">กระดานงาน <lucide-icon name="arrow-up-right" aria-hidden="true"></lucide-icon></a>
+          </header>
+          <nav aria-label="งานที่ต้องจัดการ" class="divide-y divide-line">
+            <a routerLink="/portal/repair/team-assignment" class="cc-attn group">
+              <span class="cc-attn-icon bg-danger-soft text-danger"><lucide-icon name="circle-pause" aria-hidden="true"></lucide-icon></span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-content">งานติดปัญหา</span>
+                <span class="block text-xs text-content-muted">รออะไหล่ อนุมัติ หรือลูกค้า</span>
+              </span>
+              <strong class="cc-attn-count" [class.!text-danger]="dashboard.operational.workOrders.blocked">{{ dashboard.operational.workOrders.blocked }}</strong>
+            </a>
+            <a routerLink="/portal/repair/team-assignment" class="cc-attn group">
+              <span class="cc-attn-icon bg-warning-soft text-warning"><lucide-icon name="clock-3" aria-hidden="true"></lucide-icon></span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-content">งานเกินกำหนด</span>
+                <span class="block text-xs text-content-muted">เลยวันที่วางแผน แต่ยังไม่จบ</span>
+              </span>
+              <strong class="cc-attn-count" [class.!text-warning]="dashboard.operational.workOrders.overdue">{{ dashboard.operational.workOrders.overdue }}</strong>
+            </a>
+            <a routerLink="/portal/billing" class="cc-attn group">
+              <span class="cc-attn-icon bg-primary-soft text-primary-emphasis"><lucide-icon name="handshake" aria-hidden="true"></lucide-icon></span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-content">พร้อมส่งมอบ</span>
+                <span class="block text-xs text-content-muted">ตรวจเอกสารและนัดลูกค้ารับรถ</span>
+              </span>
+              <strong class="cc-attn-count" [class.!text-primary-emphasis]="dashboard.operational.workOrders.readyForDelivery">{{ dashboard.operational.workOrders.readyForDelivery }}</strong>
+            </a>
+          </nav>
+
+          <div *ngIf="dashboard.blockedReasons?.length" class="border-t border-line px-5 py-4">
+            <h3 class="text-xs font-semibold text-content-secondary">เหตุผลของ Task ที่พัก</h3>
+            <ul class="mt-3 space-y-2.5">
+              <li *ngFor="let item of dashboard.blockedReasons">
+                <div class="flex items-center justify-between gap-3 text-sm">
+                  <span class="text-content">{{ blockedReasonLabel(item.reason) }}</span>
+                  <span class="badge badge-warning tabular-nums">{{ item.taskCount }}</span>
+                </div>
+                <div *ngIf="item.sampleWorkOrderNos.length" class="mt-1 flex flex-wrap gap-x-2 gap-y-1">
+                  <a *ngFor="let workOrderNo of item.sampleWorkOrderNos" [routerLink]="['/portal/repair/work-orders', workOrderNo]" class="font-mono text-2xs font-semibold text-primary-emphasis hover:underline">{{ workOrderNo }}</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div *ngIf="canManageAdditionalProblemQueue && !isLoadingAdditionalProblems && !additionalProblemError && additionalProblemTotal === 0" class="flex items-center gap-2 border-t border-line bg-success-soft px-5 py-3 text-xs font-semibold text-success">
+            <lucide-icon name="circle-check" class="h-4 w-4 shrink-0" aria-hidden="true"></lucide-icon>
+            ไม่มีปัญหาเพิ่มเติมที่รอจัดการ
+          </div>
+        </section>
+
+
+      <!-- ===== Main column ===== -->
+      <div class="flex min-w-0 flex-col gap-5 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+        <!-- Trend -->
+        <section class="card overflow-hidden" aria-labelledby="cc-trend-title">
+          <header class="flex flex-col gap-3 px-5 pt-5 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p class="ds-eyebrow text-primary-emphasis">แนวโน้มการดำเนินงาน</p>
+              <h2 id="cc-trend-title" class="mt-0.5 text-lg font-semibold text-content">แนวโน้มอู่รายวัน</h2>
+              <p class="mt-1 text-xs text-content-muted">จำนวนนัดหมาย รถส่งมอบ และใบแจ้งหนี้ต่อวัน</p>
+            </div>
+            <div class="flex shrink-0 self-start rounded-control border border-line bg-surface-muted p-1" role="group" aria-label="เลือกระยะเวลาแนวโน้ม">
+              <button *ngFor="let option of [7, 30, 90]" type="button" (click)="setTrendDays($any(option))" [class.cc-seg-active]="trendDays === option" [attr.aria-pressed]="trendDays === option" class="cc-seg">{{ option }} วัน</button>
+            </div>
+          </header>
+
+          <div *ngIf="trendErrorMessage" class="m-5 rounded-control border border-danger/35 bg-danger-soft p-3 text-sm text-danger" role="alert">{{ trendErrorMessage }}</div>
+
+          <div *ngIf="isLoadingTrend" class="p-5" aria-live="polite" aria-label="กำลังโหลดแนวโน้ม">
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div *ngFor="let _ of [1, 2, 3, 4]" class="ds-skeleton h-16"></div>
+            </div>
+            <div class="ds-skeleton mt-4 h-64"></div>
+          </div>
+
+          <div *ngIf="!isLoadingTrend && trend && !trendErrorMessage" class="px-5 pb-5">
+            <dl class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div class="cc-total">
+                <dt><span class="ds-dot" [style.background]="trendChartColors[0]"></span>นัดหมาย</dt>
+                <dd>{{ trendTotals.appointments | number }}</dd>
+              </div>
+              <div class="cc-total">
+                <dt><span class="ds-dot" [style.background]="trendChartColors[1]"></span>รถส่งมอบ</dt>
+                <dd>{{ trendTotals.delivered | number }}</dd>
+              </div>
+              <div class="cc-total">
+                <dt><span class="ds-dot" [style.background]="trendChartColors[2]"></span>ใบแจ้งหนี้</dt>
+                <dd>{{ trendTotals.invoices | number }}</dd>
+              </div>
+              <div class="cc-total">
+                <dt><lucide-icon name="file-text" class="h-3 w-3" aria-hidden="true"></lucide-icon>ยอดวางบิล</dt>
+                <dd>{{ money(trendTotals.invoicedAmount) }}</dd>
+              </div>
+            </dl>
+            <p class="mt-2 text-2xs text-content-muted">รวม {{ trendDays }} วันถึงวันที่ {{ date | date: 'd MMM yyyy' }}</p>
+
+            <div *ngIf="trend.rows.length; else noTrendData" class="-mx-2 mt-2 min-w-0">
+              <apx-chart
+                [series]="trendChartSeries"
+                [chart]="trendChart"
+                [colors]="trendChartColors"
+                [fill]="trendFill"
+                [stroke]="trendStroke"
+                [markers]="trendMarkers"
+                [grid]="trendGrid"
+                [legend]="trendLegend"
+                [dataLabels]="trendDataLabels"
+                [tooltip]="trendTooltip"
+                [xaxis]="trendChartXAxis"
+                [yaxis]="trendYAxis"
+              ></apx-chart>
+            </div>
+            <ng-template #noTrendData><div class="mt-4 flex h-48 items-center justify-center rounded-card border border-dashed border-line bg-surface-muted text-sm text-content-muted">ไม่มีข้อมูลในช่วงวันที่เลือก</div></ng-template>
+
+            <details *ngIf="trend.rows.length" class="group mt-4 overflow-hidden rounded-control border border-line">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 bg-surface-muted px-4 py-3 text-sm font-semibold text-content-secondary hover:text-content [&::-webkit-details-marker]:hidden">
+                ดูยอดวางบิลและตัวอย่างใบงานรายวัน
+                <lucide-icon name="chevron-down" class="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true"></lucide-icon>
+              </summary>
+              <div class="ds-table-wrap rounded-none border-0">
+                <table class="ds-table min-w-[600px]">
+                  <thead>
+                    <tr><th>วันที่</th><th class="num">ยอดวางบิล</th><th>ตัวอย่างใบงานส่งมอบ</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of trend.rows">
+                      <td class="whitespace-nowrap font-medium">{{ row.date | date: 'dd/MM/yyyy' }}</td>
+                      <td class="num">{{ money(row.invoicedAmount) }}</td>
+                      <td>
+                        <ng-container *ngIf="row.sampleWorkOrderNos.length; else noDeliveredOrders">
+                          <a *ngFor="let workOrderNo of row.sampleWorkOrderNos" [routerLink]="['/portal/repair/work-orders', workOrderNo]" class="mr-2 inline-block font-mono text-xs font-semibold text-primary-emphasis hover:underline">{{ workOrderNo }}</a>
+                        </ng-container>
+                        <ng-template #noDeliveredOrders><span class="text-content-muted">—</span></ng-template>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- Technician workload -->
+        <section class="card overflow-hidden" aria-labelledby="cc-workload-title">
+          <header class="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="ds-eyebrow text-primary-emphasis">ภาระงานปัจจุบัน</p>
+              <h2 id="cc-workload-title" class="mt-0.5 text-lg font-semibold text-content">งานที่มอบหมายให้ช่าง</h2>
+              <p class="mt-1 text-xs text-content-muted">เวลาประเมินของงานที่ยังไม่ปิด เฉลี่ยตามจำนวนช่าง · งานเกินกำหนดเทียบกับวันที่วางแผน</p>
+            </div>
+            <a routerLink="/portal/repair/team-assignment" class="btn btn-secondary btn-sm shrink-0 self-start sm:self-auto">
+              เปิดกระดานจัดทีม <lucide-icon name="arrow-up-right" aria-hidden="true"></lucide-icon>
+            </a>
+          </header>
+
+          <div *ngIf="!dashboard.technicianWorkload?.length" class="px-5 py-10 text-center text-sm font-medium text-content-muted">ยังไม่มี task ที่เปิดและ assign ช่าง</div>
+
+          <ul *ngIf="dashboard.technicianWorkload?.length" class="divide-y divide-line">
+            <li *ngFor="let technician of dashboard.technicianWorkload || []" class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-5 py-3.5 sm:grid-cols-[2.25rem_minmax(8rem,14rem)_minmax(0,1fr)_auto]">
+              <span class="grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary-emphasis" aria-hidden="true">{{ initials(technician.mechanicName) }}</span>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-content">{{ technician.mechanicName }}</p>
+                <p class="text-xs text-content-muted">งานค้าง {{ technician.activeTasks }} งาน</p>
+              </div>
+              <div class="col-span-2 flex items-center gap-3 sm:col-span-1">
+                <div class="h-2 flex-1 overflow-hidden rounded-full bg-surface-muted" role="presentation">
+                  <div class="h-full rounded-full transition-[width] duration-500" [ngClass]="technician.overdueTasks ? 'bg-danger' : 'bg-primary'" [style.width.%]="workloadPercent(technician.estimatedMinutes, dashboard.technicianWorkload)"></div>
+                </div>
+                <span class="w-24 shrink-0 text-right text-xs font-medium tabular-nums text-content-secondary">{{ duration(technician.estimatedMinutes) }}</span>
+              </div>
+              <span class="col-span-2 justify-self-start sm:col-span-1 sm:justify-self-end">
+                <span *ngIf="technician.overdueTasks; else noOverdue" class="badge badge-danger">เกินกำหนด {{ technician.overdueTasks }}</span>
+                <ng-template #noOverdue><span class="badge badge-neutral">ตรงเวลา</span></ng-template>
+              </span>
+            </li>
+          </ul>
+          <p class="border-t border-line bg-surface-muted px-5 py-3 text-xs leading-5 text-content-muted">นี่คือปริมาณงานที่มอบหมาย ไม่ใช่ capacity หรือคะแนนผลงาน · ระบบยังไม่มีตารางกะ/ชั่วโมงทำงานและทักษะของช่าง</p>
+        </section>
+
+        <!-- Completed work -->
+        <section class="card overflow-hidden" aria-labelledby="cc-done-title">
+          <header class="border-b border-line px-5 py-4">
+            <p class="ds-eyebrow text-primary-emphasis">สรุปงานที่ปิดแล้ว</p>
+            <h2 id="cc-done-title" class="mt-0.5 text-lg font-semibold text-content">สรุปงานที่เสร็จ</h2>
+            <p class="mt-1 text-xs text-content-muted">สรุปตามวันที่เลือก ใช้ติดตามการจัดสรร ไม่ใช่คะแนนประเมินผลงาน</p>
+          </header>
+          <div *ngIf="!dashboard.financial.technicians.length" class="px-5 py-10 text-center text-sm font-medium text-content-muted">ยังไม่มีงานที่เสร็จในวันที่เลือก</div>
+          <div *ngIf="dashboard.financial.technicians.length" class="ds-table-wrap rounded-none border-0">
+            <table class="ds-table min-w-[620px]">
+              <thead>
+                <tr>
+                  <th>ช่าง</th>
+                  <th class="num">งานเสร็จ</th>
+                  <th class="num">เวลาประเมิน</th>
+                  <th class="num">เวลาจัดสรรจริง</th>
+                  <th class="num">งานกลับมาแก้</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let technician of dashboard.financial.technicians">
+                  <td class="font-semibold text-content">{{ technician.mechanicName }}</td>
+                  <td class="num">{{ technician.completedTasks }}</td>
+                  <td class="num">{{ technician.estimatedMinutes }} นาที</td>
+                  <td class="num">{{ technician.allocatedMinutes }} นาที</td>
+                  <td class="num">
+                    <span *ngIf="technician.reworkTasks; else noRework" class="badge badge-warning">{{ technician.reworkTasks }}</span>
+                    <ng-template #noRework><span class="text-content-muted">0</span></ng-template>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Side column ===== -->
+      <aside class="flex min-w-0 flex-col gap-5 xl:col-span-4 xl:col-start-9 xl:row-start-2" aria-label="การเงินและความเคลื่อนไหว">
+        <!-- Money in / out -->
+        <section class="card overflow-hidden" aria-labelledby="cc-fin-title">
+          <header class="card-header">
+            <div class="flex items-center gap-3">
+              <span class="grid h-9 w-9 place-items-center rounded-control bg-success-soft text-success"><lucide-icon name="wallet-cards" class="h-4 w-4" aria-hidden="true"></lucide-icon></span>
+              <div>
+                <p class="ds-eyebrow text-success">เจาะลึกการเงิน</p>
+                <h2 id="cc-fin-title" class="ds-section-title">เงินเข้าและเงินออก</h2>
+              </div>
+            </div>
+          </header>
+          <dl class="divide-y divide-line px-5">
+            <div class="flex items-start justify-between gap-4 py-3">
+              <dt class="min-w-0">
+                <p class="text-sm font-medium text-content">ยอดขายหลังหักต้นทุนอะไหล่</p>
+                <p class="mt-0.5 text-xs leading-5 text-content-muted">หัก VAT และต้นทุนขณะเบิกแล้ว แต่ยังไม่หักค่าแรง/ค่าใช้จ่ายดำเนินงาน</p>
+              </dt>
+              <dd *ngIf="dashboard.financial.sales.costDataComplete" class="shrink-0 text-right text-base font-semibold tabular-nums text-success">{{ money(dashboard.financial.sales.netAfterPartCostEstimate ?? 0) }}</dd>
+              <dd *ngIf="!dashboard.financial.sales.costDataComplete" class="shrink-0 text-right"><span class="badge badge-warning">ต้นทุนไม่ครบ {{ dashboard.financial.sales.missingPartCostInvoices }} ใบแจ้งหนี้</span></dd>
+            </div>
+            <div class="flex items-start justify-between gap-4 py-3">
+              <dt>
+                <p class="text-sm font-medium text-content">เงินสดสุทธิ</p>
+                <p class="mt-0.5 text-xs text-content-muted">รับเงินสด หักรายการคืนเงิน</p>
+              </dt>
+              <dd class="shrink-0 text-right text-base font-semibold tabular-nums text-content">{{ money(dashboard.financial.cashDrawer.cashPayments - dashboard.financial.cashDrawer.cashRefunds) }}</dd>
+            </div>
+            <div class="flex items-start justify-between gap-4 py-3">
+              <dt>
+                <p class="text-sm font-medium text-content">ยอดคืนเงิน</p>
+                <p class="mt-0.5 text-xs text-content-muted">รายการคืนเงินที่เสร็จสิ้นแล้ว</p>
+              </dt>
+              <dd class="shrink-0 text-right text-base font-semibold tabular-nums" [ngClass]="dashboard.financial.refunds.totalRefunded ? 'text-danger' : 'text-content-muted'">{{ money(dashboard.financial.refunds.totalRefunded) }}</dd>
+            </div>
+          </dl>
+
+          <section class="border-t border-line px-5 py-4" aria-labelledby="cc-mix-title">
+            <div class="flex items-center justify-between gap-3">
+              <h3 id="cc-mix-title" class="text-xs font-semibold text-content-secondary">ช่องทางรับชำระ</h3>
+              <span class="badge badge-neutral">{{ dashboard.financial.receipts.paymentCount }} รายการ</span>
+            </div>
+            <div *ngIf="hasPaymentMixData; else noPaymentMix" class="mt-2 grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] xl:grid-cols-1 2xl:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
+              <div class="mx-auto w-full max-w-[13rem] min-w-0">
+                <apx-chart
+                  [series]="paymentMixSeries"
+                  [chart]="paymentMixChart"
+                  [labels]="paymentMethodLabels"
+                  [colors]="paymentMixColors"
+                  [legend]="paymentMixLegend"
+                  [dataLabels]="paymentMixDataLabels"
+                  [plotOptions]="paymentMixPlotOptions"
+                  [stroke]="paymentMixStroke"
+                  [tooltip]="paymentMixTooltip"
+                ></apx-chart>
+              </div>
+              <ul class="space-y-1.5 text-xs" aria-label="ยอดรับแยกตามช่องทาง">
+                <li *ngFor="let row of paymentMixRows" class="flex items-center gap-2" [class.opacity-60]="!row.amount">
+                  <span class="ds-dot" [style.background]="row.color" aria-hidden="true"></span>
+                  <span class="flex-1 text-content-secondary">{{ row.label }}</span>
+                  <span class="font-medium tabular-nums text-content">{{ money(row.amount) }}</span>
+                  <span class="w-9 text-right tabular-nums text-content-muted">{{ row.percent }}%</span>
+                </li>
+              </ul>
+            </div>
+            <ng-template #noPaymentMix><div class="mt-3 rounded-control border border-dashed border-line bg-surface-muted px-4 py-6 text-center text-xs text-content-muted">ยังไม่มีรายการรับเงินจริงในวันที่เลือก</div></ng-template>
+          </section>
+
+          <p class="flex gap-2 border-t border-line bg-surface-muted px-5 py-3 text-xs leading-5 text-content-muted">
+            <lucide-icon name="info" class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true"></lucide-icon>
+            <span><span class="font-semibold text-content-secondary">อ่านตัวเลขให้ถูก:</span> ยอดวางบิลไม่ใช่เงินที่รับแล้ว และเงินล่วงหน้าหรือเครดิตจะไม่นับเป็นรายได้จนกว่าจะถูกใช้กับเอกสาร</span>
+          </p>
+        </section>
+
+        <!-- Activity feed -->
+        <section class="card overflow-hidden" aria-labelledby="cc-activity-title">
+          <header class="card-header">
+            <div class="flex items-center gap-3">
+              <span class="grid h-9 w-9 place-items-center rounded-control bg-primary-soft text-primary-emphasis"><lucide-icon name="activity" class="h-4 w-4" aria-hidden="true"></lucide-icon></span>
+              <div>
+                <p class="ds-eyebrow text-primary-emphasis">อัปเดตล่าสุด</p>
+                <h2 id="cc-activity-title" class="ds-section-title">ความเคลื่อนไหวของอู่</h2>
+              </div>
+            </div>
+            <a routerLink="/portal/landing" class="btn btn-ghost btn-sm">Home <lucide-icon name="arrow-right" aria-hidden="true"></lucide-icon></a>
+          </header>
+          <div *ngIf="!dashboard.activities.length" class="px-5 py-10 text-center">
+            <span class="mx-auto grid h-10 w-10 place-items-center rounded-card bg-surface-muted text-content-muted"><lucide-icon name="bell-off" class="h-5 w-5" aria-hidden="true"></lucide-icon></span>
+            <p class="mt-3 text-sm font-medium text-content-muted">ยังไม่มีความเคลื่อนไหวในวันที่เลือก</p>
+          </div>
+          <ol *ngIf="dashboard.activities.length" class="ds-timeline px-5 py-4">
+            <li *ngFor="let activity of dashboard.activities" class="relative pb-4 pl-7 last:pb-0">
+              <span class="ds-timeline-dot" [ngClass]="activity.category === 'APPOINTMENT' ? 'bg-info' : 'bg-primary'" aria-hidden="true"></span>
+              <a [routerLink]="activity.href" class="group -mx-2 block rounded-control px-2 py-1 transition-colors hover:bg-surface-muted">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="badge" [ngClass]="activity.category === 'APPOINTMENT' ? 'badge-info' : 'badge-primary'">{{ activity.category === 'APPOINTMENT' ? 'นัดหมาย' : 'ใบงาน' }}</span>
+                  <time class="text-2xs tabular-nums text-content-muted" [attr.datetime]="activity.occurredAt">{{ activity.occurredAt | date: 'dd MMM · HH:mm' }}</time>
+                </div>
+                <p class="mt-1 truncate text-sm font-semibold text-content group-hover:text-primary-emphasis">{{ activity.title }}</p>
+                <p class="truncate text-xs text-content-muted">{{ activity.detail }}</p>
+              </a>
+            </li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
