@@ -12,6 +12,7 @@ const routes: Routes = [
       {
         path: 'landing',
         component: LandingComponent,
+        data: { permission: 'view:home' },
       },
       {
         path: 'corporate-admin',

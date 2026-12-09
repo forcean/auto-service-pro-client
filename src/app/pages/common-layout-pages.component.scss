@@ -2,24 +2,31 @@
   display: block;
 }
 
+// Desktop: sidebar sits in the layout flow and can collapse to a rail.
 .app-sidebar {
-  box-shadow: 10px 0 30px rgba(15, 23, 42, 0.05);
-  transform: translateX(-105%);
-  transition: transform 220ms ease;
-  width: 17.25rem;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--shell-sidebar-width);
+  transition: width 200ms ease, transform 220ms ease;
 }
 
-.app-sidebar.is-open {
+.app-shell.is-collapsed .app-sidebar {
+  width: var(--shell-rail-width);
+}
+
+// Mobile / tablet: off-canvas drawer.
+.app-sidebar.is-mobile {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(18rem, calc(100vw - 3rem));
+  transform: translateX(-105%);
+  box-shadow: var(--shadow-overlay);
+}
+
+.app-sidebar.is-mobile.is-open {
   transform: translateX(0);
 }
 
-.application-content {
-  margin-left: 0;
-}
-
-@media (max-width: 1023px) {
-  .app-sidebar.is-mobile {
-    max-width: calc(100vw - 2.75rem);
-    width: 18rem;
-  }
+.main-content:focus {
+  outline: none;
 }

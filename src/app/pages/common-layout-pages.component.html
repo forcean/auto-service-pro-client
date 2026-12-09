@@ -1,51 +1,78 @@
 <div
-  class="app-shell flex h-screen overflow-hidden bg-gradient-to-b from-[#f8fafc] to-slate-100">
-  <div
-    *ngIf="isSidebarOverlayOpen"
-    class="sidebar-backdrop fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-[1px]"
-    (click)="closeSidebar()"
-  ></div>
-  <aside
-    class="app-sidebar fixed left-0 top-0 z-50 flex h-full flex-col border-r border-slate-200/80 bg-white"
-    [class.is-mobile]="isUseOffcanvas"
-    [class.is-open]="!isMinibar">
+  class="app-shell flex h-dvh overflow-hidden bg-background text-content"
+  [class.is-desktop]="!isUseOffcanvas"
+  [class.is-collapsed]="isRail">
 
-    <div class="flex min-h-[4.5rem] items-center border-b border-slate-100 px-4">
-      <img src="assets/img/logo/logo.new.svg"
-        class="h-8 w-40 object-contain object-left" />
+  <!-- Mobile / tablet drawer backdrop -->
+  <div
+    *ngIf="isUseOffcanvas && isSidebarOverlayOpen"
+    class="ds-backdrop z-40"
+    (click)="closeSidebar()"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="app-sidebar"
+    class="app-sidebar z-50 flex h-full flex-col border-r border-line bg-surface"
+    [class.is-mobile]="isUseOffcanvas"
+    [class.is-open]="isSidebarOverlayOpen"
+    [attr.aria-hidden]="isUseOffcanvas && !isSidebarOverlayOpen ? 'true' : null"
+    [attr.inert]="isUseOffcanvas && !isSidebarOverlayOpen ? '' : null"
+    aria-label="แถบเมนู">
+
+    <div class="flex h-[var(--shell-header-height)] shrink-0 items-center gap-2 border-b border-line px-3">
+      <a routerLink="/portal/landing" class="app-logo flex min-w-0 flex-1 items-center rounded-control px-1 py-1" aria-label="AutoService Pro หน้าแรก">
+        <img *ngIf="!isRail" src="assets/img/logo/logo.new.svg" alt="AutoService Pro" class="h-8 w-40 object-contain object-left" />
+        <img *ngIf="isRail" src="assets/img/logo/logo40x37-mini.svg" alt="AutoService Pro" class="mx-auto h-8 w-8 object-contain" />
+      </a>
       <button
+        *ngIf="isUseOffcanvas"
         type="button"
-        class="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+        class="btn btn-ghost btn-icon btn-sm"
         (click)="closeSidebar()"
-        aria-label="ปิดเมนู"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="m6 6 12 12M18 6 6 18" stroke-linecap="round" />
-        </svg>
+        aria-label="ปิดเมนู">
+        <lucide-icon [img]="icons.close" class="h-5 w-5"></lucide-icon>
       </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-1.5 py-3 scrollable-items">
+    <div class="scrollable-items min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-2">
       <app-sidebar
-        [isMinibar]="isMinibar"
-        [closeOnNavigate]="true"
-        (miniBarToggled)="onSidebarToggled($event)">
+        [isMinibar]="isRail"
+        [closeOnNavigate]="isUseOffcanvas"
+        (miniBarToggled)="onSidebarToggled($event)"
+        (menusLoaded)="menus = $event">
       </app-sidebar>
     </div>
 
+    <div *ngIf="!isUseOffcanvas" class="shrink-0 border-t border-line p-2">
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm w-full"
+        [class.btn-icon]="isRail"
+        (click)="toggleSidebar()"
+        [attr.aria-label]="isRail ? 'ขยายเมนู' : 'ย่อเมนู'"
+        [attr.title]="isRail ? 'ขยายเมนู' : 'ย่อเมนู'"
+        aria-controls="app-sidebar"
+        [attr.aria-expanded]="!isRail">
+        <lucide-icon [img]="isRail ? icons.expand : icons.collapse" class="h-4 w-4"></lucide-icon>
+        <span *ngIf="!isRail" class="mr-auto font-medium">ย่อเมนู</span>
+      </button>
+    </div>
   </aside>
 
   <div class="application-content flex min-w-0 flex-1 flex-col overflow-hidden">
     <app-header
-      class="sticky top-0 z-20 bg-white shadow-sm"
-      [isMinimal]="isMinibar"
-      (miniBarToggled)="onSidebarToggled($event)">
+      class="z-20 shrink-0"
+      [menus]="menus"
+      [isMobile]="isUseOffcanvas"
+      [isSidebarOpen]="isUseOffcanvas ? isSidebarOverlayOpen : !isRail"
+      (menuToggled)="toggleSidebar()">
     </app-header>
 
-    <main #mainContent class="main-content flex-1 overflow-y-auto scrollable-items">
+    <main #mainContent id="main-content" class="main-content scrollable-items min-h-0 flex-1 overflow-y-auto" tabindex="-1">
       <router-outlet></router-outlet>
     </main>
 
-    <app-footer></app-footer>
+    <app-footer class="shrink-0"></app-footer>
   </div>
 </div>

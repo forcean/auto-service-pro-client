@@ -1,31 +1,41 @@
-<header class="flex items-center justify-between px-4 h-12 bg-white shadow">
-  <div class="flex items-center gap-3">
+<header class="flex h-[var(--shell-header-height)] items-center gap-3 border-b border-line bg-surface px-3 sm:px-4">
+  <button
+    *ngIf="isMobile"
+    type="button"
+    class="btn btn-ghost btn-icon btn-sm"
+    aria-controls="app-sidebar"
+    [attr.aria-expanded]="isSidebarOpen"
+    aria-label="เปิดเมนู"
+    title="เปิดเมนู"
+    (click)="menuToggled.emit()">
+    <lucide-icon [img]="icons.menu" class="h-5 w-5"></lucide-icon>
+  </button>
+
+  <img *ngIf="isMobile" src="assets/img/logo/logo40x37-mini.svg" alt="AutoService Pro" class="app-logo h-7 w-7 object-contain" />
+
+  <!-- Current page context, derived from the role-based menu -->
+  <nav *ngIf="context" class="min-w-0 flex-1" aria-label="ตำแหน่งปัจจุบัน">
+    <ol class="flex min-w-0 items-center gap-1.5 text-sm">
+      <li *ngIf="context.section" class="hidden truncate text-content-muted sm:block">{{ context.section }}</li>
+      <li *ngIf="context.section" class="hidden text-line-strong sm:block" aria-hidden="true">/</li>
+      <li class="truncate font-medium text-content" aria-current="page">{{ context.title }}</li>
+    </ol>
+  </nav>
+  <div *ngIf="!context" class="flex-1"></div>
+
+  <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+    <app-theme-switcher></app-theme-switcher>
+
     <button
-      class="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-      [attr.aria-label]="isMinimal ? 'เปิดเมนู' : 'ย่อเมนู'"
-      [attr.title]="isMinimal ? 'เปิดเมนู' : 'ย่อเมนู'"
-      (click)="onMiniBarToggled()">
-      <lucide-icon name="menu"
-        class="w-5 h-5 text-gray-700"></lucide-icon>
+      type="button"
+      class="btn btn-ghost btn-icon btn-sm hidden md:inline-flex"
+      [attr.aria-label]="isFullscreen ? 'ออกจากเต็มจอ' : 'เต็มจอ'"
+      [attr.title]="isFullscreen ? 'ออกจากเต็มจอ' : 'เต็มจอ'"
+      (click)="toggleFullScreen()">
+      <lucide-icon [img]="isFullscreen ? icons.minimize : icons.maximize" class="h-4 w-4"></lucide-icon>
     </button>
 
-    <img src="assets/img/logo/logo40x37-mini.svg"
-      class="w-9 rounded-md" />
-  </div>
-
-  <div class="flex items-center gap-4">
-    <!-- Language -->
-    <!-- <button class="text-sm flex items-center gap-1 hover:text-green-700">
-      <img src="assets/img/th-flag.svg" alt="th" class="h-4" />
-      ไทย
-    </button> -->
-
-    <button class="hover:text-green-700" (click)="toggleFullScreen()">
-      <img
-        src="assets/img/icon.full.svg"
-        alt="fullscreen"
-        class="w-5 h-5 object-contain" />
-    </button>
+    <span class="mx-0.5 hidden h-6 w-px bg-line sm:block" aria-hidden="true"></span>
 
     <app-profile></app-profile>
   </div>

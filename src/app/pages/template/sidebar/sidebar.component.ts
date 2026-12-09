@@ -20,6 +20,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   @Input() isMinibar = false;
   @Input() closeOnNavigate = false;
   @Output() miniBarToggled = new EventEmitter<boolean>();
+  /** Emits the role-based menu tree once loaded (used by the header for page context). */
+  @Output() menusLoaded = new EventEmitter<IMenu[]>();
 
   expands: Record<string, boolean> = {};
   menus: IResponseMenu = {
@@ -69,10 +71,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
       const respMenus = await this.userService.getMenu()
       if (respMenus.resultCode === RESPONSE.SUCCESS) {
         this.menus = respMenus.resultData;
+        this.menusLoaded.emit(this.menus.menus);
         const allEndpoints = this.getAllEndpoint(respMenus.resultData.menus);
-        this.showWarrantyShortcut = !allEndpoints.some((item) =>
-          this.isWarrantyEndpoint(item.endpoint),
-        );
         this.maskValueService.setAllEndpoints(allEndpoints);
         if (this.callBackUrl !== '' && allEndpoints.some(s => this.callBackUrl.includes(s.endpoint))) {
           this.router.navigateByUrl(this.callBackUrl);
@@ -116,8 +116,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
     void this.router.navigateByUrl(target);
     if (this.closeOnNavigate) {
-      this.isMinibar = true;
-      this.miniBarToggled.emit(this.isMinibar);
+      // The shell owns open/collapsed state; just ask it to close the drawer.
+      this.miniBarToggled.emit(true);
     }
   }
 
@@ -148,15 +148,35 @@ export class SidebarComponent implements OnInit, OnDestroy {
     return false
   }
 
+  /**
+   * Only the menu that matches the current page most closely is active. Menus can nest by
+   * path (`/billing` and `/billing/payment`), so a plain prefix match would light up both.
+   * A page under a menu, such as a vehicle detail under `/vehicle`, still lights up that menu.
+   */
   isActiveMenu(endpoint: string): boolean {
     if (!endpoint) return false;
+    return this.toPortalPath(endpoint) === this.activeEndpoint();
+  }
 
+  /** The longest menu endpoint that is the current path or a parent of it. */
+  private activeEndpoint(): string | null {
     const currentUrl = this.router.url.split('?')[0].split('#')[0];
-    const target = endpoint.startsWith('/portal')
+    let best: string | null = null;
+    for (const menu of this.menus.menus) {
+      for (const item of [menu, ...menu.children]) {
+        if (!item.endpoint) continue;
+        const target = this.toPortalPath(item.endpoint);
+        const matches = currentUrl === target || currentUrl.startsWith(`${target}/`);
+        if (matches && (!best || target.length > best.length)) best = target;
+      }
+    }
+    return best;
+  }
+
+  private toPortalPath(endpoint: string): string {
+    return endpoint.startsWith('/portal')
       ? endpoint
       : `/portal${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-
-    return currentUrl === target || currentUrl.startsWith(`${target}/`);
   }
 
   isMenuExpanded(menu: IMenu): boolean {
@@ -164,7 +184,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   trackByMenuKey(_: number, menu: IMenu): string {
-    return menu.key;
+    return `${menu.key}:${menu.endpoint}`;
   }
 
   private getAllEndpoint(menuItems: IMenu[]) {
@@ -173,6 +193,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
       return [item, ...childrenEndpoints];
     });
     return allEndpoints.filter(f => f.endpoint !== null);
+  }
+
+  menuIconUrl(icon: string): string {
+    return `url("assets/img/menu${icon}")`;
   }
 
   private isWarrantyEndpoint(endpoint: string): boolean {

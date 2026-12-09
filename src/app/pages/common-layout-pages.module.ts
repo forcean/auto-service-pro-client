@@ -9,6 +9,7 @@ import { SidebarComponent } from './template/sidebar/sidebar.component';
 import { SharedModule } from '../shared/shared.module';
 import { FormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { ProvincePipe } from '../shared/pipes/province.pipe';
 
 @NgModule({
   declarations: [
@@ -24,6 +25,7 @@ import { FullCalendarModule } from '@fullcalendar/angular';
     SharedModule,
     FormsModule,
     FullCalendarModule,
-  ]
+    ProvincePipe
+]
 })
 export class CommonLayoutPagesModule { }

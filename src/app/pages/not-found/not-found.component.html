@@ -1,27 +1,14 @@
-<div class="min-h-screen flex items-center justify-center bg-[#0B1220] px-6">
+<main class="flex min-h-dvh items-center justify-center bg-background px-6 py-12 text-content">
   <div class="w-full max-w-xl text-center">
-
-    <!-- <div class="mb-10 flex justify-center">
-      <img
-        src="assets/images/404-garage.png"
-        alt="Not Found"
-        class="w-64 opacity-90" />
-    </div> -->
-
-    <h1 class="text-white font-bold mb-3 leading-tight">
-      ขออภัย ไม่มีหน้าที่คุณกำลังมองหา
-    </h1>
-
-    <p class="text-white mt-2 leading-relaxed">
-      หน้านี้อาจถูกย้าย เปลี่ยนชื่อ หรือพิมพ์ผิด โปรดลองอีกครั้ง
-    </p>
-
-    <button
-      (click)="onBackToHome()"
-      class="mt-8 w-full sm:w-auto px-8 py-3 rounded-lg font-semibold
-             bg-yellow-400 hover:bg-yellow-500 text-black shadow-md transition-all">
-      ← กลับไปหน้าหลัก
+    <span class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary-soft text-primary-emphasis" aria-hidden="true">
+      <lucide-icon name="map-pin-off" class="h-8 w-8"></lucide-icon>
+    </span>
+    <p class="ds-eyebrow text-primary-emphasis">404</p>
+    <h1 class="mt-2 text-2xl font-semibold leading-tight sm:text-3xl">ขออภัย ไม่มีหน้าที่คุณกำลังมองหา</h1>
+    <p class="mt-3 leading-relaxed text-content-secondary">หน้านี้อาจถูกย้าย เปลี่ยนชื่อ หรือพิมพ์ผิด โปรดลองอีกครั้ง</p>
+    <button type="button" class="btn btn-primary btn-lg mt-8 w-full sm:w-auto" (click)="onBackToHome()">
+      <lucide-icon name="house" class="h-4 w-4" aria-hidden="true"></lucide-icon>
+      กลับไปหน้าหลัก
     </button>
-
   </div>
-</div>
+</main>
