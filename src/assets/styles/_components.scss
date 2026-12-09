@@ -1,0 +1,679 @@
+// AutoServicePro — shared component classes (Automotive Tech 2.0).
+// Built only from semantic tokens, so every class works in light and dark.
+// Prefer these over re-composing utilities for the same purpose on each page.
+
+@layer components {
+  // -------------------------------------------------------------------------
+  // Page layout
+  // -------------------------------------------------------------------------
+  .ds-page {
+    @apply mx-auto flex w-full max-w-page flex-col gap-section p-page;
+  }
+
+  .ds-page-header {
+    @apply flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between;
+  }
+
+  .ds-page-title {
+    @apply text-xl font-semibold leading-tight tracking-tight text-content sm:text-2xl;
+  }
+
+  .ds-page-subtitle {
+    @apply mt-1 text-sm text-content-muted;
+  }
+
+  .ds-section-title {
+    @apply text-base font-semibold text-content;
+  }
+
+  .ds-eyebrow {
+    @apply text-xs font-medium uppercase tracking-wider text-content-muted;
+  }
+
+  // -------------------------------------------------------------------------
+  // Surfaces
+  // -------------------------------------------------------------------------
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-card;
+  }
+
+  .card-body {
+    @apply p-4 sm:p-5;
+  }
+
+  .card-header {
+    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5;
+  }
+
+  .card-muted {
+    @apply rounded-card border border-line bg-surface-muted;
+  }
+
+  // -------------------------------------------------------------------------
+  // Buttons
+  // -------------------------------------------------------------------------
+  .btn {
+    @apply inline-flex min-h-[2.5rem] select-none items-center justify-center gap-2 whitespace-nowrap rounded-control border border-transparent px-4 text-sm font-semibold leading-none transition-colors duration-150;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+    @apply disabled:pointer-events-none disabled:opacity-50;
+
+    > lucide-icon,
+    > lucide-icon > svg,
+    > lucide-angular,
+    > lucide-angular > svg,
+    > svg {
+      @apply h-4 w-4 shrink-0;
+    }
+  }
+
+  .btn-sm {
+    @apply min-h-[2rem] gap-1.5 px-3 text-xs;
+  }
+
+  .btn-lg {
+    @apply min-h-[3rem] px-5 text-base;
+  }
+
+  .btn-icon {
+    @apply aspect-square px-0;
+  }
+
+  .btn-primary {
+    @apply bg-primary-fill text-primary-contrast hover:bg-primary-fill-hover active:bg-primary-fill-hover;
+  }
+
+  .btn-secondary {
+    @apply border-line-strong bg-surface text-content hover:bg-surface-muted active:bg-surface-elevated;
+  }
+
+  .btn-ghost {
+    @apply text-content-secondary hover:bg-surface-muted hover:text-content;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:opacity-90 active:opacity-100;
+  }
+
+  .btn-danger-ghost {
+    @apply text-danger hover:bg-danger-soft;
+  }
+
+  .btn-link {
+    @apply min-h-0 px-0 text-primary-emphasis underline-offset-4 hover:underline;
+  }
+
+  // -------------------------------------------------------------------------
+  // Forms
+  // -------------------------------------------------------------------------
+  .field {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .label {
+    @apply text-sm font-medium text-content-secondary;
+  }
+
+  .label-required::after {
+    content: ' *';
+    @apply text-danger;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    @apply block w-full rounded-control border border-line-strong bg-surface px-3 text-sm text-content shadow-2xs transition-colors;
+    @apply placeholder:text-content-muted;
+    @apply hover:border-content-muted/60;
+    @apply focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
+    @apply disabled:cursor-not-allowed disabled:bg-disabled-soft disabled:text-content-muted;
+    @apply read-only:bg-surface-muted;
+  }
+
+  .input,
+  .select {
+    @apply min-h-[2.5rem];
+  }
+
+  .textarea {
+    @apply min-h-[5rem] py-2;
+  }
+
+  .input-sm {
+    @apply min-h-[2rem] text-xs;
+  }
+
+  .input-invalid,
+  .input.ng-invalid.ng-touched,
+  .select.ng-invalid.ng-touched,
+  .textarea.ng-invalid.ng-touched {
+    @apply border-danger focus:border-danger focus:ring-danger/25;
+  }
+
+  .field-hint {
+    @apply text-xs text-content-muted;
+  }
+
+  .field-error {
+    @apply flex items-center gap-1 text-xs font-medium text-danger;
+  }
+
+  .checkbox,
+  .radio {
+    @apply h-4 w-4 border-line-strong bg-surface text-primary accent-primary focus-visible:ring-2 focus-visible:ring-focus;
+  }
+
+  .checkbox {
+    @apply rounded;
+  }
+
+  // -------------------------------------------------------------------------
+  // Badges & status
+  // -------------------------------------------------------------------------
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5;
+  }
+
+  .badge-dot::before {
+    content: '';
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-current;
+  }
+
+  .badge-neutral { @apply border-line bg-surface-muted text-content-secondary; }
+  .badge-primary { @apply border-primary/25 bg-primary-soft text-primary-emphasis; }
+  .badge-success { @apply border-success/25 bg-success-soft text-success; }
+  .badge-warning { @apply border-warning/25 bg-warning-soft text-warning; }
+  .badge-danger  { @apply border-danger/25 bg-danger-soft text-danger; }
+  .badge-info    { @apply border-info/25 bg-info-soft text-info; }
+
+  // -------------------------------------------------------------------------
+  // Data table standard
+  // -------------------------------------------------------------------------
+  .ds-table-wrap {
+    @apply relative w-full overflow-x-auto rounded-card border border-line bg-surface;
+  }
+
+  // Table header tint for hand-written tables that do not use .ds-table.
+  .ds-thead {
+    background: rgb(var(--color-table-head));
+    color: rgb(var(--color-table-head-text));
+
+    th {
+      border-bottom: 1px solid rgb(var(--color-primary) / 0.25);
+    }
+  }
+
+  .ds-table {
+    @apply w-full border-collapse text-left text-sm;
+
+    thead th {
+      @apply sticky top-0 z-[1] whitespace-nowrap px-4 py-2.5 text-xs font-semibold;
+      // Tinted header (tokens: table-head / table-head-text), shared with legacy .table.
+      background: rgb(var(--color-table-head));
+      color: rgb(var(--color-table-head-text));
+      border-bottom: 1px solid rgb(var(--color-primary) / 0.25);
+    }
+
+    tbody td {
+      @apply border-b border-line px-4 py-3 align-middle text-content;
+    }
+
+    tbody tr:last-child td {
+      @apply border-b-0;
+    }
+
+    tbody tr {
+      @apply transition-colors hover:bg-surface-muted/70;
+    }
+
+    .num {
+      @apply text-right tabular-nums;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Feedback states
+  // -------------------------------------------------------------------------
+  .ds-empty {
+    @apply flex flex-col items-center justify-center gap-2 px-6 py-12 text-center;
+  }
+
+  .ds-empty-title {
+    @apply text-sm font-semibold text-content;
+  }
+
+  .ds-empty-text {
+    @apply max-w-sm text-sm text-content-muted;
+  }
+
+  .ds-skeleton {
+    @apply animate-pulse rounded-control bg-surface-muted;
+  }
+
+  // -------------------------------------------------------------------------
+  // KPI / stat card
+  // -------------------------------------------------------------------------
+  .ds-stat {
+    @apply flex items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card;
+  }
+
+  .ds-stat-label {
+    @apply text-xs font-medium text-content-secondary;
+  }
+
+  .ds-stat-value {
+    @apply mt-1 text-2xl font-semibold tabular-nums leading-tight text-content;
+  }
+
+  .ds-stat-icon {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-control;
+
+    > lucide-icon,
+    > lucide-icon > svg,
+    > lucide-angular,
+    > lucide-angular > svg {
+      @apply h-5 w-5;
+    }
+  }
+
+  // KPI card for dashboards: label + icon on top, big value, meta row.
+  // Add .ds-kpi-link when the whole card is a link.
+  .ds-kpi {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    border: 1px solid rgb(var(--color-border));
+    border-radius: var(--radius-card);
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-card);
+  }
+
+  .ds-kpi-link {
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: rgb(var(--color-primary) / 0.4);
+      box-shadow: var(--shadow-overlay);
+    }
+
+    &:hover .ds-kpi-arrow {
+      color: rgb(var(--color-primary-emphasis));
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgb(var(--color-focus-ring));
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+
+  .ds-kpi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ds-kpi-label {
+    padding-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(var(--color-text-secondary));
+  }
+
+  .ds-kpi-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-control);
+
+    > lucide-icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  .ds-kpi-value {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--color-text-primary));
+  }
+
+  .ds-kpi-unit {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: rgb(var(--color-text-muted));
+  }
+
+  .ds-kpi-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: rgb(var(--color-text-muted));
+  }
+
+  .ds-kpi-arrow {
+    width: 1rem;
+    height: 1rem;
+    margin-left: auto;
+    color: rgb(var(--color-text-muted));
+  }
+
+  // Small colour swatch for chart legends.
+  .ds-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+  }
+
+  // Vertical timeline: <ol class="ds-timeline"><li class="relative pl-6">
+  // <span class="ds-timeline-dot bg-primary"></span>…</li></ol>
+  .ds-timeline > li::before {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    bottom: -0.25rem;
+    left: 0.3125rem;
+    width: 1px;
+    background: rgb(var(--color-border));
+  }
+
+  .ds-timeline > li:last-child::before {
+    display: none;
+  }
+
+  .ds-timeline-dot {
+    position: absolute;
+    top: 0.375rem;
+    left: 0;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 4px rgb(var(--color-surface));
+  }
+
+  // Toolbar of filters above a list; wraps and stacks on small screens.
+  .ds-toolbar {
+    @apply flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center;
+  }
+
+  .ds-search {
+    @apply relative;
+
+    > lucide-icon,
+    > lucide-angular {
+      @apply pointer-events-none absolute left-3 top-1/2 flex h-4 w-4 -translate-y-1/2 text-content-muted;
+    }
+
+    > lucide-icon > svg,
+    > lucide-angular > svg {
+      @apply h-4 w-4;
+    }
+
+    > .input {
+      @apply pl-9;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Dialog shell (backdrop + panel)
+  // -------------------------------------------------------------------------
+  .ds-backdrop {
+    @apply fixed inset-0 bg-overlay/60 backdrop-blur-[2px];
+  }
+
+  .ds-dialog {
+    @apply flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-dialog border border-line bg-surface-elevated text-content shadow-overlay;
+  }
+
+  .ds-dialog-header {
+    @apply flex items-start justify-between gap-4 border-b border-line px-5 py-4;
+  }
+
+  .ds-dialog-body {
+    @apply flex-1 overflow-y-auto px-5 py-4;
+  }
+
+  .ds-dialog-footer {
+    @apply flex flex-col-reverse gap-2 border-t border-line px-5 py-3 sm:flex-row sm:justify-end;
+  }
+
+  .ds-dialog-close {
+    @apply -mr-2 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-content-muted transition-colors hover:bg-surface-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+  }
+
+  .animate-dialog-in {
+    animation: ds-dialog-in 180ms ease-out;
+  }
+
+  // Small inline spinner that follows the current text colour.
+  .ds-spinner {
+    @apply inline-block h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Hero — the dark brand band (home screen, document summaries). Dark navy → teal in both
+// themes (overlay token is navy in light and dark), so text uses the
+// always-light `--color-on-primary` token (Tailwind `primary-contrast`) instead of `text-white`, which the
+// palette bridge darkens in dark mode.
+// ---------------------------------------------------------------------------
+.ds-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius-card);
+  color: rgb(var(--color-on-primary));
+  box-shadow: var(--shadow-overlay);
+
+  background:
+    radial-gradient(circle at 82% 12%, rgb(var(--color-accent) / 0.22), transparent 22rem),
+    radial-gradient(circle at 18% 115%, rgb(var(--color-primary) / 0.45), transparent 24rem),
+    linear-gradient(135deg, rgb(var(--color-overlay)) 0%, rgb(var(--color-overlay)) 45%, rgb(var(--color-primary-active)) 100%);
+
+  @media (min-width: 768px) {
+    padding: 1.75rem;
+  }
+}
+
+.ds-hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(rgb(var(--color-on-primary) / 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+}
+
+.ds-hero-muted {
+  color: rgb(var(--color-on-primary) / 0.78);
+}
+
+.ds-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid rgb(var(--color-on-primary) / 0.2);
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+  background: rgb(var(--color-on-primary) / 0.08);
+  color: rgb(var(--color-on-primary) / 0.92);
+}
+
+.ds-hero-action {
+  border-radius: var(--radius-control);
+  transition: background-color 0.15s, border-color 0.15s;
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    border-color: rgb(var(--color-on-primary) / 0.4);
+    background: rgb(var(--color-on-primary) / 0.16);
+  }
+}
+
+// Hero parts: status pill, fact chip, link and progress steps on the dark band.
+.ds-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background: rgb(var(--color-on-primary) / 0.14);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.ds-hero-status-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: currentColor; }
+.ds-hero-status-warning { background: rgb(var(--color-warning-soft)); color: rgb(var(--color-warning)); }
+.ds-hero-status-success { background: rgb(var(--color-success-soft)); color: rgb(var(--color-success)); }
+.ds-hero-status-danger { background: rgb(var(--color-danger-soft)); color: rgb(var(--color-danger)); }
+
+.ds-hero-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid rgb(var(--color-on-primary) / 0.16);
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-on-primary) / 0.07);
+  font-size: 0.9375rem;
+}
+
+.ds-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  color: rgb(var(--color-accent));
+  &:hover { text-decoration: underline; }
+  &:focus-visible { outline: 2px solid rgb(var(--color-accent)); outline-offset: 2px; }
+}
+
+.ds-hero-rule { border-color: rgb(var(--color-on-primary) / 0.16); }
+
+// Progress steps on a hero
+.ds-hero-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; }
+
+.ds-hero-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(var(--color-on-primary) / 0.6);
+
+  @media (min-width: 480px) {
+    & + &::before { content: ''; width: 1.5rem; height: 2px; border-radius: 9999px; background: rgb(var(--color-on-primary) / 0.25); }
+  }
+}
+
+.ds-hero-step-dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgb(var(--color-on-primary) / 0.35);
+  border-radius: 9999px;
+  font-size: 0.75rem;
+}
+
+.ds-hero-step-done { color: rgb(var(--color-on-primary) / 0.85); }
+.ds-hero-step-done .ds-hero-step-dot { border-color: rgb(var(--color-accent)); color: rgb(var(--color-accent)); }
+.ds-hero-step-current { color: rgb(var(--color-on-primary)); }
+.ds-hero-step-current .ds-hero-step-dot { border-color: rgb(var(--color-accent)); background: rgb(var(--color-accent)); color: rgb(var(--color-overlay)); box-shadow: 0 0 0 4px rgb(var(--color-accent) / 0.25); }
+.ds-hero-step-approved { color: rgb(var(--color-on-primary)); }
+.ds-hero-step-approved .ds-hero-step-dot { border-color: rgb(var(--color-success)); background: rgb(var(--color-success)); color: rgb(var(--color-on-primary)); }
+.ds-hero-step-rejected { color: rgb(var(--color-on-primary)); }
+.ds-hero-step-rejected .ds-hero-step-dot { border-color: rgb(var(--color-danger)); background: rgb(var(--color-danger)); color: rgb(var(--color-on-primary)); }
+
+
+// Choice card: a radio option with icon, label and hint. --tone sets the accent (default primary).
+.ds-choice {
+  --tone: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1.5px solid rgb(var(--color-border));
+  border-radius: var(--radius-card);
+  color: rgb(var(--color-text-primary));
+  transition: border-color 0.15s, background-color 0.15s;
+  &:hover:not(:disabled) { border-color: rgb(var(--tone) / 0.6); }
+  &:focus-visible { outline: 2px solid rgb(var(--color-focus-ring)); outline-offset: 2px; }
+  .ds-choice-icon { display: grid; flex-shrink: 0; place-items: center; border-radius: var(--radius-control); width: 2.25rem; height: 2.25rem; background: rgb(var(--color-surface-muted)); color: rgb(var(--tone)); }
+}
+
+.ds-choice-success { --tone: var(--color-success); }
+.ds-choice-danger { --tone: var(--color-danger); }
+
+.ds-choice-radio { flex-shrink: 0; width: 1.125rem; height: 1.125rem; border: 2px solid rgb(var(--color-border-strong)); border-radius: 9999px; }
+
+.ds-choice-active {
+  border-color: rgb(var(--tone));
+  background: rgb(var(--tone) / 0.07);
+  .ds-choice-icon { background: rgb(var(--tone)); color: rgb(var(--color-on-primary)); }
+  .ds-choice-radio { border: 5px solid rgb(var(--tone)); }
+}
+
+// Total band: the final amount under a price breakdown.
+.ds-total-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background: rgb(var(--color-primary-soft));
+  color: rgb(var(--color-primary-emphasis));
+}
+
+// Small tinted icon square beside a card title; colour it with bg-*-soft text-*.
+.ds-icon-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-control);
+}
+
+@keyframes ds-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

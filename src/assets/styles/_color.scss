@@ -1,12 +1,6 @@
-$color-text: #00162b;
-$color-primary: #88c273;
-$color-green: #6da85c;
-$color-light-green: #E2FF91;
-$color-light-yellow: #facc15;
-$color-yellow: #EAB308;
-$color-dark-gray : #90918E;
-// $color-light-yellow: #F8FFE6;
-$color-light-gray: #E8E8E8;
-$color-light: #fff;
-$color-light-red: #FF757C;
-$color-error: #F5222D;
+// Legacy SCSS colour names, kept so existing component stylesheets compile.
+// They now resolve to theme tokens (see _tokens.scss); do not add new ones —
+// use the semantic Tailwind colours or rgb(var(--color-…)) instead.
+$color-text: rgb(var(--color-text-primary));
+$color-primary: rgb(var(--color-primary));
+$color-error: rgb(var(--color-danger));

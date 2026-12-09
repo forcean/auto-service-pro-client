@@ -1,0 +1,137 @@
+// AutoServicePro — Automotive Tech 2.0 design tokens.
+//
+// Colours are stored as space-separated RGB channels so Tailwind opacity
+// modifiers work (e.g. `bg-primary/10`). Use them through the semantic
+// Tailwind colours (bg-surface, text-content-muted, border-line, bg-primary…)
+// or as `rgb(var(--color-…))` in SCSS. Never hard-code theme colours in a
+// component.
+//
+// Brand palette (fixed): Teal #0D9488 · Navy #0B1220 · Slate Navy #1E293B ·
+// Bright Teal #2DD4BF · Off White #F8FAFC · White #FFFFFF ·
+// Deep Navy #0F172A · Light Slate #E2E8F0
+
+:root {
+  color-scheme: light;
+
+  // Surfaces
+  --color-background: 248 250 252;       // #F8FAFC Off White
+  --color-surface: 255 255 255;          // #FFFFFF
+  --color-surface-elevated: 255 255 255;
+  --color-surface-muted: 241 245 249;    // #F1F5F9
+
+  // Text
+  --color-text-primary: 15 23 42;        // #0F172A Deep Navy
+  --color-text-secondary: 71 85 105;     // #475569
+  --color-text-muted: 91 107 128;        // #5B6B80 (AA on surface-muted too)
+  --color-text-inverse: 248 250 252;
+
+  // Borders
+  --color-border: 226 232 240;           // #E2E8F0 Light Slate
+  --color-border-strong: 134 149 169;    // #8695A9 (3:1 control boundary, WCAG 1.4.11)
+
+  // Brand
+  --color-primary: 13 148 136;           // #0D9488 Teal
+  --color-primary-hover: 15 118 110;     // #0F766E
+  --color-primary-active: 17 94 89;      // #115E59
+  --color-primary-emphasis: 15 118 110;  // teal text on light surfaces (5.5:1)
+  --color-primary-soft: 204 251 241;     // #CCFBF1
+  --color-table-head: 220 239 237;       // #DCEFED teal-tinted table header
+  --color-table-head-text: 19 78 74;     // #134E4A (8.0:1 on table-head)
+  --color-on-primary: 255 255 255;
+  // Solid fills behind white text: brand #0D9488 + white is 3.74:1 (fails AA for body text),
+  // so filled buttons/pills use teal-700/800. #0D9488 stays the brand accent (icons, focus, borders).
+  --color-primary-fill: 15 118 110;      // #0F766E (5.47:1 with white)
+  --color-primary-fill-hover: 17 94 89;  // #115E59 (7.58:1)
+  --color-accent: 45 212 191;            // #2DD4BF Bright Teal
+  --color-focus-ring: 13 148 136;
+
+  // Status
+  --color-success: 4 120 87;             // #047857 (AA text on white and success-soft)
+  --color-success-soft: 209 250 229;
+  --color-warning: 180 83 9;             // #B45309 (AA on white)
+  --color-warning-soft: 254 243 199;
+  --color-danger: 190 18 60;             // #BE123C (AA text on white and danger-soft)
+  --color-danger-soft: 255 228 230;
+  --color-info: 3 105 161;               // #0369A1 (AA text on white and info-soft)
+  --color-info-soft: 224 242 254;
+  --color-disabled: 148 163 184;
+  --color-disabled-soft: 241 245 249;
+
+  --color-overlay: 11 18 32;             // #0B1220 Navy (backdrops; same in both themes)
+
+  // Radius
+  --radius-control: 0.5rem;   // inputs, buttons
+  --radius-card: 0.75rem;     // cards, tables, panels
+  --radius-dialog: 1rem;      // modals, drawers
+
+  // Elevation (borders first; shadows stay subtle)
+  --shadow-2xs: 0 1px 0 0 rgb(15 23 42 / 0.04);
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.04);
+  --shadow-overlay: 0 20px 40px -12px rgb(15 23 42 / 0.25), 0 4px 12px -4px rgb(15 23 42 / 0.08);
+
+  // Spacing
+  --space-page: 1rem;
+  --space-section: 1.25rem;
+  --page-max-width: 100rem;
+
+  // Shell
+  --shell-header-height: 3.5rem;
+  --shell-sidebar-width: 16.5rem;
+  --shell-rail-width: 4.25rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-page: 1.5rem;
+    --space-section: 1.5rem;
+  }
+}
+
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-background: 11 18 32;          // #0B1220 Navy
+    --color-surface: 30 41 59;             // #1E293B Slate Navy
+    --color-surface-elevated: 36 50 71;    // #243247
+    --color-surface-muted: 22 32 50;       // #162032
+
+    --color-text-primary: 248 250 252;     // #F8FAFC
+    --color-text-secondary: 203 213 225;   // #CBD5E1
+    --color-text-muted: 148 163 184;       // #94A3B8
+    --color-text-inverse: 15 23 42;
+
+    --color-border: 51 65 85;              // #334155
+    --color-border-strong: 100 116 139;    // #64748B (3:1 control boundary on surface)
+
+    --color-primary: 13 148 136;           // #0D9488 (fills keep brand teal)
+    --color-primary-hover: 20 184 166;     // #14B8A6
+    --color-primary-active: 13 148 136;
+    --color-primary-emphasis: 45 212 191;  // teal text on dark uses accent
+    --color-primary-soft: 19 78 74;        // #134E4A
+    --color-table-head: 24 61 66;          // #183D42
+    --color-table-head-text: 178 228 220;  // #B2E4DC (8.4:1 on table-head)
+    --color-on-primary: 255 255 255;
+    --color-primary-fill: 15 118 110;
+    --color-primary-fill-hover: 17 94 89;
+    --color-accent: 45 212 191;
+    --color-focus-ring: 45 212 191;
+
+    --color-success: 52 211 153;
+    --color-success-soft: 6 78 59;
+    --color-warning: 251 191 36;
+    --color-warning-soft: 69 54 22;
+    --color-danger: 251 113 133;
+    --color-danger-soft: 76 29 43;
+    --color-info: 56 189 248;
+    --color-info-soft: 12 54 84;
+    --color-disabled: 100 116 139;
+    --color-disabled-soft: 36 50 71;
+
+    --shadow-2xs: 0 1px 0 0 rgb(0 0 0 / 0.2);
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+    --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+}

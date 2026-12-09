@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { LoadingBarService } from '@ngx-loading-bar/core';
 import { IdleSessionService } from './shared/services/idle-session.service';
+import { ThemeService } from './core/services/theme/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -12,15 +13,17 @@ export class AppComponent implements OnInit {
   title = 'autoservice-pro';
   constructor(
     private loadingBar: LoadingBarService,
-    private idleSessionService: IdleSessionService
+    private idleSessionService: IdleSessionService,
+    // Instantiated at boot so the theme follows the system setting live.
+    private themeService: ThemeService,
   ) { }
 
   ngOnInit() {
-    // const loader = this.loadingBar.useRef();
-    // loader.start();
+    const loader = this.loadingBar.useRef();
+    loader.start();
 
-    // this.idleSessionService.start();
+    this.idleSessionService.start();
 
-    // setTimeout(() => loader.complete(), 1000);
+    setTimeout(() => loader.complete(), 1000);
   }
 }

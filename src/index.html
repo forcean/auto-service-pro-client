@@ -1,12 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
   <head>
     <meta charset="utf-8">
-    <title>Autoservice Pro</title>
+    <title>AutoService Pro</title>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/x-png"
       href="https://cdn-icons-png.flaticon.com/128/12714/12714028.png">
+    <!-- Apply the saved theme before first paint (keep key in sync with ThemeService). -->
+    <script>
+      (function () {
+        var pref = 'system';
+        try { pref = localStorage.getItem('asp-theme') || 'system'; } catch (e) {}
+        var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

@@ -1,4 +1,5 @@
 @import "./assets/styles/fonts";
+@import "./assets/styles/tokens";
 @import "./assets/styles/color";
 @import "./assets/styles/variables";
 @import "@fullcalendar/angular/skeleton.css";
@@ -9,114 +10,126 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  height: 100%;
-  overflow-y: hidden;
-}
+@import "./assets/styles/components";
 
-body {
-  font-family: "KanitRegular";
-  margin: 0 auto;
-  color: $color-text !important;
-}
+// ---------------------------------------------------------------------------
+// Base
+// ---------------------------------------------------------------------------
 
+// Root size follows the viewport: ~15px on phones, 16px on laptops, 18px at
+// 1920px and up to 26px on 4K/TV screens. Everything in rem scales with it.
 html {
-  font-size: clamp(14px, 1.1vw + 10px, 20px);
+  font-size: clamp(15px, 0.3125vw + 12px, 26px);
+  -webkit-text-size-adjust: 100%;
 }
+
+body {
+  @apply bg-background font-sans text-content antialiased;
+  margin: 0 auto;
+  min-height: 100%;
+}
+
+// Only the authenticated shell locks the page; auth and error pages scroll.
+html.app-shell-active,
+html.app-shell-active body {
+  height: 100%;
+  overflow: hidden;
+}
+
+::selection {
+  background-color: rgb(var(--color-accent) / 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--color-focus-ring));
+  outline-offset: 2px;
+}
+
+// Smooth theme switch without animating on first paint.
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Scroll containers
+// ---------------------------------------------------------------------------
 
 .scrollable-items {
   min-height: 12rem;
   width: 100%;
   overflow-y: auto;
-  // scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-border-strong)) transparent;
 }
 
 .scrollable-items::-webkit-scrollbar {
-  width: 14px;
+  width: 12px;
+  height: 12px;
 }
 
 .scrollable-items::-webkit-scrollbar-thumb {
-  background-color: #dedede;
-  // background-color: #ECECEC;
+  background-color: rgb(var(--color-border-strong));
   border-radius: 10px;
-  border: 4px solid #fff;
+  border: 3px solid rgb(var(--color-background));
 
   &:hover {
-    background-color: $color-dark-gray;
+    background-color: rgb(var(--color-text-muted));
   }
 }
+
+// ---------------------------------------------------------------------------
+// Animations
+// ---------------------------------------------------------------------------
 
 @layer utilities {
-  /* Fade-in from bottom */
   @keyframes fadeUp {
-    0% {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
+  .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; }
 
-  .animate-fade-up {
-    animation: fadeUp 0.6s ease-out forwards;
-  }
-
-  /* Slight zoom + fade in */
   @keyframes zoomInSoft {
-    0% {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
+    0% { opacity: 0; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
   }
+  .animate-zoom-soft { animation: zoomInSoft 0.8s ease-out forwards; }
 
-  .animate-zoom-soft {
-    animation: zoomInSoft 0.8s ease-out forwards;
-  }
-
-  /* Image slow zoom (hero section) */
   @keyframes slowZoom {
-    0% {
-      transform: scale(1);
-    }
-
-    100% {
-      transform: scale(1.05);
-    }
+    0% { transform: scale(1); }
+    100% { transform: scale(1.05); }
   }
+  .animate-slow-zoom { animation: slowZoom 18s ease-in-out infinite alternate; }
 
-  .animate-slow-zoom {
-    animation: slowZoom 18s ease-in-out infinite alternate;
-  }
-
-  /* Fade-down */
   @keyframes fadeDown {
-    0% {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    0% { opacity: 0; transform: translateY(-10px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
-
-  .animate-fade-down {
-    animation: fadeDown 0.6s ease-out forwards;
-  }
+  .animate-fade-down { animation: fadeDown 0.6s ease-out forwards; }
 }
 
+// ---------------------------------------------------------------------------
+// Legacy global table (.table-container > .table-wrapper > table.table).
+// Restyled to the data-table standard; new tables use .ds-table.
+// ---------------------------------------------------------------------------
+
 .table-container {
+  // relative: absolutely positioned children (e.g. .sr-only sort labels) stay inside
+  // the scroll box instead of widening the page.
+  position: relative;
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -124,11 +137,8 @@ html {
 }
 
 .table-wrapper {
-  border: 1px solid #c6c7c5;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #ffffff;
-  min-width: max-content !important;
+  @apply overflow-hidden rounded-card border border-line bg-surface;
+  min-width: max-content;
 }
 
 .table {
@@ -136,63 +146,61 @@ html {
   border-collapse: collapse;
   border-spacing: 0;
   table-layout: auto;
-  /* สำคัญ! ทำให้ responsive */
-}
 
-.table thead {
-  background-color: #166534;
-}
+  // Same tinted header as .ds-table (tokens: table-head / table-head-text).
+  thead {
+    background: rgb(var(--color-table-head));
+  }
 
-.table thead th {
-  font-size: 0.833rem;
-  font-weight: 600;
-  color: #ffffff;
-  padding: 0.75rem 0.5rem;
-  white-space: nowrap;
-  text-align: center;
-  user-select: none;
-}
+  thead th {
+    @apply whitespace-nowrap px-3 py-2.5 text-center text-xs font-semibold;
+    color: rgb(var(--color-table-head-text));
+    border-bottom: 1px solid rgb(var(--color-primary) / 0.25);
+    user-select: none;
+  }
 
-.table thead th:first-child {
-  border-top-left-radius: 10px;
-}
+  tbody tr {
+    @apply bg-surface transition-colors;
+  }
 
-.table thead th:last-child {
-  border-top-right-radius: 10px;
-}
+  tbody tr:hover {
+    @apply bg-surface-muted;
+  }
 
-.table tbody tr {
-  background-color: #ffffff;
-  transition: background-color 0.2s;
-}
+  tbody td {
+    @apply border-b border-line px-3 py-2.5 text-center text-sm text-content;
+  }
 
-.table tbody tr:hover {
-  background-color: #eef7f7;
-}
-
-.table tbody td {
-  padding: 0.75rem 0.5rem;
-  font-size: 0.833rem;
-  color: #00162b;
-  font-weight: 500;
-  text-align: center;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.table tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 10px;
-}
-
-.table tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 10px;
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
 }
 
 .sortable {
   cursor: pointer;
+}
+
+// Sortable column header: a real button so it is keyboard operable.
+.th-sort {
+  @apply -mx-1 inline-flex items-center gap-1 rounded px-1 font-semibold text-inherit transition-colors hover:text-content;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus;
+}
+
+.th-sort-icon {
+  @apply h-3.5 w-3.5 text-content-muted;
+
+  &.is-active {
+    @apply text-primary-emphasis;
+  }
+}
+
+.action-group {
+  @apply flex items-center justify-center gap-1;
+}
+
+.table tbody tr.empty-row,
+.table tbody tr.empty-row:hover {
+  @apply bg-surface;
 }
 
 .sort-icon {
@@ -201,29 +209,56 @@ html {
 }
 
 @media (max-width: 480px) {
-  .table thead th {
-    font-size: 0.75rem;
-    padding: 0.5rem;
-  }
-
+  .table thead th,
   .table tbody td {
-    font-size: 0.75rem;
-    padding: 0.5rem;
+    @apply px-2 py-2 text-xs;
     white-space: nowrap;
   }
 
-  .action-group {
-    gap: 0.5rem;
-  }
 }
 
-/* ซ่อนออกจากหน้าจอปกติทุกกรณี */
-/* styles.scss */
+// ---------------------------------------------------------------------------
+// FullCalendar follows the theme tokens
+// ---------------------------------------------------------------------------
 
-/* กำหนดขนาดกระดาษ A4 และซ่อน Header/Footer ของ Browser */
+// FullCalendar v7 renders hashed class names (no `.fc*` classes), so it is
+// themed only through the breezy palette variables. The palette sets light
+// values on :root and dark ones only under [data-color-scheme=dark], which this
+// app does not use; re-point them at tokens here (after the palette import, so
+// these win) and the calendar follows the app theme.
+:root {
+  --fc-breezy-primary: rgb(var(--color-primary));
+  --fc-breezy-primary-over: rgb(var(--color-primary-hover));
+  --fc-breezy-primary-foreground: rgb(var(--color-on-primary));
+  --fc-breezy-event: rgb(var(--color-primary));
+  --fc-breezy-event-contrast: rgb(var(--color-on-primary));
+  --fc-breezy-background-event: rgb(var(--color-accent));
+  --fc-breezy-highlight: rgb(var(--color-primary) / 0.1);
+  --fc-breezy-now: rgb(var(--color-danger));
+
+  --fc-breezy-background: rgb(var(--color-surface));
+  --fc-breezy-faint: rgb(var(--color-text-primary) / 0.02);
+  --fc-breezy-muted: rgb(var(--color-text-primary) / 0.05);
+  --fc-breezy-strong: rgb(var(--color-text-primary) / 0.1);
+  --fc-breezy-stronger: rgb(var(--color-text-primary) / 0.14);
+  --fc-breezy-strongest: rgb(var(--color-text-primary) / 0.18);
+
+  --fc-breezy-foreground: rgb(var(--color-text-secondary));
+  --fc-breezy-faint-foreground: rgb(var(--color-text-muted));
+  --fc-breezy-muted-foreground: rgb(var(--color-text-muted));
+  --fc-breezy-strong-foreground: rgb(var(--color-text-primary));
+
+  --fc-breezy-border: rgb(var(--color-border));
+  --fc-breezy-muted-border: rgb(var(--color-border) / 0.6);
+  --fc-breezy-strong-border: rgb(var(--color-border-strong));
+}
+
+// ---------------------------------------------------------------------------
+// Print (always light, regardless of theme)
+// ---------------------------------------------------------------------------
+
 @page {
-  /* กำหนดเฉพาะ Margin และวางแนวตั้ง โดยไม่ระบุ size A4 */
-  size: portrait; 
+  size: portrait;
   margin: 10mm 12mm;
 }
 
@@ -232,12 +267,16 @@ html {
 }
 
 @media print {
-  /* ซ่อนทุกลายบนหน้าจอ */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
   body * {
     visibility: hidden !important;
   }
 
-  /* ดึงเฉพาะ Print Section ออกมาแสดง */
   #print-section,
   #print-section * {
     visibility: visible !important;
@@ -255,7 +294,6 @@ html {
     line-height: 1.4 !important;
   }
 
-  /* บังคับ Flexbox / Grid ให้คงโครงสร้างเดิม ไม่ตกบรรทัด */
   .print-grid-2 {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -268,7 +306,6 @@ html {
     align-items: flex-start !important;
   }
 
-  /* บังคับ Table ไม่ให้แตกแนวตั้ง */
   table.print-table {
     width: 100% !important;
     border-collapse: collapse !important;
@@ -281,222 +318,3 @@ html {
     word-wrap: break-word !important;
   }
 }
-
-// button {
-//     height: 1.666667rem !important;
-//     line-height: 1 !important;
-//     padding-top: 0px;
-//     padding-bottom: 0px;
-// }
-
-// .form-check-input {
-//     height: 0.833333rem !important;
-// }
-
-// button:disabled {
-//     color: #c6c7c5 !important;
-//     background-color: #f6f6f6 !important;
-// }
-
-// button:focus {
-//     outline: none;
-//     box-shadow: none;
-// }
-
-// .navbar-toggler:focus {
-//     box-shadow: unset;
-// }
-
-// :focus {
-//     outline: none !important;
-//     box-shadow: none !important;
-// }
-
-// .no-focus:focus {
-//     border-color: #dee2e6 !important;
-//     outline: none;
-//     box-shadow: none;
-// }
-
-// input {
-//     height: 1.666667rem;
-//     line-height: 1;
-// }
-
-// input,
-// .form-input {
-//     height: 1.666667rem;
-// }
-
-// /* Hide the default eye icon */
-// ::-ms-reveal {
-//     display: none;
-// }
-
-// /* Hide the default eye icon */
-// ::-ms-reveal {
-//     display: none;
-// }
-
-// /* Hide the default dropdown icon */
-// .dropdown-toggle::after {
-//     display: none;
-// }
-
-// input:disabled {
-//     background-color: #f6f6f6 !important;
-// }
-
-// .no-eye {
-
-//     &::-ms-reveal,
-//     &::-ms-clear {
-//         display: none;
-//     }
-
-//     &::-webkit-input-placeholder {
-//         color: #abaca8;
-//     }
-
-//     &::-webkit-textfield-decoration-container {
-//         display: none !important;
-//     }
-// }
-
-// .container-table {
-//     min-width: 100%;
-//     width: calc(100vw - #{$sidebar-width} - 4.208rem);
-//     overflow-x: auto;
-//     overflow-y: hidden;
-//     transition: transform .3s ease-out;
-
-//     &.mini-bar {
-//         min-width: 100%;
-//         width: calc(100vw - #{$mini-bar-width} - 4.208rem);
-//         transition: transform .3s ease-in-out;
-//     }
-// }
-
-// .table-wrapper {
-//     border: 1px solid #c6c7c5;
-//     border-radius: 10px;
-//     overflow: hidden;
-// }
-
-// table {
-//     width: 100%;
-//     border-collapse: collapse;
-//     border-spacing: 0;
-
-//     thead {
-//         background-color: #5d989b;
-
-//         tr {
-//             background-color: #5d989b;
-//             border-bottom: 1px solid #c6c7c5;
-
-//             th {
-//                 font-size: 0.833333rem !important;
-//                 font-weight: 500 !important;
-//                 align-content: center;
-//                 background-color: #5d989b !important;
-//                 color: #ffffff !important;
-//                 padding: 0.25rem 0.5rem !important;
-//                 height: 1.875rem !important;
-//             }
-//         }
-//     }
-
-//     tbody {
-//         background-color: #ffffff;
-
-//         tr {
-//             background-color: #ffffff;
-
-//             td {
-//                 font-size: 0.833333rem !important;
-//                 font-weight: 500 !important;
-//                 padding: 0.25rem 0.5rem !important;
-//                 background-color: #ffffff !important;
-//                 color: #253300 !important;
-//                 align-content: center;
-//                 border-bottom: 1px solid #c6c7c5;
-//             }
-
-//             &.last-row {
-//                 td {
-//                     border-bottom: none !important;
-//                 }
-//             }
-
-//             &:last-child td:first-child {
-//                 border-bottom-left-radius: 10px;
-//             }
-
-//             &:last-child td:last-child {
-//                 border-bottom-right-radius: 10px;
-//             }
-//         }
-//     }
-// }
-
-// .custom-tooltip {
-//     position: relative;
-//     display: inline-block;
-// }
-
-// .custom-tooltip:hover::before {
-//     background: #202027;
-//     border-radius: 5px;
-//     color: #fff;
-//     content: attr(data-tooltip);
-//     padding: 5px 15px;
-//     position: absolute;
-//     z-index: 98;
-//     width: auto;
-//     bottom: 110%;
-//     left: 50%;
-//     transform: translateX(-50%);
-//     white-space: nowrap;
-//     opacity: 1;
-//     visibility: visible;
-//     transition: opacity 0.3s ease, visibility 0.3s ease;
-// }
-
-// .custom-tooltip:hover::after {
-//     content: "";
-//     position: absolute;
-//     bottom: 100%;
-//     left: 50%;
-//     transform: translateX(-50%);
-//     margin-bottom: -5px;
-//     border-left: 5px solid transparent;
-//     border-right: 5px solid transparent;
-//     border-top: 10px solid #202027;
-//     z-index: 99;
-//     opacity: 1;
-//     visibility: visible;
-// }
-
-// .custom-tooltip::before,
-// .custom-tooltip::after {
-//     visibility: hidden;
-//     opacity: 0;
-//     transition: opacity 0.3s ease, visibility 0.3s ease;
-// }
-
-// .custom-tooltip:hover::before,
-// .custom-tooltip:hover::after {
-//     visibility: visible;
-//     opacity: 1;
-// }
-
-// @media (max-width: 800px) {
-//     .container-table {
-//         overflow-y: auto;
-//     }
-// }
-
-// .spinner-border-sm {
-//     --bs-spinner-border-width: 0.1em;
-// }

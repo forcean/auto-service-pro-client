@@ -1,46 +1,17 @@
-@font-face {
-  font-family: 'KanitRegular';
-  src: url('../fonts/Kanit-Regular.ttf') format("truetype");
-  // font-weight: bold;
-  font-style: normal;
-  font-display: swap;
+// Kanit as one family with real weights, so `font-medium/semibold/bold`
+// use the designed glyphs instead of browser-synthesised bold.
+@mixin kanit($file, $weight) {
+  @font-face {
+    font-family: 'Kanit';
+    src: url('../fonts/#{$file}.ttf') format('truetype');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
 }
 
-@font-face {
-  font-family: 'KanitLight';
-  src: url('../fonts/Kanit-Light.ttf') format("truetype");
-  // font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'KanitMedium';
-  src: url('../fonts/Kanit-Medium.ttf') format("truetype");
-  // font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
-// @font-face {
-//   font-family: 'DBHeavent';
-//   src: url('../fonts/db_heavent_v3.2-webfont.eot');
-//   src: url('../fonts/db_heavent_v3.2-webfont.eot?#iefix') format('embedded-opentype'),
-//        url('../fonts/db_heavent_v3.2-webfont.woff2') format('woff2'),
-//        url('../fonts/db_heavent_v3.2-webfont.woff') format('woff'),
-//        url('../fonts/db_heavent_v3.2-webfont.ttf') format('truetype'),
-//        url('../fonts/db_heavent_v3.2-webfont.svg#db_heaventregular') format('svg');
-//   font-weight: normal;
-//   font-style: normal;
-// }
-// @media screen and (min-width: 769px) {
-//   html,body {
-//     font-size: 24px !important;//Normal screen
-//   }
-// }
-
-// @media screen and (max-width: 768px) {
-//   html,body {
-//     font-size: 18px !important;//Small screen
-//   }
-// }
+@include kanit('Kanit-Light', 300);
+@include kanit('Kanit-Regular', 400);
+@include kanit('Kanit-Medium', 500);
+@include kanit('Kanit-SemiBold', 600);
+@include kanit('Kanit-Bold', 700);
