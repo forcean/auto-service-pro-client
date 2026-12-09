@@ -21,6 +21,7 @@ import {
   TReceiptPrintSize,
 } from '../../../shared/interface/billing.interface';
 import { BillingService } from '../../../shared/services/billing.service';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-billing-payment',
@@ -71,12 +72,14 @@ export class BillingPaymentComponent implements OnInit, OnDestroy {
   private latestRequestId = 0;
 
   constructor(
+    private readonly permissionService: PermissionService,
     private readonly billingService: BillingService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
     this.querySubscription = this.route.queryParams.subscribe((params) => {
       this.keyword = String(params['keyword'] ?? '');
       this.method = this.isPaymentMethod(params['method']) ? params['method'] : '';
@@ -181,6 +184,13 @@ export class BillingPaymentComponent implements OnInit, OnDestroy {
       [EPaymentMethod.QR]: 'border-indigo-200 bg-indigo-50 text-indigo-700',
       [EPaymentMethod.OTHER]: 'border-slate-200 bg-slate-100 text-slate-700',
     }[method] ?? 'border-slate-200 bg-slate-100 text-slate-700';
+  }
+
+  paymentSourceLabel(payment: IPaymentTransaction): string {
+    if (payment.source !== 'PREPAYMENT') return payment.invoiceNo || '—';
+    if (payment.prepaymentType === 'DEPOSIT') return 'เงินมัดจำ';
+    if (payment.prepaymentType === 'PROGRESS') return 'รับระหว่างซ่อม';
+    return 'รับล่วงหน้า';
   }
 
   currency(value: number): string {
