@@ -1,10 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 
-import { HandleTokenService } from '../../core/services/handle-token-service/handle-token.service';
-import { ROLE } from '../../shared/enum/role.enum';
 import { RESPONSE } from '../../shared/enum/response.enum';
-import { IWarrantyClaim } from '../../shared/interface/operations.interface';
+import { IWarrantyClaim, IWarrantyPeriodDays } from '../../shared/interface/operations.interface';
 import { OperationsService } from '../../shared/services/operations.service';
+import { PermissionService } from '../../shared/services/permission.service';
 import { ToastService } from '../../shared/services/toast.service';
 
 @Component({
@@ -18,25 +17,43 @@ export class WarrantyClaimComponent implements OnInit {
   filter = '';
   isLoading = false;
   isSaving = false;
-  approvalMileage: Record<string, number | undefined> = {};
-  form = { workOrderNo: '', description: '', warrantyDays: 90 };
-  readonly canManageClaims: boolean;
-
+  approvalMileage: Record<string, number | null | undefined> = {};
+  readonly warrantyPeriodOptions: readonly IWarrantyPeriodDays[] = [30, 60, 90];
+  form: { workOrderNo: string; description: string; warrantyDays: IWarrantyPeriodDays } = {
+    workOrderNo: '',
+    description: '',
+    warrantyDays: 90,
+  };
   constructor(
     private readonly operationsService: OperationsService,
     private readonly toastService: ToastService,
-    private readonly handleTokenService: HandleTokenService,
-  ) {
-    this.canManageClaims = [ROLE.SO, ROLE.ADM, ROLE.MNG].includes(
-      this.handleTokenService.getRole() as ROLE,
-    );
+    private readonly permissionService: PermissionService,
+  ) {}
+
+  get canReadClaims(): boolean {
+    return this.permissionService.isViewWarrantyClaims;
   }
 
-  ngOnInit(): void {
-    void this.loadClaims();
+  get canCreateClaims(): boolean {
+    return this.permissionService.isCreateWarrantyClaim;
+  }
+
+  get canManageClaims(): boolean {
+    return this.permissionService.isManageWarrantyClaims;
+  }
+
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
+    if (this.canReadClaims) void this.loadClaims();
+  }
+
+  @HostListener('window:focus')
+  refreshClaimsOnFocus(): void {
+    if (!this.isLoading) void this.loadClaims();
   }
 
   async loadClaims(): Promise<void> {
+    if (!this.canReadClaims) return;
     this.isLoading = true;
     try {
       const response = await this.operationsService.getWarrantyClaims(this.filter || undefined);
@@ -54,13 +71,12 @@ export class WarrantyClaimComponent implements OnInit {
   }
 
   async createClaim(): Promise<void> {
-    if (!this.form.workOrderNo.trim() || !this.form.description.trim()) {
-      this.toastService.warning('กรอกเลขที่ใบงานเดิมและอาการที่พบให้ครบ');
+    if (!this.canCreateClaims) {
+      this.toastService.warning('Role นี้ไม่มีสิทธิ์เปิดเคลมรับประกัน');
       return;
     }
-    const warrantyDays = Number(this.form.warrantyDays);
-    if (!Number.isInteger(warrantyDays) || warrantyDays < 1) {
-      this.toastService.warning('ระบุระยะรับประกันเป็นจำนวนวันอย่างน้อย 1 วัน');
+    if (!this.form.workOrderNo.trim() || !this.form.description.trim()) {
+      this.toastService.warning('กรอกเลขที่ใบงานเดิมและอาการที่พบให้ครบ');
       return;
     }
     this.isSaving = true;
@@ -68,7 +84,7 @@ export class WarrantyClaimComponent implements OnInit {
       const response = await this.operationsService.createWarrantyClaim({
         workOrderNo: this.form.workOrderNo.trim(),
         description: this.form.description.trim(),
-        warrantyDays,
+        warrantyDays: this.form.warrantyDays,
       });
       if (response.resultCode !== RESPONSE.SUCCESS && response.resultCode !== RESPONSE.CREATED) {
         this.toastService.error(response.developerMessage || 'เปิดเคลมไม่สำเร็จ');
@@ -90,12 +106,12 @@ export class WarrantyClaimComponent implements OnInit {
       this.toastService.warning('เฉพาะผู้จัดการหรือผู้ดูแลระบบเท่านั้นที่อนุมัติเคลมได้');
       return;
     }
-    if (!this.isWithinWarranty(claim)) {
-      this.toastService.warning('ไม่สามารถอนุมัติรายการที่หมดระยะรับประกันแล้ว');
+    if (!this.isEligibleForWarrantyClaim(claim)) {
+      this.toastService.warning('ไม่สามารถอนุมัติเคลมที่ยื่นหลังหมดระยะรับประกันได้');
       return;
     }
-    const mileage = Number(this.approvalMileage[claim._id]);
-    if (!Number.isFinite(mileage) || mileage < 0) {
+    const mileage = this.approvalMileage[claim._id];
+    if (mileage == null || !Number.isInteger(mileage) || mileage < 0) {
       this.toastService.warning('ระบุเลขไมล์ ณ วันที่นำรถกลับมาให้ครบก่อนอนุมัติ');
       return;
     }
@@ -138,12 +154,30 @@ export class WarrantyClaimComponent implements OnInit {
     return new Date(claim.warrantyExpiresAt).getTime() >= Date.now();
   }
 
+  isEligibleForWarrantyClaim(claim: IWarrantyClaim): boolean {
+    const createdAt = new Date(claim.createdAt).getTime();
+    const warrantyExpiresAt = new Date(claim.warrantyExpiresAt).getTime();
+    return Number.isFinite(createdAt) && Number.isFinite(warrantyExpiresAt) && createdAt <= warrantyExpiresAt;
+  }
+
   date(value: string): string {
     return new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   }
 
   statusLabel(status: IWarrantyClaim['status']): string {
     return { OPEN: 'รอตรวจสอบ', APPROVED: 'อนุมัติ / เปิดงานแล้ว', REJECTED: 'ไม่อนุมัติ', CLOSED: 'ปิดเคลมแล้ว' }[status];
+  }
+
+  /** Display only: badge tone per claim status. */
+  claimBadge(status: IWarrantyClaim['status']): string {
+    return { OPEN: 'badge-warning', APPROVED: 'badge-success', REJECTED: 'badge-danger', CLOSED: 'badge-neutral' }[status] ?? 'badge-neutral';
+  }
+
+  claimStatusLabel(claim: IWarrantyClaim): string {
+    if (claim.status === 'APPROVED' && claim.followUpWorkOrderStatus === 'COMPLETED') {
+      return 'งานเสร็จแล้ว · รอปิดเคลม';
+    }
+    return this.statusLabel(claim.status);
   }
 
   private async changeClaim(id: string, call: () => Promise<import('../../shared/interface/base-http.interface').IBaseResponse<IWarrantyClaim>>, success: string): Promise<void> {
@@ -155,6 +189,7 @@ export class WarrantyClaimComponent implements OnInit {
         return;
       }
       this.replaceClaim(response.resultData);
+      await this.loadClaims();
       this.toastService.success(success);
     } catch (error) {
       console.error(error);

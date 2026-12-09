@@ -1,3 +1,3 @@
-:host { display:block; }
-label { display:block; font-size:.76rem; font-weight:600; color:#475569; }.input { box-sizing:border-box; display:block; width:100%; margin-top:.35rem; border:1px solid #cbd5e1; border-radius:.7rem; padding:.65rem .75rem; outline:none; font-size:.88rem; color:#0f172a; }.input:focus { border-color:#e11d48; box-shadow:0 0 0 3px rgb(225 29 72 / 10%); }
-.claim-card { border:1px solid #e2e8f0; border-radius:.9rem; padding:1rem; }.claim-card.expired { border-color:#fecdd3; background:#fffafa; }.status { border-radius:999px; padding:.2rem .5rem; font-size:.65rem; font-weight:700; }.open { background:#fef3c7; color:#a16207; }.approved { background:#dcfce7; color:#15803d; }.rejected { background:#ffe4e6; color:#be123c; }.closed { background:#e2e8f0; color:#475569; }
+:host {
+  display: block;
+}

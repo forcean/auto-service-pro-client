@@ -1,55 +1,136 @@
-<main class="min-h-full bg-slate-50 px-4 py-5 text-slate-800 md:px-7 md:py-7">
-  <section class="mx-auto max-w-[1450px]">
-    <header class="mb-6">
-      <p class="text-sm font-semibold text-rose-700">Warranty & rework</p>
-      <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">รับประกันและงานกลับมาแก้</h1>
-      <p class="mt-1 text-sm text-slate-500">บันทึกเคลมจากใบงานเดิม อนุมัติแล้วระบบเปิดใบงานใหม่ให้ติดตามต้นทางและปลายทางได้</p>
-    </header>
+<div class="ds-page">
+  <app-page-header title="รับประกันและงานกลับมาแก้" subtitle="บันทึกเคลมจากใบงานเดิม อนุมัติแล้วระบบเปิดใบงานใหม่ให้ติดตามต้นทางและปลายทางได้">
+    <p eyebrow class="ds-eyebrow mb-1 text-primary-emphasis">Warranty &amp; rework</p>
+  </app-page-header>
 
-    <section class="grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-      <article class="rounded-2xl border border-rose-100 bg-white p-5 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900">เปิดเคลมใหม่</h2>
-        <p class="mt-1 text-xs leading-5 text-slate-500">กรอกเลขที่ใบงานเดิม เพื่อผูกประวัติรถและรับประกันให้ถูกต้อง</p>
-        <p *ngIf="!canManageClaims" class="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">คุณเปิดรายการเคลมได้ แต่การอนุมัติ ปฏิเสธ และปิดเคลมต้องดำเนินการโดยผู้จัดการหรือผู้ดูแลระบบ</p>
-        <form class="mt-5 space-y-4" (ngSubmit)="createClaim()">
-          <label>เลขที่ใบงานเดิม<input [(ngModel)]="form.workOrderNo" name="workOrderNo" class="input" placeholder="เช่น WO2026..." /></label>
-          <label>อาการที่กลับมา<textarea [(ngModel)]="form.description" name="description" rows="5" class="input resize-y" placeholder="อธิบายอาการ ชิ้นส่วน หรือบริการที่ต้องการให้ตรวจซ้ำ"></textarea></label>
-          <label>ระยะรับประกัน (วัน)<input [(ngModel)]="form.warrantyDays" name="warrantyDays" type="number" min="1" class="input" /></label>
-          <button type="submit" [disabled]="isSaving" class="w-full rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-rose-700 disabled:opacity-60">เปิดรายการเคลม</button>
-        </form>
-      </article>
+  <div *ngIf="!canReadClaims" class="flex items-start gap-3 rounded-card border border-warning/35 bg-warning-soft p-5 text-sm text-content" role="alert">
+    <lucide-icon name="shield-alert" class="h-5 w-5 shrink-0 text-warning" aria-hidden="true"></lucide-icon>
+    Role นี้ไม่มีสิทธิ์อ่านรายการเคลมรับประกัน
+  </div>
 
-      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div><h2 class="text-base font-bold text-slate-900">รายการเคลม</h2><p class="mt-1 text-xs text-slate-500">ผู้จัดการอนุมัติแล้วจะสร้างใบงานรับประกันแยกจากงานเดิม</p></div>
-          <select [(ngModel)]="filter" (change)="loadClaims()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-rose-500">
-            <option value="">ทุกสถานะ</option><option value="OPEN">รอตรวจสอบ</option><option value="APPROVED">อนุมัติแล้ว</option><option value="REJECTED">ไม่อนุมัติ</option><option value="CLOSED">ปิดแล้ว</option>
-          </select>
+  <section *ngIf="canReadClaims" class="grid grid-cols-1 gap-6 xl:grid-cols-[22.5rem_minmax(0,1fr)] xl:items-start">
+    <!-- New claim -->
+    <article *ngIf="canCreateClaims" class="card card-body xl:sticky xl:top-6" aria-labelledby="wc-new-title">
+      <h2 id="wc-new-title" class="ds-section-title">เปิดเคลมใหม่</h2>
+      <p class="mt-1 text-xs leading-5 text-content-muted">กรอกเลขที่ใบงานเดิมเพื่อผูกประวัติรถ เลือกระยะรับประกัน 30, 60 หรือ 90 วัน นับจากวันส่งมอบใบงาน</p>
+      <p *ngIf="!canManageClaims" class="mt-3 rounded-control border border-info/25 bg-info-soft p-3 text-xs leading-5 text-content-secondary">
+        คุณเปิดและอ่านรายการเคลมได้ แต่การอนุมัติ ปฏิเสธ และปิดเคลมต้องดำเนินการโดยผู้จัดการหรือผู้ดูแลระบบ
+      </p>
+      <form class="mt-5 space-y-4" (ngSubmit)="createClaim()">
+        <div class="field">
+          <label class="label" for="wc-work-order">เลขที่ใบงานเดิม</label>
+          <input id="wc-work-order" [(ngModel)]="form.workOrderNo" name="workOrderNo" class="input font-mono placeholder:font-sans" autocomplete="off" placeholder="เช่น WO2026..." />
         </div>
-        <div *ngIf="isLoading" class="py-12 text-center text-sm text-slate-500">กำลังโหลด...</div>
-        <div *ngIf="!isLoading && !claims.length" class="rounded-xl border border-dashed border-slate-300 px-4 py-14 text-center text-sm text-slate-500">ยังไม่มีรายการเคลม</div>
-        <div *ngIf="!isLoading && claims.length" class="space-y-3">
-          <article *ngFor="let claim of claims" class="claim-card" [class.expired]="!isWithinWarranty(claim) && claim.status === 'OPEN'">
-            <div class="flex flex-col justify-between gap-2 sm:flex-row">
-              <div><div class="flex flex-wrap items-center gap-2"><strong>{{ claim.claimNo }}</strong><span class="status" [class]="'status ' + claim.status.toLowerCase()">{{ statusLabel(claim.status) }}</span></div><p class="mt-1 text-xs text-slate-500">อ้างอิง {{ claim.originalWorkOrderNo }} · เปิด {{ date(claim.createdAt) }}</p></div>
-              <span class="text-xs font-medium" [class.text-rose-600]="!isWithinWarranty(claim)" [class.text-emerald-700]="isWithinWarranty(claim)">{{ isWithinWarranty(claim) ? 'คุ้มครองถึง ' : 'หมดประกัน ' }}{{ date(claim.warrantyExpiresAt) }}</span>
-            </div>
-            <p class="mt-3 text-sm leading-6 text-slate-700">{{ claim.description }}</p>
-            <p *ngIf="claim.rejectionReason" class="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-800">เหตุผล: {{ claim.rejectionReason }}</p>
-            <p *ngIf="claim.status === 'OPEN' && !isWithinWarranty(claim)" class="mt-4 rounded-lg bg-rose-50 p-3 text-xs leading-5 text-rose-800">รายการนี้หมดระยะรับประกันแล้ว จึงไม่สามารถอนุมัติและเปิดใบงานรับประกันได้</p>
-            <p *ngIf="claim.status === 'OPEN' && isWithinWarranty(claim) && !canManageClaims" class="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">รอผู้จัดการหรือผู้ดูแลระบบตรวจสอบรายการนี้</p>
-            <div *ngIf="claim.status === 'OPEN' && isWithinWarranty(claim) && canManageClaims" class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row">
-              <input [(ngModel)]="approvalMileage[claim._id]" [name]="'mileage-' + claim._id" type="number" min="0" class="input mt-0 sm:w-44" placeholder="เลขไมล์ปัจจุบัน" />
-              <button type="button" (click)="approveClaim(claim)" [disabled]="isSaving" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60">อนุมัติและเปิดใบงาน</button>
-              <button type="button" (click)="rejectClaim(claim)" [disabled]="isSaving" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-60">ไม่อนุมัติ</button>
-            </div>
-            <div *ngIf="claim.status === 'APPROVED'" class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-              <a *ngIf="claim.followUpWorkOrderNo && claim.followUpWorkOrderId" [routerLink]="['/portal/repair/work-orders', claim.followUpWorkOrderId]" class="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700">ใบงานใหม่ {{ claim.followUpWorkOrderNo }}</a>
-              <button *ngIf="canManageClaims" type="button" (click)="closeClaim(claim)" [disabled]="isSaving" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">ปิดเคลมเมื่อแก้ไขเสร็จ</button>
-            </div>
-          </article>
+        <div class="field">
+          <label class="label" for="wc-description">อาการที่กลับมา</label>
+          <textarea id="wc-description" [(ngModel)]="form.description" name="description" rows="5" class="textarea resize-y" placeholder="อธิบายอาการ ชิ้นส่วน หรือบริการที่ต้องการให้ตรวจซ้ำ"></textarea>
         </div>
-      </article>
-    </section>
+        <div class="field">
+          <span class="label" id="wc-days">ระยะรับประกัน</span>
+          <custom-select [(ngModel)]="form.warrantyDays" name="warrantyDays" class="block w-full" aria-labelledby="wc-days">
+            <custom-option *ngFor="let days of warrantyPeriodOptions" [value]="days">{{ days }} วัน</custom-option>
+          </custom-select>
+        </div>
+        <button type="submit" [disabled]="isSaving" class="btn btn-primary w-full">
+          <span *ngIf="isSaving" class="ds-spinner" aria-hidden="true"></span>
+          เปิดรายการเคลม
+        </button>
+      </form>
+    </article>
+
+    <!-- Claims -->
+    <article class="card card-body" aria-labelledby="wc-list-title" [ngClass]="{ 'xl:col-span-2': !canCreateClaims }">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="wc-list-title" class="ds-section-title">รายการเคลม</h2>
+          <p class="mt-1 text-xs text-content-muted">ผู้จัดการอนุมัติแล้วจะสร้างใบงานรับประกันแยกจากงานเดิม</p>
+        </div>
+        <custom-select [(ngModel)]="filter" (ngModelChange)="loadClaims()" placeholder="ทุกสถานะ" class="block w-full sm:w-44" aria-label="กรองตามสถานะ">
+          <custom-option [value]="''">ทุกสถานะ</custom-option>
+          <custom-option [value]="'OPEN'">รอตรวจสอบ</custom-option>
+          <custom-option [value]="'APPROVED'">อนุมัติแล้ว</custom-option>
+          <custom-option [value]="'REJECTED'">ไม่อนุมัติ</custom-option>
+          <custom-option [value]="'CLOSED'">ปิดแล้ว</custom-option>
+        </custom-select>
+      </div>
+
+      <div *ngIf="isLoading" class="space-y-3" aria-busy="true" aria-label="กำลังโหลด">
+        <div *ngFor="let i of [1, 2, 3]" class="space-y-2 rounded-card border border-line p-4">
+          <div class="ds-skeleton h-4 w-1/3"></div>
+          <div class="ds-skeleton h-3 w-2/3"></div>
+        </div>
+      </div>
+
+      <app-empty-state *ngIf="!isLoading && !claims.length" title="ยังไม่มีรายการเคลม" [compact]="true"></app-empty-state>
+
+      <ul *ngIf="!isLoading && claims.length" class="space-y-3">
+        <li
+          *ngFor="let claim of claims"
+          class="rounded-card border p-4"
+          [ngClass]="!isEligibleForWarrantyClaim(claim) && claim.status === 'OPEN' ? 'border-danger/35 bg-danger-soft/40' : 'border-line'"
+        >
+          <div class="flex flex-col justify-between gap-2 sm:flex-row">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-mono text-sm font-semibold text-content">{{ claim.claimNo }}</h3>
+                <span class="badge" [ngClass]="claimBadge(claim.status)">{{ claimStatusLabel(claim) }}</span>
+              </div>
+              <p class="mt-1 text-xs text-content-muted">อ้างอิง <span class="font-mono">{{ claim.originalWorkOrderNo }}</span> · เปิด {{ date(claim.createdAt) }}</p>
+            </div>
+            <span class="text-xs font-medium" [class.text-danger]="!isWithinWarranty(claim)" [class.text-success]="isWithinWarranty(claim)">
+              {{ claim.warrantyDays }} วัน · {{ isWithinWarranty(claim) ? 'คุ้มครองถึง ' : 'หมดประกัน ' }}{{ date(claim.warrantyExpiresAt) }}
+            </span>
+          </div>
+
+          <p class="mt-3 text-sm leading-6 text-content-secondary">{{ claim.description }}</p>
+          <p *ngIf="claim.rejectionReason" class="mt-3 rounded-control bg-danger-soft p-2.5 text-xs text-danger">เหตุผล: {{ claim.rejectionReason }}</p>
+          <p *ngIf="claim.status === 'OPEN' && !isEligibleForWarrantyClaim(claim)" class="mt-4 rounded-control bg-danger-soft p-3 text-xs leading-5 text-danger">
+            รายการนี้ยื่นหลังหมดระยะรับประกัน จึงไม่สามารถอนุมัติได้
+          </p>
+          <p *ngIf="claim.status === 'OPEN' && isEligibleForWarrantyClaim(claim) && !isWithinWarranty(claim)" class="mt-4 rounded-control bg-info-soft p-3 text-xs leading-5 text-content-secondary">
+            ยื่นเคลมภายในระยะรับประกันแล้ว จึงยังพิจารณาได้แม้วันหมดประกันผ่านไป
+          </p>
+          <p *ngIf="claim.status === 'OPEN' && isEligibleForWarrantyClaim(claim) && !canManageClaims" class="mt-4 rounded-control bg-surface-muted p-3 text-xs leading-5 text-content-secondary">
+            รอผู้จัดการหรือผู้ดูแลระบบตรวจสอบรายการนี้
+          </p>
+
+          <div *ngIf="claim.status === 'OPEN' && isEligibleForWarrantyClaim(claim) && canManageClaims" class="mt-4 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center">
+            <input
+              [(ngModel)]="approvalMileage[claim._id]"
+              [name]="'mileage-' + claim._id"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              required
+              class="input input-sm sm:w-44"
+              placeholder="เลขไมล์ปัจจุบัน"
+              [attr.aria-label]="'เลขไมล์ปัจจุบันของ ' + claim.claimNo"
+            />
+            <button type="button" (click)="approveClaim(claim)" [disabled]="isSaving" class="btn btn-primary btn-sm">อนุมัติและเปิดใบงาน</button>
+            <button type="button" (click)="rejectClaim(claim)" [disabled]="isSaving" class="btn btn-danger-ghost btn-sm">ไม่อนุมัติ</button>
+          </div>
+
+          <div *ngIf="claim.status === 'APPROVED' || claim.status === 'CLOSED'" class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+            <a *ngIf="claim.followUpWorkOrderNo" [routerLink]="['/portal/repair/work-orders', claim.followUpWorkOrderNo]" class="btn btn-secondary btn-sm">
+              ใบงานใหม่ <span class="font-mono">{{ claim.followUpWorkOrderNo }}</span>
+              <lucide-icon name="arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+            </a>
+            <button
+              *ngIf="claim.status === 'APPROVED' && canManageClaims && claim.followUpWorkOrderStatus === 'COMPLETED'"
+              type="button"
+              (click)="closeClaim(claim)"
+              [disabled]="isSaving"
+              class="btn btn-secondary btn-sm"
+            >
+              ปิดเคลม
+            </button>
+            <p *ngIf="claim.status === 'APPROVED' && canManageClaims && claim.followUpWorkOrderStatus !== 'COMPLETED'" class="text-xs text-content-muted">
+              เคลมจะปิดได้หลังแก้ไขและส่งมอบรถเรียบร้อยแล้ว
+            </p>
+          </div>
+        </li>
+      </ul>
+    </article>
   </section>
-</main>
+</div>
