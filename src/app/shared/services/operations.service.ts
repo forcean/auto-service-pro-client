@@ -4,7 +4,15 @@ import { Injectable } from '@angular/core';
 import { HttpService } from '../../core/services/http-service/http.service';
 import { ApiPrefix } from '../enum/api-prefix.enum';
 import { IBaseResponse } from '../interface/base-http.interface';
-import { IDailyClosing, IDailyManagementReport, IWarrantyClaim } from '../interface/operations.interface';
+import {
+  IDailyClosing,
+  IDailyManagementReport,
+  IHomeDashboard,
+  IManagementControlCenter,
+  IManagementTrend,
+  IWarrantyClaim,
+  type IWarrantyPeriodDays,
+} from '../interface/operations.interface';
 
 @Injectable({ providedIn: 'root' })
 export class OperationsService {
@@ -17,6 +25,18 @@ export class OperationsService {
     return this.handle(() => this.httpService.get<IDailyManagementReport>(`${this.apiPath}/reports/daily`, { date }));
   }
 
+  async getHomeDashboard(): Promise<IBaseResponse<IHomeDashboard>> {
+    return this.handle(() => this.httpService.get<IHomeDashboard>(`${this.apiPath}/home`));
+  }
+
+  async getManagementOverview(date: string): Promise<IBaseResponse<IManagementControlCenter>> {
+    return this.handle(() => this.httpService.get<IManagementControlCenter>(`${this.apiPath}/control-center`, { date }));
+  }
+
+  async getManagementTrend(date: string, days: 7 | 30 | 90): Promise<IBaseResponse<IManagementTrend>> {
+    return this.handle(() => this.httpService.get<IManagementTrend>(`${this.apiPath}/trend`, { date, days }));
+  }
+
   async closeDaily(body: { date: string; openingCash: number; declaredCash: number; note?: string }): Promise<IBaseResponse<{ closing: IDailyClosing; unclassifiedRefunds: number }>> {
     return this.handle(() => this.httpService.post<{ closing: IDailyClosing; unclassifiedRefunds: number }>(`${this.apiPath}/daily-close`, body));
   }
@@ -25,7 +45,7 @@ export class OperationsService {
     return this.handle(() => this.httpService.get<IWarrantyClaim[]>(this.warrantyPath, { status }));
   }
 
-  async createWarrantyClaim(body: { workOrderNo: string; description: string; warrantyDays?: number }): Promise<IBaseResponse<IWarrantyClaim>> {
+  async createWarrantyClaim(body: { workOrderNo: string; description: string; warrantyDays?: IWarrantyPeriodDays }): Promise<IBaseResponse<IWarrantyClaim>> {
     return this.handle(() => this.httpService.post<IWarrantyClaim>(this.warrantyPath, body));
   }
 

@@ -48,6 +48,18 @@ export interface ICustomerCrmDetail {
     openWorkOrders: number;
     lastVisitDate?: string;
   };
+  customerCredits: {
+    availableAmount: number;
+    credits: Array<{
+      creditNo: string;
+      sourceWorkOrderNo: string;
+      sourceInvoiceNo: string;
+      amount: number;
+      usedAmount: number;
+      availableAmount: number;
+      createdAt?: string;
+    }>;
+  };
   vehicles: Array<
     ICustomerCrmVehicle & {
       vehicle?: { brand?: string; model?: string };

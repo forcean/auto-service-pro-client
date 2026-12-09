@@ -34,6 +34,53 @@ export interface IVehicle {
   isNew?: boolean;
 }
 
+export interface IVehicleCatalog {
+  brands: IVehicleCatalogBrand[];
+}
+
+export interface IVehicleCatalogBrand {
+  id: string;
+  brand: string;
+  brandCode: string;
+  isActive: boolean;
+  models: IVehicleCatalogModel[];
+}
+
+export interface IVehicleCatalogModel {
+  id: string;
+  brandCode: string;
+  model: string;
+  modelCode: string;
+  generation: string;
+  isActive: boolean;
+  vehicle: IVehicle | null;
+}
+
+export interface ICreateVehicleCatalogBrandPayload {
+  brand: string;
+  brandCode: string;
+}
+
+export type IUpdateVehicleCatalogBrandPayload = Pick<
+  ICreateVehicleCatalogBrandPayload,
+  'brand'
+>;
+
+export interface ICreateVehicleCatalogModelPayload {
+  brand: string;
+  brandCode: string;
+  model: string;
+  modelCode: string;
+  generation: string;
+  platform: string;
+  yearFrom: number;
+  yearTo: number;
+  engines: IEngine[];
+  remark?: string;
+}
+
+export type IUpdateVehicleCatalogModelPayload = ICreateVehicleCatalogModelPayload;
+
 export interface IEngine {
   code: string;
   fuel: string;

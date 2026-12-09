@@ -1,4 +1,4 @@
-import { EFuelLevel } from '../components/create-work-order-modal/create-work-order-modal.component';
+import { EFuelLevel } from '../enum/fuel-level.enum';
 import { EWorkOrderStatus } from '../enum/work-order.enum';
 
 export interface IWorkOrderVehicle2 {
@@ -24,8 +24,16 @@ export interface IWorkOrderCustomer {
   isVip?: boolean;
 }
 
+export interface IWorkOrderCustomerContactLog {
+  method: 'PHONE';
+  contactedAt: string;
+  contactedBy: string;
+  note?: string;
+}
+
 export interface IWorkOrderAdvisor {
   _id?: string;
+  name?: string;
   publicId?: string;
   firstname?: string;
   lastname?: string;
@@ -39,7 +47,7 @@ export interface IComplaint {
 
 export interface IInspection {
   item: string;
-  status: 'GOOD' | 'WARNING' | 'BAD';
+  status: 'NOT_CHECKED' | 'GOOD' | 'WARNING' | 'BAD';
   remark?: string;
 }
 
@@ -70,6 +78,9 @@ export interface IWorkOrder {
   _id: string;
   workOrderNo: string;
   status: EWorkOrderStatus;
+  workOrderType?: 'STANDARD' | 'WARRANTY';
+  billingExempt?: boolean;
+  pickupAppointmentId?: string;
   progress: number;
   taskSummary?: IWorkOrderTaskSummary;
   checkInDate?: string;
@@ -87,13 +98,19 @@ export interface IWorkOrder {
   inspectionRequired: boolean;
   inspections: IInspection[];
   diagnosis?: string;
+  diagnosisUpdatedAt?: string;
+  diagnosisUpdatedBy?: string;
+  inspectionDataUpdatedAt?: string;
+  inspectionDataUpdatedBy?: string;
   images: string[];
   createdAt?: string;
   customerRemark?: string;
   internalRemark?: string;
+  customerContactLogs?: IWorkOrderCustomerContactLog[];
 }
 
 export interface IWorkOrderQuery {
+  myOnly?: boolean;
   page?: number;
   limit?: number;
   sort?: string;

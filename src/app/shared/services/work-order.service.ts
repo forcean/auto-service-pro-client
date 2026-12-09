@@ -12,6 +12,7 @@ import {
   IUpdateWorkOrderRequest,
 } from '../interface/work-order.interface';
 import { EWorkOrderStatus } from '../enum/work-order.enum';
+import { EFuelLevel } from '../enum/fuel-level.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -108,6 +109,24 @@ export class WorkOrderService {
     }
   }
 
+  async recordCustomerPhoneContact(
+    workOrderNo: string,
+    note?: string,
+  ): Promise<IBaseResponse<IWorkOrder>> {
+    try {
+      const response = await this.httpService.post<IWorkOrder>(
+        `${this.apiPath}/${workOrderNo}/customer-contact`,
+        note?.trim() ? { note: note.trim() } : {},
+      );
+      return { ...response, resultData: this.mapWorkOrder(response.resultData) };
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.error) {
+        return error.error as IBaseResponse<IWorkOrder>;
+      }
+      throw error;
+    }
+  }
+
   async getWorkOrderDetail(
     workOrderNo: string,
   ): Promise<IBaseResponse<IWorkOrder>> {
@@ -140,6 +159,8 @@ export class WorkOrderService {
   }
 
   private mapWorkOrder(raw: any): IWorkOrder {
+    const workOrderType = raw.workOrderType === 'WARRANTY' ? 'WARRANTY' : 'STANDARD';
+    const isWarrantyWorkOrder = workOrderType === 'WARRANTY' || Boolean(raw.warrantyClaimId);
     const rawVehicle = raw.vehicle ?? raw.vehicleId;
     const vehicle = rawVehicle && typeof rawVehicle === 'object'
         ? {
@@ -167,7 +188,8 @@ export class WorkOrderService {
       ? {
           _id: this.toId(customerSource._id),
           name:
-            customerSource.name ??
+            customerSource.name ||
+            customerSource.billingName ||
             [customerSource.firstname, customerSource.lastname]
               .filter(Boolean)
               .join(' '),
@@ -179,10 +201,11 @@ export class WorkOrderService {
     const rawAdvisor = raw.advisor ?? raw.advisorId;
     const advisor = rawAdvisor && typeof rawAdvisor === 'object'
       ? {
-          _id: this.toId(rawAdvisor._id),
-          publicId: rawAdvisor.publicId,
-          firstname: rawAdvisor.firstname,
-          lastname: rawAdvisor.lastname,
+          _id: this.toId(rawAdvisor._id ?? rawAdvisor.id),
+          name: rawAdvisor.name ?? rawAdvisor.displayName,
+          publicId: rawAdvisor.publicId ?? rawAdvisor.publicID,
+          firstname: rawAdvisor.firstname ?? rawAdvisor.firstName,
+          lastname: rawAdvisor.lastname ?? rawAdvisor.lastName,
           role: rawAdvisor.role,
         }
       : undefined;
@@ -191,12 +214,15 @@ export class WorkOrderService {
       _id: this.toId(raw._id ?? raw.id) ?? '',
       workOrderNo: raw.workOrderNo ?? '',
       status: raw.status as EWorkOrderStatus,
+      workOrderType,
+      billingExempt: raw.billingExempt === true || isWarrantyWorkOrder,
+      pickupAppointmentId: this.toId(raw.pickupAppointmentId),
       progress: Number(raw.progress ?? 0),
       taskSummary: raw.taskSummary,
       checkInDate: raw.checkInDate,
       expectedFinishDate: raw.expectedFinishDate,
       mileage: Number(raw.mileage ?? 0),
-      fuelLevel: raw.fuelLevel,
+      fuelLevel: this.toFuelLevel(raw.fuelLevel),
       vehicle,
       vehicleId: this.toId(raw.vehicleId) || vehicle?._id || '',
       advisorId: this.toId(raw.advisorId ?? raw.advisor),
@@ -208,19 +234,34 @@ export class WorkOrderService {
       inspectionRequired: Boolean(raw.inspectionRequired),
       inspections: Array.isArray(raw.inspections) ? raw.inspections : [],
       diagnosis: raw.diagnosis,
+      diagnosisUpdatedAt: raw.diagnosisUpdatedAt,
+      diagnosisUpdatedBy: raw.diagnosisUpdatedBy,
+      inspectionDataUpdatedAt: raw.inspectionDataUpdatedAt,
+      inspectionDataUpdatedBy: raw.inspectionDataUpdatedBy,
       images: Array.isArray(raw.images) ? raw.images : [],
       createdAt: raw.createdAt,
       customerRemark: raw.customerRemark,
       internalRemark: raw.internalRemark,
+      customerContactLogs: Array.isArray(raw.customerContactLogs)
+        ? raw.customerContactLogs
+        : [],
     };
   }
 
   private toId(value: unknown): string | undefined {
     if (!value) return undefined;
     if (typeof value === 'string') return value;
-    if (typeof value === 'object' && value !== null && '_id' in value) {
-      return String((value as { _id: unknown })._id);
+    if (typeof value === 'object' && value !== null) {
+      const objectValue = value as { _id?: unknown; id?: unknown };
+      if (objectValue._id) return String(objectValue._id);
+      if (objectValue.id) return String(objectValue.id);
     }
     return String(value);
+  }
+
+  private toFuelLevel(value: unknown): EFuelLevel | undefined {
+    return Object.values(EFuelLevel).includes(value as EFuelLevel)
+      ? value as EFuelLevel
+      : undefined;
   }
 }

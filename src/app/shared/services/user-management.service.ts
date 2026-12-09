@@ -92,11 +92,10 @@ export class UserManagementService {
     }
   }
 
-  async deleteUser(userId: string) {
+  async setUserActiveStatus(userId: string, activeFlag: boolean) {
     try {
-      const uri = this.PREFIX_USER + `/users/corps/${userId}/delete`;
-      // const uri = this.PREFIX_USER + `/corps/users/${userId}/delete`;
-      const response = await this.httpService.post<unknown>(uri, {});
+      const uri = this.PREFIX_USER + `/users/corps/${userId}/status`;
+      const response = await this.httpService.patch<unknown>(uri, { activeFlag });
       return response;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.error) {

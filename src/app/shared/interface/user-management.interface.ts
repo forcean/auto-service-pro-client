@@ -12,14 +12,12 @@ export interface IReqCreateUser {
 }
 
 export interface IReqUpdateUser {
-    publicId: string;
-    painTextPassword?: string;
     firstname?: string;
     lastname?: string;
     email: string;
     role: string;
     phoneNumber?: string;
-    managerId?: string;
+    managerId?: string | null;
 }
 
 export interface IResponseUserDetail {

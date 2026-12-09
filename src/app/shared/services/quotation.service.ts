@@ -9,6 +9,7 @@ import { IQueryListQuotation, IQuotationResultData } from '../interface/table-qu
 import {
   IApproveQuotationRequest,
   ICreateQuotationRequest,
+  ICreateQuotationRevisionRequest,
   IQuotationListItem,
   IUpdateQuotationRequest,
 } from '../interface/quotation.interface';
@@ -169,15 +170,22 @@ export class QuotationService {
   async rejectQuotation(
     quotationNo: string,
     reason: string,
+    customerName?: string,
+    method?: IApproveQuotationRequest['method'],
   ): Promise<IBaseResponse<IQuotationListItem>> {
     return this.request(() =>
-      this.httpService.patch<IQuotationListItem>(`${this.apiPath}/${quotationNo}/reject`, { reason }),
+      this.httpService.patch<IQuotationListItem>(`${this.apiPath}/${quotationNo}/reject`, {
+        reason, customerName, method,
+      }),
     );
   }
 
-  async createRevision(quotationNo: string): Promise<IBaseResponse<IQuotationListItem>> {
+  async createRevision(
+    quotationNo: string,
+    body: ICreateQuotationRevisionRequest = {},
+  ): Promise<IBaseResponse<IQuotationListItem>> {
     const response = await this.request(() =>
-      this.httpService.post<IQuotationListItem>(`${this.apiPath}/${quotationNo}/revision`, {}),
+      this.httpService.post<IQuotationListItem>(`${this.apiPath}/${quotationNo}/revision`, body),
     );
 
     return response.resultCode === RESPONSE.SUCCESS
@@ -189,8 +197,28 @@ export class QuotationService {
     try {
       return await action();
     } catch (error) {
-      if (error instanceof HttpErrorResponse && error.error) {
-        return error.error as IBaseResponse<T>;
+      if (error instanceof HttpErrorResponse) {
+        const body = error.error;
+        const responseBody =
+          body && typeof body === 'object' && !Array.isArray(body)
+            ? (body as Partial<IBaseResponse<T>> & { message?: unknown })
+            : undefined;
+        const responseMessage = responseBody?.message;
+        const developerMessage =
+          responseBody?.developerMessage ??
+          (Array.isArray(responseMessage)
+            ? responseMessage.join(' | ')
+            : typeof responseMessage === 'string'
+              ? responseMessage
+              : typeof body === 'string'
+                ? body
+                : `Request failed (HTTP ${error.status})`);
+
+        return {
+          ...responseBody,
+          resultCode: String(responseBody?.resultCode ?? error.status),
+          developerMessage,
+        } as IBaseResponse<T>;
       }
       throw error;
     }

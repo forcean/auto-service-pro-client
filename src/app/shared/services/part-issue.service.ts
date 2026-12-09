@@ -26,7 +26,7 @@ export class PartIssueService {
     return this.request(() => this.httpService.get<IPartIssue>(`${this.apiPath}/${issueNo}`));
   }
 
-  getList(params: { page: number; limit: number; status?: string; workOrderNo?: string }): Promise<IBaseResponse<IPartIssueListResult>> {
+  getList(params: { page: number; limit: number; status?: string; workOrderNo?: string; search?: string }): Promise<IBaseResponse<IPartIssueListResult>> {
     return this.request(() => this.httpService.get<IPartIssueListResult>(this.apiPath, params));
   }
 
@@ -50,6 +50,15 @@ export class PartIssueService {
   cancel(issueNo: string, remark: string): Promise<IBaseResponse<IPartIssue>> {
     return this.request(() =>
       this.httpService.patch<IPartIssue>(`${this.apiPath}/${issueNo}/cancel`, { remark }),
+    );
+  }
+
+  returnIssuedParts(
+    issueNo: string,
+    body: { items: Array<{ productId: string; returnedQty: number; remark?: string }>; remark?: string },
+  ): Promise<IBaseResponse<IPartIssue>> {
+    return this.request(() =>
+      this.httpService.post<IPartIssue>(`${this.apiPath}/${issueNo}/return`, body),
     );
   }
 

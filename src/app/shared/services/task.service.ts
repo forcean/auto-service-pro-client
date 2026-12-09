@@ -11,6 +11,8 @@ import {
   IMyAssignmentListResult,
   IMyAssignmentQuery,
   IWorkOrderTask,
+  IPendingAdditionalProblemList,
+  ETaskQcResult,
   ETaskStatus,
   ETaskBlockedReason,
   IUpdateTaskRequest,
@@ -32,6 +34,12 @@ export class TaskService {
     );
   }
 
+  getPendingAdditionalProblems(params: { page?: number; limit?: number }): Promise<IBaseResponse<IPendingAdditionalProblemList>> {
+    return this.request(() =>
+      this.httpService.get<IPendingAdditionalProblemList>(`${this.apiPath}/additional-problems/pending`, params),
+    );
+  }
+
   getMyAssignments(params: IMyAssignmentQuery): Promise<IBaseResponse<IMyAssignmentListResult>> {
     return this.request(() => this.httpService.get<IMyAssignmentListResult>(`${this.apiPath}/my-assignments`, params));
   }
@@ -47,7 +55,12 @@ export class TaskService {
   updateStatus(
     taskNo: string,
     status: ETaskStatus,
-    options?: { blockedReason?: ETaskBlockedReason; remark?: string },
+    options?: {
+      blockedReason?: ETaskBlockedReason;
+      remark?: string;
+      qcResult?: ETaskQcResult;
+      qcReason?: string;
+    },
   ): Promise<IBaseResponse<IWorkOrderTask>> {
     return this.request(() =>
       this.httpService.patch<IWorkOrderTask>(`${this.apiPath}/${taskNo}/status`, { status, ...options }),
@@ -69,6 +82,19 @@ export class TaskService {
       this.httpService.post<IWorkOrderTask>(
         `${this.apiPath}/${taskNo}/additional-problem/${problemId}/approve`,
         body,
+      ),
+    );
+  }
+
+  rejectAdditionalProblem(
+    taskNo: string,
+    problemId: string,
+    reason: string,
+  ): Promise<IBaseResponse<IWorkOrderTask>> {
+    return this.request(() =>
+      this.httpService.post<IWorkOrderTask>(
+        `${this.apiPath}/${taskNo}/additional-problem/${problemId}/reject`,
+        { reason },
       ),
     );
   }

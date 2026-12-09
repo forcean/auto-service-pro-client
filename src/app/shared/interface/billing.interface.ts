@@ -28,6 +28,7 @@ export interface IInvoiceItem {
   discountAmount: number;
   totalAmount: number;
   sourcePartIssueNo?: string;
+  sourcePartIssueNos?: string[];
 }
 
 export interface IPaymentRecord {
@@ -52,11 +53,42 @@ export interface IWorkOrderPayment {
   type: EWorkOrderPaymentType;
   amount: number;
   allocatedAmount: number;
+  refundedAmount: number;
+  creditedAmount: number;
+  refunds: Array<{
+    refundNo: string;
+    amount: number;
+    reason: string;
+    method: EPaymentMethod;
+    invoiceNo: string;
+    refundedBy: string;
+    refundedAt?: string;
+  }>;
+  creditTransfers: Array<{
+    creditNo: string;
+    amount: number;
+    customerId: string;
+    invoiceNo: string;
+    transferredBy: string;
+    transferredAt?: string;
+  }>;
   method: EPaymentMethod;
   reference?: string;
   note?: string;
   receivedBy: string;
   paidAt?: string;
+}
+
+export interface ICreateRefundRequest {
+  idempotencyKey?: string;
+  amount: number;
+  method: EPaymentMethod;
+  reason: string;
+}
+
+export interface ICreateCustomerCreditTransferRequest {
+  idempotencyKey?: string;
+  amount: number;
 }
 
 export interface IInvoice {
@@ -74,10 +106,16 @@ export interface IInvoice {
   serviceTotal: number;
   discountAmount: number;
   vatAmount: number;
+  includeVat?: boolean;
+  taxPercent?: number;
+  taxExemptReason?: string;
   grandTotal: number;
   paidAmount: number;
+  refundedAmount: number;
   prepaymentAppliedAmount: number;
   appliedPrepayments: Array<{ paymentNo: string; type: EWorkOrderPaymentType; amount: number }>;
+  customerCreditAppliedAmount: number;
+  appliedCustomerCredits: Array<{ creditNo: string; amount: number }>;
   payments: IPaymentRecord[];
   createdAt?: string;
 }
@@ -94,6 +132,7 @@ export interface IReadyToInvoiceWorkOrder {
   _id: string;
   workOrderNo: string;
   status: 'READY_DELIVERY' | 'COMPLETED' | string;
+  pickupAppointmentId?: string;
   mileage: number;
   vehicle?: {
     licensePlate?: string;
@@ -107,6 +146,7 @@ export interface IReadyToInvoiceWorkOrder {
 }
 
 export interface ICreatePaymentRequest {
+  idempotencyKey?: string;
   amount: number;
   method: EPaymentMethod;
   reference?: string;
@@ -121,6 +161,8 @@ export interface IPaymentTransaction {
   invoiceId: string;
   invoiceNo: string;
   workOrderNo: string;
+  source?: 'INVOICE' | 'PREPAYMENT';
+  prepaymentType?: EWorkOrderPaymentType;
   billingParty?: IInvoice['billingParty'];
   vehicleSnapshot?: IInvoice['vehicleSnapshot'];
   paymentNo: string;

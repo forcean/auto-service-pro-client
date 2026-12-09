@@ -10,6 +10,8 @@ import {
   ICreateAppointmentRequest,
   IUpdateAppointmentRequest,
 } from '../interface/appointment.interface';
+import { ICreateWorkOrderRequest, IWorkOrder } from '../interface/work-order.interface';
+import { normalizeLicensePlatePayload } from '../utils/license-plate.util';
 
 @Injectable({ providedIn: 'root' })
 export class AppointmentService {
@@ -30,11 +32,29 @@ export class AppointmentService {
     }
   }
 
+  async getAppointmentById(
+    appointmentId: string,
+  ): Promise<IBaseResponse<IAppointment>> {
+    try {
+      return await this.httpService.get<IAppointment>(
+        `${this.apiPath}/${appointmentId}`,
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.error) {
+        return error.error as IBaseResponse<IAppointment>;
+      }
+      throw error;
+    }
+  }
+
   async createAppointment(
     body: ICreateAppointmentRequest,
   ): Promise<IBaseResponse<IAppointment>> {
     try {
-      return await this.httpService.post<IAppointment>(this.apiPath, body);
+      return await this.httpService.post<IAppointment>(
+        this.apiPath,
+        normalizeLicensePlatePayload(body),
+      );
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.error) {
         return error.error as IBaseResponse<IAppointment>;
@@ -50,7 +70,7 @@ export class AppointmentService {
     try {
       return await this.httpService.patch<IAppointment>(
         `${this.apiPath}/${appointmentId}`,
-        body,
+        normalizeLicensePlatePayload(body),
       );
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.error) {
@@ -66,6 +86,37 @@ export class AppointmentService {
     try {
       return await this.httpService.post<IAppointment>(
         `${this.apiPath}/${appointmentId}/check-in`,
+        {},
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.error) {
+        return error.error as IBaseResponse<IAppointment>;
+      }
+      throw error;
+    }
+  }
+
+  async createWorkOrder(
+    appointmentId: string,
+    body: ICreateWorkOrderRequest,
+  ): Promise<IBaseResponse<{ appointment: IAppointment; workOrder: IWorkOrder }>> {
+    try {
+      return await this.httpService.post<{ appointment: IAppointment; workOrder: IWorkOrder }>(
+        `${this.apiPath}/${appointmentId}/work-order`,
+        body,
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.error) {
+        return error.error as IBaseResponse<{ appointment: IAppointment; workOrder: IWorkOrder }>;
+      }
+      throw error;
+    }
+  }
+
+  async completePickup(appointmentId: string): Promise<IBaseResponse<IAppointment>> {
+    try {
+      return await this.httpService.post<IAppointment>(
+        `${this.apiPath}/${appointmentId}/complete-pickup`,
         {},
       );
     } catch (error) {

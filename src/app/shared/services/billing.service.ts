@@ -6,6 +6,8 @@ import { ApiPrefix } from '../enum/api-prefix.enum';
 import { IBaseResponse } from '../interface/base-http.interface';
 import {
   EPaymentMethod,
+  ICreateCustomerCreditTransferRequest,
+  ICreateRefundRequest,
   ICreatePaymentRequest,
   ICreateWorkOrderPaymentRequest,
   IInvoice,
@@ -104,6 +106,34 @@ export class BillingService {
     );
   }
 
+  async refundWorkOrderPrepayment(
+    workOrderNo: string,
+    paymentNo: string,
+    body: ICreateRefundRequest,
+  ): Promise<IBaseResponse<IWorkOrderPayment>> {
+    return this.request(
+      () => this.httpService.post<IWorkOrderPayment>(
+        `${this.apiPath}/work-orders/${workOrderNo}/prepayments/${paymentNo}/refunds`,
+        body,
+      ),
+      (result) => this.mapWorkOrderPayment(result),
+    );
+  }
+
+  async carryPrepaymentToCustomerCredit(
+    workOrderNo: string,
+    paymentNo: string,
+    body: ICreateCustomerCreditTransferRequest,
+  ): Promise<IBaseResponse<IWorkOrderPayment>> {
+    return this.request(
+      () => this.httpService.post<IWorkOrderPayment>(
+        `${this.apiPath}/work-orders/${workOrderNo}/prepayments/${paymentNo}/customer-credits`,
+        body,
+      ),
+      (result) => this.mapWorkOrderPayment(result),
+    );
+  }
+
   getPrintableInvoice(invoiceId: string): Promise<string> {
     return this.httpService.getText(`${this.apiPath}/${invoiceId}/print`);
   }
@@ -153,11 +183,17 @@ export class BillingService {
       vatAmount: Number(raw?.vatAmount ?? 0),
       grandTotal: Number(raw?.grandTotal ?? 0),
       paidAmount: Number(raw?.paidAmount ?? 0),
+      refundedAmount: Number(raw?.refundedAmount ?? 0),
       prepaymentAppliedAmount: Number(raw?.prepaymentAppliedAmount ?? 0),
+      customerCreditAppliedAmount: Number(raw?.customerCreditAppliedAmount ?? 0),
       appliedPrepayments: (raw?.appliedPrepayments ?? []).map((payment: any) => ({
         paymentNo: payment.paymentNo ?? '',
         type: payment.type,
         amount: Number(payment.amount ?? 0),
+      })),
+      appliedCustomerCredits: (raw?.appliedCustomerCredits ?? []).map((credit: any) => ({
+        creditNo: credit.creditNo ?? '',
+        amount: Number(credit.amount ?? 0),
       })),
       payments: (raw?.payments ?? []).map((payment: any) => ({ ...payment, amount: Number(payment.amount ?? 0) })),
       createdAt: raw?.createdAt,
@@ -169,6 +205,7 @@ export class BillingService {
       _id: this.toId(raw?._id ?? raw?.id),
       workOrderNo: raw?.workOrderNo ?? '',
       status: raw?.status ?? '',
+      pickupAppointmentId: this.toId(raw?.pickupAppointmentId),
       mileage: Number(raw?.mileage ?? 0),
       vehicle: raw?.vehicle ?? raw?.vehicleId,
       canCreateInvoice: Boolean(raw?.canCreateInvoice),
@@ -185,6 +222,17 @@ export class BillingService {
       type: raw?.type,
       amount: Number(raw?.amount ?? 0),
       allocatedAmount: Number(raw?.allocatedAmount ?? 0),
+      refundedAmount: Number(raw?.refundedAmount ?? 0),
+      creditedAmount: Number(raw?.creditedAmount ?? 0),
+      refunds: (raw?.refunds ?? []).map((refund: any) => ({
+        ...refund,
+        amount: Number(refund.amount ?? 0),
+      })),
+      creditTransfers: (raw?.creditTransfers ?? []).map((transfer: any) => ({
+        ...transfer,
+        customerId: this.toId(transfer.customerId),
+        amount: Number(transfer.amount ?? 0),
+      })),
       method: raw?.method,
       reference: raw?.reference,
       note: raw?.note,
@@ -198,6 +246,8 @@ export class BillingService {
       invoiceId: this.toId(raw?.invoiceId),
       invoiceNo: raw?.invoiceNo ?? '',
       workOrderNo: raw?.workOrderNo ?? '',
+      source: raw?.source === 'PREPAYMENT' ? 'PREPAYMENT' : 'INVOICE',
+      prepaymentType: raw?.prepaymentType,
       billingParty: raw?.billingParty,
       vehicleSnapshot: raw?.vehicleSnapshot,
       paymentNo: raw?.paymentNo ?? '',

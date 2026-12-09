@@ -26,9 +26,12 @@ export type AppointmentNotificationStatus =
 export interface IAppointment {
   id: string;
   customerName: string;
-  phoneNumber: string;
+  phoneNumber?: string;
   licensePlate?: string;
+  vehicleId?: string;
   province?: string;
+  workOrderId?: string;
+  workOrderNo?: string;
   serviceType: string;
   appointmentType: AppointmentType;
   appointmentAt: string;
@@ -51,7 +54,9 @@ export interface ICreateAppointmentRequest {
   customerName: string;
   phoneNumber: string;
   licensePlate?: string;
+  vehicleId?: string;
   province?: string;
+  workOrderNo?: string;
   serviceType: string;
   appointmentType?: AppointmentType;
   appointmentAt: string;
@@ -64,7 +69,9 @@ export interface IUpdateAppointmentRequest {
   customerName?: string;
   phoneNumber?: string;
   licensePlate?: string;
+  vehicleId?: string;
   province?: string;
+  workOrderNo?: string;
   serviceType?: string;
   appointmentType?: AppointmentType;
   appointmentAt?: string;

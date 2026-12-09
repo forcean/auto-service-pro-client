@@ -8,9 +8,14 @@ import {
   IQueryCatalogVehicles,
   IProductBrandPayload,
   IProductCategoryPayload,
+  ICreateVehicleCatalogBrandPayload,
+  ICreateVehicleCatalogModelPayload,
+  IUpdateVehicleCatalogBrandPayload,
+  IUpdateVehicleCatalogModelPayload,
   IResBrands,
   IResCategories,
   IResVehicles,
+  IVehicleCatalog,
   IVehicle,
 } from '../interface/catalog.interface';
 
@@ -150,6 +155,51 @@ export class CatalogService {
 
       throw error;
     }
+  }
+
+  async getVehicleCatalog(): Promise<IBaseResponse<IVehicleCatalog>> {
+    try {
+      return await this.httpService.get<IVehicleCatalog>(
+        `${this.PREFIX_USER}/vehicles/catalog`,
+      );
+    } catch (error) {
+      return this.handleError<IVehicleCatalog>(error);
+    }
+  }
+
+  async createVehicleCatalogBrand(
+    body: ICreateVehicleCatalogBrandPayload,
+  ): Promise<IBaseResponse<{ id: string }>> {
+    return this.postCatalog<{ id: string }>('/vehicles/catalog/brands', body);
+  }
+
+  async createVehicleCatalogModel(
+    body: ICreateVehicleCatalogModelPayload,
+  ): Promise<IBaseResponse<{ modelId: string; vehicleId: string }>> {
+    return this.postCatalog<{ modelId: string; vehicleId: string }>(
+      '/vehicles/catalog/models',
+      body,
+    );
+  }
+
+  async updateVehicleCatalogBrand(
+    brandCode: string,
+    body: IUpdateVehicleCatalogBrandPayload,
+  ): Promise<IBaseResponse<{ id: string }>> {
+    return this.patchCatalog<{ id: string }>(
+      `/vehicles/catalog/brands/${encodeURIComponent(brandCode)}`,
+      body,
+    );
+  }
+
+  async updateVehicleCatalogModel(
+    modelId: string,
+    body: IUpdateVehicleCatalogModelPayload,
+  ): Promise<IBaseResponse<{ modelId: string; vehicleCount: number }>> {
+    return this.patchCatalog<{ modelId: string; vehicleCount: number }>(
+      `/vehicles/catalog/models/${encodeURIComponent(modelId)}`,
+      body,
+    );
   }
 
   private async postCatalog<T>(path: string, body: unknown): Promise<IBaseResponse<T>> {

@@ -13,6 +13,7 @@ import {
 } from '../interface/table-vehicle.interface';
 import { IServiceHistoryResultData } from '../interface/table-vehicle-service-history.interface';
 import { IVehicleOverviewState } from '../interface/customer-vehicle-management.interface';
+import { normalizeLicensePlatePayload } from '../utils/license-plate.util';
 import { IWorkOrderItem } from '../components/vehicle-work-orders/vehicle-work-orders.component';
 import { IVehicleDocument } from '../components/vehicle-documents/vehicle-documents.component';
 
@@ -211,7 +212,10 @@ export class VehicleManagementService {
   async createCustomerVehicle(body: unknown) {
     try {
       const uri = this.apiPath;
-      const response = await this.httpService.post<any>(uri, body);
+      const response = await this.httpService.post<any>(
+        uri,
+        normalizeLicensePlatePayload(body),
+      );
       return response;
     } catch (error) {
       if (error instanceof HttpErrorResponse) {
@@ -263,7 +267,10 @@ export class VehicleManagementService {
     try {
       // Backend route is /customer/:province/:licensePlate.
       const url = this.apiPath + `/${province}/${licensePlate}`;
-      const response = await this.httpService.patch<any>(url, body);
+      const response = await this.httpService.patch<any>(
+        url,
+        normalizeLicensePlatePayload(body),
+      );
       return response;
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.error) {

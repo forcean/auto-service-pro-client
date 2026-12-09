@@ -12,6 +12,7 @@ export interface IHistoryList {
   id: string; // ID ของรายการประวัติ
   workOrderNo: string; // หมายเลขงาน (เช่น "WO-202607-001") [เพิ่ม]
   workOrderId?: string; // ID สำหรับกดลิงก์ไปหน้า Work Order Detail [เพิ่ม]
+  invoiceId?: string; // Invoice ที่ผูกกับประวัติการซ่อมโดยตรง
   date: string; // ISO Date String (เช่น "2026-07-23T08:30:00Z")
   mileage: number; // เปลี่ยนเป็น number เพื่อใช้ Sort เลขกิโลเมตรได้ง่าย
   service: string; // หัวข้อบริการหลัก (เช่น "ถ่ายน้ำมันเครื่อง + เช็คระยะ")

@@ -78,7 +78,7 @@ export const WORK_ORDER_STATUS_CONFIG: Record<
     bar: 'bg-gradient-to-r from-emerald-500 to-teal-400',
   },
   [EWorkOrderStatus.HOLD]: {
-    label: 'พักงาน',
+    label: 'ติดปัญหา (HOLD)',
     badge: 'bg-slate-500/10 text-slate-700 border-slate-200',
     border: 'border-t-slate-400',
     bar: 'bg-gradient-to-r from-slate-400 to-slate-500',

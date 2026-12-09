@@ -57,6 +57,7 @@ export interface IQuotationListItem {
 
   version: number;
   isLatest: boolean;
+  additionalProblemId?: string;
 
   partTotal: number;
   laborTotal: number;
@@ -71,6 +72,7 @@ export interface IQuotationListItem {
 
   includeVat: boolean;
   taxPercent: number;
+  taxExemptReason?: string;
 
   discountAmount: number;
   vatAmount: number;
@@ -125,10 +127,27 @@ export interface ICreateQuotationRequest {
   validUntil?: string;
   includeVat?: boolean;
   taxPercent?: number;
+  taxExemptReason?: string;
   discountAmount?: number;
   customerRemark?: string;
   internalRemark?: string;
   items: IQuotationItemRequest[];
+}
+
+export interface ICreateQuotationRevisionRequest {
+  additionalProblemId?: string;
+  additionalItems?: IQuotationItemRequest[];
+  items?: IQuotationItemRequest[];
+  includeVat?: boolean;
+  taxPercent?: number;
+  taxExemptReason?: string;
+  discountAmount?: number;
+  validUntil?: string;
+  customerRemark?: string;
+  internalRemark?: string;
+  customerName?: string;
+  method?: IApproveQuotationRequest['method'];
+  note?: string;
 }
 
 export type IUpdateQuotationRequest = ICreateQuotationRequest;

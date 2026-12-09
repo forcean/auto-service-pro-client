@@ -40,6 +40,8 @@ export interface ICustomerVehicle {
   // year: number;
   mileage: number;
   vin: string;
+  /** Engine serial number recorded for the customer's actual vehicle. */
+  engine_no?: string;
   email: string;
   // engineNumber?: string;
   // color?: string;

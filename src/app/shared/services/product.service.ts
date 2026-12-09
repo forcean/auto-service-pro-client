@@ -115,7 +115,9 @@ export class ProductService {
 
   async updateProduct(productId: string, body: IReqUpdateProduct) {
     try {
-      const url = this.PREFIX_USER + `/products/${productId}/update`;
+      // Backend exposes PATCH /products/update/:sku. The dev proxy removes
+      // /api/service before forwarding to the Nest global /api prefix.
+      const url = this.PREFIX_USER + `/products/update/${productId}`;
       const response = await this.httpService.patch<any>(url, body);
       return response
     } catch (error) {

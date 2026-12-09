@@ -29,6 +29,27 @@ export enum ETaskBlockedReason {
   OTHER = 'OTHER',
 }
 
+export enum ETaskQcResult {
+  PASS = 'PASS',
+  FAIL = 'FAIL',
+}
+
+export interface ITaskQcReview {
+  result: ETaskQcResult;
+  reason?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  source?: 'LEGACY_REMARK';
+}
+
+export interface ITaskAssignmentHistoryEntry {
+  previousMechanics: IAssignedMechanic[];
+  nextMechanics: IAssignedMechanic[];
+  changedBy: string;
+  changedAt: string;
+  handoffNote?: string;
+}
+
 export interface IAssignedMechanic {
   mechanicId: string;
   mechanicName?: string;
@@ -41,6 +62,27 @@ export interface IAdditionalProblem {
   createdBy?: string;
   approvedBy?: string;
   approvedAt?: string;
+  reportedAgainstQuotationId?: string;
+  rejectedReason?: string;
+}
+
+export interface IPendingAdditionalProblemItem {
+  problemId: string;
+  workOrderNo: string;
+  taskNo: string;
+  title: string;
+  taskStatus: ETaskStatus;
+  description: string;
+  reportedBy?: string;
+  reportedAt?: string;
+}
+
+export interface IPendingAdditionalProblemList {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  data: IPendingAdditionalProblemItem[];
 }
 
 export interface IWorkOrderTask {
@@ -62,7 +104,9 @@ export interface IWorkOrderTask {
   progress: number;
   isRework: boolean;
   mechanics: IAssignedMechanic[];
+  assignmentHistory?: ITaskAssignmentHistoryEntry[];
   additionalProblems: IAdditionalProblem[];
+  qcHistory?: ITaskQcReview[];
   remark?: string;
   plannedStartDate?: string;
   plannedFinishDate?: string;
@@ -156,6 +200,7 @@ export interface IUpdateTaskRequest {
   plannedFinishDate?: string;
   progress?: number;
   mechanics?: IAssignedMechanic[];
+  handoffNote?: string;
   remark?: string;
   parentTaskNo?: string | null;
   isRequired?: boolean;
@@ -167,7 +212,7 @@ export interface IUpdateTaskRequest {
 export interface ICreatePartIssueRequest {
   workOrderNo: string;
   taskNo: string;
-  quotationId: string;
+  quotationId?: string;
   remark?: string;
   items: Array<{
     productId: string;
@@ -186,8 +231,8 @@ export interface IPartIssue {
   issueNo: string;
   workOrderNo: string;
   taskNo: string;
-  quotationId: string;
-  quotationNo: string;
+  quotationId?: string;
+  quotationNo?: string;
   status: 'REQUESTED' | 'RESERVED' | 'PARTIAL' | 'ISSUED' | 'CANCELLED';
   items: Array<{
     productId: string;
@@ -196,6 +241,7 @@ export interface IPartIssue {
     requestedQty: number;
     reservedQty: number;
     issuedQty: number;
+    returnedQty?: number;
     reason: 'NORMAL' | 'ADDITIONAL' | 'DAMAGED' | 'REPLACEMENT';
     isAdditionalCharge: boolean;
     unitPrice: number;
@@ -222,6 +268,16 @@ export interface IPartIssueListResult {
   limit: number;
   total: number;
   totalPages: number;
+  counts?: {
+    total: number;
+    open: number;
+    requested: number;
+    reserved: number;
+    partial: number;
+    readyToIssue: number;
+    issued: number;
+    cancelled: number;
+  };
   data: IPartIssue[];
 }
 

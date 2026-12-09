@@ -26,7 +26,7 @@ export const PROVINCES: IProvince[] = [
   { code: 'NPM', nameTH: 'นครพนม' },
   { code: 'BJM', nameTH: 'นครราชสีมา' },
   { code: 'NST', nameTH: 'นครศรีธรรมราช' },
-  { code: 'Nsw', nameTH: 'นครสวรรค์' },
+  { code: 'NSW', nameTH: 'นครสวรรค์' },
   { code: 'NBI', nameTH: 'นนทบุรี' },
   { code: 'NWT', nameTH: 'นราธิวาส' },
   { code: 'NNG', nameTH: 'น่าน' },
