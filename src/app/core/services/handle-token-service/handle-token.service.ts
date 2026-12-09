@@ -18,7 +18,10 @@ export class HandleTokenService {
       return null;
     }
     try {
-      return JSON.parse(atob(tokenParts[1]));
+      // JWT parts are base64url ("-", "_", no padding); atob() only accepts base64.
+      const base64 = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      return JSON.parse(atob(padded));
     } catch (e) {
       return null;
     }
