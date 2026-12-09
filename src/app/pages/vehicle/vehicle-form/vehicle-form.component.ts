@@ -20,6 +20,10 @@ import {
 import { CustomerCrmService } from '../../../shared/services/customer-crm.service';
 import { ICustomerCrmItem } from '../../../shared/interface/customer-crm.interface';
 import { ToastService } from '../../../shared/services/toast.service';
+import { normalizeLicensePlate } from '../../../shared/utils/license-plate.util';
+import { AppointmentService } from '../../../shared/services/appointment.service';
+import { IAppointment } from '../../../shared/interface/appointment.interface';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 export type VehicleFormMode = 'create' | 'update';
 
@@ -45,18 +49,25 @@ export class VehicleFormComponent implements OnInit {
   isSearchingCustomer = false;
   private customerLookupTimer?: ReturnType<typeof setTimeout>;
   private customerLookupRequest = 0;
+  /** Set when the form was opened from a work order for an appointment. */
+  sourceAppointment: IAppointment | null = null;
+  isLoadingAppointment = false;
+  appointmentLoadError = '';
 
   constructor(
+    private readonly permissionService: PermissionService,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private vehicleManagementService: VehicleManagementService,
     private customerCrmService: CustomerCrmService,
     private toastService: ToastService,
+    private appointmentService: AppointmentService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.buildForm();
+    if (!(await this.permissionService.loadPage())) return;
     const licensePlate = this.route.snapshot.paramMap.get('licensePlate');
     const province = this.route.snapshot.paramMap.get('province');
 
@@ -64,6 +75,57 @@ export class VehicleFormComponent implements OnInit {
       this.vehicleKey = { licensePlate, province };
       this.mode = 'update';
       this.loadVehicle(this.vehicleKey.licensePlate, this.vehicleKey.province);
+      return;
+    }
+
+    const appointmentId = this.route.snapshot.queryParamMap.get('appointmentId');
+    if (appointmentId) void this.loadAppointmentPrefill(appointmentId);
+  }
+
+  /**
+   * Fills the form from the appointment and locks plate and province to it, so the new
+   * vehicle is the one the work order for this appointment must use.
+   */
+  private async loadAppointmentPrefill(appointmentId: string): Promise<void> {
+    this.isLoadingAppointment = true;
+    try {
+      const response = await this.appointmentService.getAppointmentById(appointmentId);
+      if (response.resultCode !== RESPONSE.SUCCESS && response.resultCode !== RESPONSE.CREATED) {
+        this.appointmentLoadError = response.developerMessage || 'โหลดข้อมูลนัดหมายไม่สำเร็จ กรุณากรอกข้อมูลเอง';
+        return;
+      }
+      const appointment = response.resultData;
+      this.sourceAppointment = appointment;
+
+      const [firstname, ...rest] = (appointment.customerName ?? '').trim().split(/\s+/);
+      const phone = (appointment.phoneNumber ?? '').replace(/\D/g, '');
+      this.form.patchValue({
+        firstname: firstname ?? '',
+        lastname: rest.join(' '),
+        phoneNumber: /^0\d{9}$/.test(phone) ? phone : '',
+      });
+
+      const plate = normalizeLicensePlate(appointment.licensePlate ?? '');
+      const province = this.provinces.find((item) => item.code === appointment.province?.trim())?.code;
+      if (plate) {
+        this.vehicleGroup.patchValue({ licensePlate: plate });
+        this.vehicleGroup.get('licensePlate')?.disable({ emitEvent: false });
+      }
+      if (province) {
+        this.vehicleGroup.patchValue({ province });
+        this.vehicleGroup.get('province')?.disable({ emitEvent: false });
+      }
+
+      // Look the customer up by phone so an existing profile is offered instead of a duplicate.
+      if (phone.length >= 2) {
+        this.form.patchValue({ customerSearch: phone });
+        void this.lookupCustomer();
+      }
+    } catch (error) {
+      console.error('Unable to load appointment for vehicle form:', error);
+      this.appointmentLoadError = 'โหลดข้อมูลนัดหมายไม่สำเร็จ กรุณากรอกข้อมูลเอง';
+    } finally {
+      this.isLoadingAppointment = false;
     }
   }
 
@@ -343,7 +405,7 @@ export class VehicleFormComponent implements OnInit {
       firstname: form.firstname,
       lastname: form.lastname,
       phoneNumber: form.phoneNumber,
-      licensePlate: form.customerVehicle.licensePlate,
+      licensePlate: normalizeLicensePlate(form.customerVehicle.licensePlate),
       province: form.customerVehicle.province,
       status: form.customerVehicle.status,
       vin: form.customerVehicle.vin,

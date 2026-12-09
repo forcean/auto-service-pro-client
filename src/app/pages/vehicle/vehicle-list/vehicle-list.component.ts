@@ -16,6 +16,7 @@ import { EVehicleStatus } from '../../../shared/enum/vehicle.enum';
 import { ModalConditionComponent } from '../../../shared/components/modal-condition/modal-condition.component';
 import { VehicleManagementService } from '../../../shared/services/vehicle-management.service';
 import { RESPONSE } from '../../../shared/enum/response.enum';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 @Component({
   selector: 'app-vehicle-list',
@@ -56,6 +57,7 @@ export class VehicleListComponent implements OnInit {
   isUpdateVehicle: boolean = false;
   isDeleteVehicle: boolean = false;
   isViewVehicleDetail: boolean = false;
+  canManageVehicleCatalog = false;
 
   headers: ITableHeaderVehicle[] = [
     {
@@ -118,9 +120,12 @@ export class VehicleListComponent implements OnInit {
     private modalCommonService: ModalCommonService,
     private vehicleManagementService: VehicleManagementService,
     private loadingBarService: LoadingBarService,
+    private permissionService: PermissionService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
+    this.canManageVehicleCatalog = this.permissionService.isCreateVehicle;
     this.initializePermissions();
   }
 
@@ -156,6 +161,10 @@ export class VehicleListComponent implements OnInit {
 
   onCreate() {
     this.router.navigate(['/portal/vehicle/create']);
+  }
+
+  onManageCatalog() {
+    this.router.navigate(['/portal/vehicle/catalog']);
   }
 
   viewDetail(event: IVehicleKey) {

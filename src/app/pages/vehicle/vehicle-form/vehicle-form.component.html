@@ -1,141 +1,147 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="vehicle-form p-6">
-  <div class="page-header">
-    <div>
-      <h1>
-        {{ mode === "create" ? "เพิ่มรถยนต์" : "แก้ไขข้อมูลรถยนต์" }}
-      </h1>
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="ds-page max-w-7xl">
+  <app-page-header
+    [title]="mode === 'create' ? 'เพิ่มรถยนต์' : 'แก้ไขข้อมูลรถยนต์'"
+    [subtitle]="mode === 'create' ? 'กรอกข้อมูลลูกค้าและรถยนต์เพื่อเพิ่มเข้าสู่ระบบ' : 'แก้ไขข้อมูลลูกค้าและรายละเอียดรถยนต์'"
+  >
+    <span actions class="badge badge-primary">
+      <lucide-icon name="car-front" class="h-3.5 w-3.5" aria-hidden="true"></lucide-icon>
+      Customer Vehicle
+    </span>
+  </app-page-header>
 
-      <p>
-        {{
-          mode === "create"
-            ? "กรอกข้อมูลลูกค้าและรถยนต์เพื่อเพิ่มเข้าสู่ระบบ"
-            : "แก้ไขข้อมูลลูกค้าและรายละเอียดรถยนต์"
-        }}
+  <!-- Opened from a work order for an appointment -->
+  <p *ngIf="isLoadingAppointment" class="flex items-center gap-2 text-sm text-content-muted" role="status">
+    <span class="ds-spinner" aria-hidden="true"></span>
+    กำลังโหลดข้อมูลจากนัดหมาย...
+  </p>
+  <div *ngIf="appointmentLoadError" class="rounded-card border border-warning/40 bg-warning-soft p-3 text-sm text-content" role="alert">{{ appointmentLoadError }}</div>
+  <section *ngIf="sourceAppointment" class="flex items-start gap-3 rounded-card border border-primary/30 bg-primary-soft p-4" aria-label="ข้อมูลจากนัดหมาย">
+    <lucide-icon name="calendar-check" class="mt-0.5 h-5 w-5 shrink-0 text-primary-emphasis" aria-hidden="true"></lucide-icon>
+    <div class="min-w-0 text-sm">
+      <p class="font-semibold text-content">ลงทะเบียนรถจากนัดหมาย · {{ sourceAppointment.licensePlate }} {{ sourceAppointment.province || '' | province }}</p>
+      <p class="mt-0.5 text-content-secondary">
+        เติมทะเบียน จังหวัด ชื่อ และเบอร์จากนัดหมายแล้ว ทะเบียนและจังหวัดล็อกไว้ให้ตรงกับใบงาน กรอกเพิ่มเฉพาะข้อมูลรถ (VIN รุ่น เลขไมล์) แล้วบันทึก
       </p>
     </div>
+  </section>
 
-    <div class="status-chip">
-      <lucide-icon name="car-front"></lucide-icon>
-      <span>Customer Vehicle</span>
-    </div>
-  </div>
-
-  <div class="grid xl:grid-cols-[1fr_360px] gap-8">
-    <div class="space-y-8">
-      <section class="card">
-        <div class="card-header">
-          <div class="card-icon blue">
+  <div class="grid gap-section xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div class="flex min-w-0 flex-col gap-section">
+      <!-- Customer -->
+      <section class="card" aria-labelledby="vf-customer-title">
+        <div class="vf-card-header">
+          <span class="ds-stat-icon bg-info-soft text-info" aria-hidden="true">
             <lucide-icon name="user"></lucide-icon>
-          </div>
-
+          </span>
           <div>
-            <h2>ข้อมูลลูกค้า</h2>
-            <p>ค้นหาชื่อลูกค้าและเลือกโปรไฟล์ก่อนเพิ่มรถ</p>
+            <h2 id="vf-customer-title" class="ds-section-title">ข้อมูลลูกค้า</h2>
+            <p class="text-xs text-content-muted">ค้นหาชื่อลูกค้าและเลือกโปรไฟล์ก่อนเพิ่มรถ</p>
           </div>
         </div>
 
-        <div *ngIf="selectedCustomer" class="mb-5 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="text-xs font-bold text-emerald-700">เลือกโปรไฟล์ลูกค้าแล้ว</p>
-            <p class="mt-1 text-sm font-semibold text-emerald-950">{{ selectedCustomer.customerName }} · {{ selectedCustomer.phoneNumber }}</p>
-            <p class="mt-0.5 text-xs text-emerald-800">รถในระบบ {{ selectedCustomer.vehicleCount }} คัน — ชื่อจะจัดการจาก CRM กลาง</p>
-          </div>
-          <button type="button" (click)="clearSelectedCustomer()" class="rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100">เปลี่ยนลูกค้า</button>
-        </div>
-
-        <div *ngIf="!selectedCustomer" class="mb-5">
-          <label>ค้นหาลูกค้าเดิม</label>
-          <input
-            class="form-control"
-            formControlName="customerSearch"
-            placeholder="พิมพ์ชื่อ นามสกุล หรือเบอร์โทร"
-            autocomplete="off"
-            (input)="onCustomerSearchChanged()"
-            (blur)="lookupCustomer()"
-          />
-          <p class="mt-1.5 text-xs text-slate-500">พิมพ์อย่างน้อย 2 ตัวอักษร แล้วเลือกโปรไฟล์ที่ถูกต้อง ระบบจะดึงชื่อและเบอร์โทรกลางมาให้</p>
-          <p *ngIf="isSearchingCustomer" class="mt-2 text-xs text-slate-400">กำลังค้นหาลูกค้า...</p>
-          <div *ngIf="customerCandidates.length" class="mt-2 overflow-hidden rounded-xl border border-amber-200 bg-amber-50">
-            <p class="border-b border-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">พบข้อมูลลูกค้าที่อาจตรงกัน — เลือกโปรไฟล์เพื่อป้องกันข้อมูลซ้ำ</p>
-            <button *ngFor="let customer of customerCandidates" type="button" (mousedown)="$event.preventDefault()" (click)="selectCustomer(customer)" class="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition hover:bg-amber-100">
-              <span><strong class="block text-sm text-slate-800">{{ customer.customerName }}</strong><small class="text-xs text-slate-500">{{ customer.phoneNumber }} · {{ customer.vehicleCount }} คัน</small></span>
-              <span class="rounded-md bg-white px-2 py-1 text-xs font-bold text-amber-800">เลือก</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid lg:grid-cols-2 gap-5">
-          <div>
-            <label>ชื่อ</label>
-
-            <input
-              class="form-control"
-              formControlName="firstname"
-              placeholder="ชื่อ"
-            />
+        <div class="card-body flex flex-col gap-5">
+          <div *ngIf="selectedCustomer" class="flex flex-col gap-3 rounded-card border border-success/30 bg-success-soft p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-success">เลือกโปรไฟล์ลูกค้าแล้ว</p>
+              <p class="mt-1 text-sm font-semibold text-content">{{ selectedCustomer.customerName }} · {{ selectedCustomer.phoneNumber }}</p>
+              <p class="mt-0.5 text-xs text-content-secondary">รถในระบบ {{ selectedCustomer.vehicleCount }} คัน — ชื่อจะจัดการจาก CRM กลาง</p>
+            </div>
+            <button type="button" (click)="clearSelectedCustomer()" class="btn btn-secondary btn-sm self-start sm:self-auto">เปลี่ยนลูกค้า</button>
           </div>
 
-          <div>
-            <label>นามสกุล</label>
-
-            <input
-              class="form-control"
-              formControlName="lastname"
-              placeholder="นามสกุล"
-            />
+          <div *ngIf="!selectedCustomer" class="field">
+            <label for="vf-customer-search" class="label">ค้นหาลูกค้าเดิม</label>
+            <div class="ds-search">
+              <lucide-icon name="search" aria-hidden="true"></lucide-icon>
+              <input
+                id="vf-customer-search"
+                type="search"
+                class="input"
+                formControlName="customerSearch"
+                placeholder="พิมพ์ชื่อ นามสกุล หรือเบอร์โทร"
+                autocomplete="off"
+                aria-describedby="vf-customer-hint"
+                (input)="onCustomerSearchChanged()"
+                (blur)="lookupCustomer()"
+              />
+            </div>
+            <p id="vf-customer-hint" class="field-hint">พิมพ์อย่างน้อย 2 ตัวอักษร แล้วเลือกโปรไฟล์ที่ถูกต้อง ระบบจะดึงชื่อและเบอร์โทรกลางมาให้</p>
+            <p *ngIf="isSearchingCustomer" class="flex items-center gap-2 text-xs text-content-muted" role="status">
+              <span class="ds-spinner" aria-hidden="true"></span>
+              กำลังค้นหาลูกค้า...
+            </p>
+            <div *ngIf="customerCandidates.length" class="overflow-hidden rounded-card border border-warning/30 bg-warning-soft">
+              <p class="border-b border-warning/20 px-3 py-2 text-xs font-semibold text-warning">พบข้อมูลลูกค้าที่อาจตรงกัน — เลือกโปรไฟล์เพื่อป้องกันข้อมูลซ้ำ</p>
+              <ul>
+                <li *ngFor="let customer of customerCandidates">
+                  <button type="button" (mousedown)="$event.preventDefault()" (click)="selectCustomer(customer)" class="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface/60 focus-visible:bg-surface/60 focus-visible:outline-none">
+                    <span class="min-w-0">
+                      <strong class="block truncate text-sm text-content">{{ customer.customerName }}</strong>
+                      <small class="text-xs text-content-muted">{{ customer.phoneNumber }} · {{ customer.vehicleCount }} คัน</small>
+                    </span>
+                    <span class="badge badge-warning bg-surface">เลือก</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div class="lg:col-span-2">
-            <label>เบอร์โทรศัพท์</label>
+          <div class="grid gap-4 lg:grid-cols-2">
+            <div class="field">
+              <label for="vf-firstname" class="label">ชื่อ</label>
+              <input id="vf-firstname" class="input" formControlName="firstname" placeholder="ชื่อ" autocomplete="given-name" />
+            </div>
 
-            <input
-              class="form-control"
-              formControlName="phoneNumber"
-              placeholder="0812345678"
-            />
+            <div class="field">
+              <label for="vf-lastname" class="label">นามสกุล</label>
+              <input id="vf-lastname" class="input" formControlName="lastname" placeholder="นามสกุล" autocomplete="family-name" />
+            </div>
+
+            <div class="field lg:col-span-2">
+              <label for="vf-phone" class="label">เบอร์โทรศัพท์</label>
+              <input id="vf-phone" type="tel" inputmode="tel" class="input" formControlName="phoneNumber" placeholder="0812345678" autocomplete="tel" />
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="card" formGroupName="customerVehicle">
-        <div class="card-header">
-          <div class="card-icon green">
+      <!-- Vehicle -->
+      <section class="card" formGroupName="customerVehicle" aria-labelledby="vf-vehicle-title">
+        <div class="vf-card-header">
+          <span class="ds-stat-icon bg-primary-soft text-primary-emphasis" aria-hidden="true">
             <lucide-icon name="car-front"></lucide-icon>
-          </div>
-
+          </span>
           <div>
-            <h2>ข้อมูลรถยนต์</h2>
-            <p>รายละเอียดรถของลูกค้า</p>
+            <h2 id="vf-vehicle-title" class="ds-section-title">ข้อมูลรถยนต์</h2>
+            <p class="text-xs text-content-muted">รายละเอียดรถของลูกค้า</p>
           </div>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-5">
-          <div>
-            <label>ทะเบียนรถ</label>
-
-            <input
-              class="form-control"
-              formControlName="licensePlate"
-              placeholder="กข1234"
-            />
+        <div class="card-body grid gap-4 lg:grid-cols-2">
+          <div class="field">
+            <span class="label">ทะเบียนรถ</span>
+            <app-license-plate-input formControlName="licensePlate" appearance="vehicle"></app-license-plate-input>
+            <p *ngIf="sourceAppointment && vehicleGroup.get('licensePlate')?.disabled" class="field-hint">ล็อกตามนัดหมาย หากทะเบียนผิด ให้แก้ที่นัดหมายก่อน</p>
+            <p
+              *ngIf="vehicleGroup.get('licensePlate')?.hasError('licensePlateIncomplete') && vehicleGroup.get('licensePlate')?.touched"
+              class="field-error"
+              role="alert"
+            >
+              กรอกทะเบียนให้ครบทั้งส่วนหน้าและส่วนหลัง
+            </p>
           </div>
 
-          <div>
-            <label>จังหวัด</label>
-
+          <div class="field">
+            <span class="label">จังหวัด</span>
             <custom-select formControlName="province">
-              <custom-option
-                *ngFor="let province of provinces"
-                [value]="province.code"
-              >
+              <custom-option *ngFor="let province of provinces" [value]="province.code">
                 {{ province.nameTH }}
               </custom-option>
             </custom-select>
           </div>
 
-          <div class="lg:col-span-2">
-            <label>สถานะ</label>
-
+          <div class="field lg:col-span-2">
+            <span class="label">สถานะ</span>
             <custom-select formControlName="status">
               <custom-option *ngFor="let item of statuses" [value]="item.value">
                 {{ item.label }}
@@ -143,141 +149,83 @@
             </custom-select>
           </div>
 
-          <div>
-            <label>เลขตัวถัง (VIN) *</label>
-
-            <input
-              class="form-control"
-              formControlName="vin"
-              placeholder="เลขตัวถังรถยนต์"
-            />
+          <div class="field">
+            <label for="vf-vin" class="label label-required">เลขตัวถัง (VIN)</label>
+            <input id="vf-vin" class="input uppercase placeholder:normal-case" formControlName="vin" placeholder="เลขตัวถังรถยนต์" />
           </div>
 
-          <div>
-            <label>เลขไมล์ปัจจุบัน *</label>
-
-            <input
-              class="form-control"
-              formControlName="mileage"
-              type="number"
-              min="0"
-              placeholder="เช่น 45000"
-            />
+          <div class="field">
+            <label for="vf-mileage" class="label label-required">เลขไมล์ปัจจุบัน</label>
+            <input id="vf-mileage" class="input tabular-nums" formControlName="mileage" type="number" inputmode="numeric" min="0" placeholder="เช่น 45000" />
           </div>
 
-          <div>
-            <label>เลขเครื่องยนต์</label>
-
-            <input
-              class="form-control"
-              formControlName="engine_no"
-              placeholder="ถ้ามี"
-            />
+          <div class="field">
+            <label for="vf-engine" class="label">เลขเครื่องยนต์</label>
+            <input id="vf-engine" class="input" formControlName="engine_no" placeholder="ถ้ามี" />
           </div>
 
-          <div>
-            <label>สีรถ</label>
-
-            <input
-              class="form-control"
-              formControlName="color"
-              placeholder="ถ้ามี"
-            />
+          <div class="field">
+            <label for="vf-color" class="label">สีรถ</label>
+            <input id="vf-color" class="input" formControlName="color" placeholder="ถ้ามี" />
           </div>
         </div>
       </section>
 
-      <section class="card">
-        <app-vehicle-compatibility
+      <app-vehicle-compatibility
           formControlName="catalogVehicle"
           mode="customer"
           [allowRemark]="true"
           headerText=" ยานยนต์ของลูกค้า"
-        >
-        </app-vehicle-compatibility>
-      </section>
+      >
+      </app-vehicle-compatibility>
     </div>
 
-    <aside class="card summary-card">
-      <div class="card-header">
-        <div class="card-icon orange">
+    <!-- Summary -->
+    <aside class="card h-fit xl:sticky xl:top-4" aria-labelledby="vf-summary-title">
+      <div class="vf-card-header">
+        <span class="ds-stat-icon bg-warning-soft text-warning" aria-hidden="true">
           <lucide-icon name="clipboard-list"></lucide-icon>
-        </div>
-
+        </span>
         <div>
-          <h2>สรุปข้อมูล</h2>
-
-          <p>ตรวจสอบก่อนบันทึก</p>
+          <h2 id="vf-summary-title" class="ds-section-title">สรุปข้อมูล</h2>
+          <p class="text-xs text-content-muted">ตรวจสอบก่อนบันทึก</p>
         </div>
       </div>
 
-      <div class="summary-list">
-        <div class="summary-item">
-          <span>ชื่อลูกค้า</span>
-
-          <strong>
-            {{ form.get("firstname")?.value || "-" }}
-            {{ form.get("lastname")?.value || "" }}
-          </strong>
+      <dl class="card-body divide-y divide-line py-1 text-sm sm:py-1">
+        <div class="vf-summary-row">
+          <dt>ชื่อลูกค้า</dt>
+          <dd>{{ form.get("firstname")?.value || "-" }} {{ form.get("lastname")?.value || "" }}</dd>
         </div>
-
-        <div class="summary-item">
-          <span>เบอร์โทร</span>
-
-          <strong>
-            {{ form.get("phoneNumber")?.value || "-" }}
-          </strong>
+        <div class="vf-summary-row">
+          <dt>เบอร์โทร</dt>
+          <dd class="tabular-nums">{{ form.get("phoneNumber")?.value || "-" }}</dd>
         </div>
-
-        <div class="summary-item">
-          <span>ทะเบียน</span>
-
-          <strong>
-            {{ form.get("customerVehicle.licensePlate")?.value || "-" }}
-          </strong>
+        <div class="vf-summary-row">
+          <dt>ทะเบียน</dt>
+          <dd>{{ form.get("customerVehicle.licensePlate")?.value || "-" }}</dd>
         </div>
-
-        <div class="summary-item">
-          <span>จังหวัด</span>
-          <strong>
-            {{ getProvinceName(form.get("customerVehicle.province")?.value) }}
-          </strong>
+        <div class="vf-summary-row">
+          <dt>จังหวัด</dt>
+          <dd>{{ getProvinceName(form.get("customerVehicle.province")?.value) }}</dd>
         </div>
-
-        <div class="summary-item">
-          <span>สถานะ</span>
-
-          <strong>
-            {{ form.get("customerVehicle.status")?.value || "-" }}
-          </strong>
+        <div class="vf-summary-row">
+          <dt>สถานะ</dt>
+          <dd>{{ form.get("customerVehicle.status")?.value || "-" }}</dd>
         </div>
-
-        <div class="summary-item">
-          <span>รถที่เลือก</span>
-
-          <strong>
-            {{ form.get("catalogVehicle")?.value?.length || 0 }}
-            คัน
-          </strong>
+        <div class="vf-summary-row">
+          <dt>รถที่เลือก</dt>
+          <dd class="tabular-nums">{{ form.get("catalogVehicle")?.value?.length || 0 }} คัน</dd>
         </div>
-      </div>
+      </dl>
 
-      <div class="summary-footer">
-        <button type="button" class="btn-cancel w-full" (click)="onCancel()">
-          ยกเลิก
+      <div class="flex flex-col gap-2 border-t border-line p-4 sm:p-5">
+        <button type="submit" class="btn btn-primary w-full" [disabled]="isLoading" [attr.aria-busy]="isLoading">
+          <span *ngIf="isLoading" class="ds-spinner" aria-hidden="true"></span>
+          <span *ngIf="!isLoading">{{ mode === "create" ? "เพิ่มรถยนต์" : "บันทึกข้อมูล" }}</span>
+          <span *ngIf="isLoading">กำลังบันทึก...</span>
         </button>
-
-        <button
-          type="submit"
-          class="btn-save w-full mt-3"
-          [disabled]="isLoading"
-        >
-          <span *ngIf="!isLoading">
-            {{ mode === "create" ? "เพิ่มรถยนต์" : "บันทึกข้อมูล" }}
-          </span>
-
-          <span *ngIf="isLoading"> กำลังบันทึก... </span>
-        </button>
+        <button type="button" class="btn btn-secondary w-full" (click)="onCancel()">ยกเลิก</button>
       </div>
     </aside>
   </div>

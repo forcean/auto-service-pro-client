@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, Optional, ViewChild } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LoadingBarService } from '@ngx-loading-bar/core';
@@ -15,6 +15,9 @@ import { ModalConditionService } from '../../../shared/components/modal-conditio
 import { ModalCommonService } from '../../../shared/components/modal-common/modal-common.service';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { VehicleManagementService } from '../../../shared/services/vehicle-management.service';
+import { BillingService } from '../../../shared/services/billing.service';
+import { IInvoice } from '../../../shared/interface/billing.interface';
+import { PermissionService } from '../../../shared/services/permission.service';
 
 export type VehicleDetailTab = 'overview' | 'history' | 'work-orders' | 'documents';
 
@@ -46,6 +49,11 @@ export class VehicleDetailComponent implements OnInit {
   documentPreviewUrl?: SafeResourceUrl;
   documentPreviewObjectUrl?: string;
   documentPreviewText = '';
+  invoicePreview?: IInvoice;
+  invoicePreviewHtml = '';
+  invoicePreviewWorkOrderNo = '';
+  isInvoicePreviewOpen = false;
+  isInvoicePreviewLoading = false;
 
   historyQuery: IQueryListHistory = { page: 1, limit: 20, sort: '' };
   isLoading = false;
@@ -56,6 +64,7 @@ export class VehicleDetailComponent implements OnInit {
   isUploadingDocument = false;
   isDocumentPreviewLoading = false;
   isLoadingDelete = false;
+  canViewFinancialHistory = true;
 
   headers: ITableHeaderServiceHistory[] = [
     { headerName: 'workOrderNo', valueType: 'string', isSort: true, i18nKey: 'หมายเลขงาน' },
@@ -79,9 +88,18 @@ export class VehicleDetailComponent implements OnInit {
     private readonly modalCommonService: ModalCommonService,
     private readonly vehicleManagementService: VehicleManagementService,
     private readonly sanitizer: DomSanitizer,
+    private readonly permissionService: PermissionService,
+    @Optional() private readonly billingService?: BillingService,
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    if (!(await this.permissionService.loadPage())) return;
+    this.canViewFinancialHistory = this.permissionService.isViewInvoices;
+    if (!this.canViewFinancialHistory) {
+      this.headers = this.headers.filter((header) => header.headerName !== 'totalAmount');
+      this.headers = this.headers.filter((header) => header.headerName !== 'action');
+    }
+
     this.route.paramMap.subscribe((params) => {
       const licensePlate = params.get('licensePlate');
       const province = params.get('province');
@@ -247,8 +265,53 @@ export class VehicleDetailComponent implements OnInit {
     this.updateHistoryQueryParams();
   }
 
-  onViewService(workOrderNo: string): void {
-    this.openWorkOrder(workOrderNo);
+  async onViewService(history: IHistoryList): Promise<void> {
+    const workOrderNo = history.workOrderNo;
+    if (!this.canViewFinancialHistory || !this.billingService || !workOrderNo || this.isInvoicePreviewLoading) return;
+    this.closeInvoicePreview();
+    this.invoicePreviewWorkOrderNo = workOrderNo;
+    this.isInvoicePreviewLoading = true;
+    try {
+      let invoice: IInvoice | undefined;
+      if (history.invoiceId) {
+        const directResponse = await this.billingService.getInvoice(history.invoiceId);
+        if (directResponse.resultCode === RESPONSE.SUCCESS) {
+          invoice = directResponse.resultData;
+        }
+      }
+
+      if (!invoice) {
+        const response = await this.billingService.getInvoices({
+          page: 1,
+          limit: 20,
+          keyword: workOrderNo,
+        });
+        if (response.resultCode !== RESPONSE.SUCCESS) {
+          this.showAlert('เปิดใบแจ้งหนี้ไม่สำเร็จ', response.developerMessage || 'ไม่สามารถค้นหาใบแจ้งหนี้ได้');
+          return;
+        }
+        invoice = response.resultData?.data.find((item) => item.workOrderNo === workOrderNo);
+      }
+
+      if (!invoice) {
+        this.showAlert('ยังไม่พบใบแจ้งหนี้', `ไม่พบ Invoice ที่ผูกกับใบงาน ${workOrderNo}`);
+        return;
+      }
+      this.invoicePreview = invoice;
+      this.invoicePreviewHtml = await this.billingService.getPrintableInvoice(invoice._id);
+      this.isInvoicePreviewOpen = true;
+    } catch {
+      this.showAlert('เปิดใบแจ้งหนี้ไม่สำเร็จ', 'กรุณาลองใหม่อีกครั้ง หรือติดต่อผู้ดูแลระบบ');
+    } finally {
+      this.isInvoicePreviewLoading = false;
+    }
+  }
+
+  closeInvoicePreview(): void {
+    this.isInvoicePreviewOpen = false;
+    this.invoicePreview = undefined;
+    this.invoicePreviewHtml = '';
+    this.invoicePreviewWorkOrderNo = '';
   }
 
   createWorkOrder(): void {
@@ -420,8 +483,15 @@ export class VehicleDetailComponent implements OnInit {
   }
 
   getStatus(status: EVehicleStatus | undefined) {
-    return this.statusMap[status as EVehicleStatus] ?? { label: '-', color: '#6B7280' };
+    return this.statusMap[status as EVehicleStatus] ?? { label: '-', color: '#6B7280', badge: 'badge-neutral' };
   }
+
+  readonly tabs: ReadonlyArray<{ id: VehicleDetailTab; label: string; icon: string }> = [
+    { id: 'overview', label: 'Overview', icon: 'layout-dashboard' },
+    { id: 'history', label: 'Service History', icon: 'history' },
+    { id: 'work-orders', label: 'Work Orders', icon: 'wrench' },
+    { id: 'documents', label: 'Documents', icon: 'file-text' },
+  ];
 
   copyVin(vin: string): void {
     if (vin && navigator.clipboard) void navigator.clipboard.writeText(vin);

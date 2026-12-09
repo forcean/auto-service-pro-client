@@ -1,93 +1,74 @@
-<div class="vehicle-page">
-  <div class="page-header">
-    <div>
-      <app-content-title title="Vehicle Management"></app-content-title>
+<div class="ds-page">
+  <app-page-header title="Vehicle Management" subtitle="จัดการข้อมูลรถยนต์ของลูกค้า">
+    <div actions class="flex flex-col gap-2 sm:flex-row">
+      <button *ngIf="canManageVehicleCatalog" type="button" class="btn btn-secondary" (click)="onManageCatalog()">
+        <lucide-icon name="list" aria-hidden="true"></lucide-icon>
+        <span>ทะเบียนยี่ห้อ / รุ่นรถ</span>
+      </button>
+      <button type="button" class="btn btn-primary" (click)="onCreate()">
+        <lucide-icon name="plus" aria-hidden="true"></lucide-icon>
+        <span>เพิ่มรถยนต์</span>
+      </button>
+    </div>
+  </app-page-header>
 
-      <p class="page-subtitle">จัดการข้อมูลรถยนต์ของลูกค้า</p>
+  <section class="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="สรุปข้อมูลรถยนต์" [attr.aria-busy]="isDashboardLoading">
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">รถทั้งหมด</p>
+        <p class="ds-stat-value" [class.text-content-muted]="isDashboardLoading">{{ dashboardValue('totalVehicles') }}</p>
+        <p class="truncate text-xs text-content-muted">Vehicles in system</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-primary-soft text-primary-emphasis" aria-hidden="true">
+        <lucide-icon name="car-front"></lucide-icon>
+      </span>
     </div>
 
-    <button class="create-btn" (click)="onCreate()">
-      <i class="fa-solid fa-plus"></i>
-
-      <span>เพิ่มรถยนต์</span>
-    </button>
-  </div>
-
- <div class="summary-grid">
-  <div class="summary-card">
-    <div class="summary-icon blue">
-      <lucide-icon name="car-front"></lucide-icon>
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">ลูกค้าทั้งหมด</p>
+        <p class="ds-stat-value" [class.text-content-muted]="isDashboardLoading">{{ dashboardValue('totalCustomers') }}</p>
+        <p class="truncate text-xs text-content-muted">Customers</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-info-soft text-info" aria-hidden="true">
+        <lucide-icon name="users"></lucide-icon>
+      </span>
     </div>
 
-    <div class="summary-content">
-      <span class="summary-title">รถทั้งหมด</span>
-
-      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('totalVehicles') }}</h2>
-
-      <small>Vehicles in system</small>
-    </div>
-  </div>
-
-  <div class="summary-card">
-    <div class="summary-icon green">
-      <lucide-icon name="users"></lucide-icon>
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">ยี่ห้อรถในระบบ</p>
+        <p class="ds-stat-value" [class.text-content-muted]="isDashboardLoading">{{ dashboardValue('totalBrands') }}</p>
+        <p class="truncate text-xs text-content-muted">Vehicle brands</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-warning-soft text-warning" aria-hidden="true">
+        <lucide-icon name="badge-info"></lucide-icon>
+      </span>
     </div>
 
-    <div class="summary-content">
-      <span class="summary-title">ลูกค้าทั้งหมด</span>
-
-      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('totalCustomers') }}</h2>
-
-      <small>Customers</small>
+    <div class="ds-stat">
+      <div class="min-w-0">
+        <p class="ds-stat-label truncate">เพิ่มใหม่เดือนนี้</p>
+        <p class="ds-stat-value" [class.text-content-muted]="isDashboardLoading">{{ dashboardValue('newVehicles') }}</p>
+        <p class="truncate text-xs text-content-muted">New vehicles this month</p>
+      </div>
+      <span class="ds-stat-icon hidden sm:flex bg-success-soft text-success" aria-hidden="true">
+        <lucide-icon name="car"></lucide-icon>
+      </span>
     </div>
-  </div>
+  </section>
 
-  <div class="summary-card">
-    <div class="summary-icon orange">
-      <lucide-icon name="badge-info"></lucide-icon>
-    </div>
+  <app-search-vehicle (search)="onSearch($event)" (reset)="onResetCriteria()"></app-search-vehicle>
 
-    <div class="summary-content">
-      <span class="summary-title">ยี่ห้อรถในระบบ</span>
-
-      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('totalBrands') }}</h2>
-
-      <small>Vehicle brands</small>
-    </div>
-  </div>
-
-  <div class="summary-card">
-    <div class="summary-icon purple">
-      <lucide-icon name="car"></lucide-icon>
-    </div>
-
-    <div class="summary-content">
-      <span class="summary-title">เพิ่มใหม่เดือนนี้</span>
-
-      <h2 [class.text-slate-400]="isDashboardLoading">{{ dashboardValue('newVehicles') }}</h2>
-
-      <small>New vehicles this month</small>
-    </div>
-  </div>
-</div>
-
-  <div class="mb-8">
-    <app-search-vehicle (search)="onSearch($event)" (reset)="onResetCriteria()">
-    </app-search-vehicle>
-  </div>
-  <section class="content-card p-2">
-    <div class="content-header">
+  <section class="card overflow-hidden" aria-labelledby="vehicle-list-title">
+    <div class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
       <div>
-        <h3>รายการรถทั้งหมด</h3>
-
-        <p>แสดงข้อมูลจริงจากระบบและอัปเดตตามการค้นหา</p>
+        <h2 id="vehicle-list-title" class="ds-section-title">รายการรถทั้งหมด</h2>
+        <p class="mt-0.5 text-xs text-content-muted">แสดงข้อมูลจริงจากระบบและอัปเดตตามการค้นหา</p>
       </div>
-
-      <div class="vehicle-count">
-        {{ vehicleList.total}}
-
-        <span>คัน</span>
-      </div>
+      <span class="badge badge-primary self-start text-sm tabular-nums sm:self-auto">
+        {{ vehicleList.total | number }} คัน
+      </span>
     </div>
 
     <app-table-vehicle-list
